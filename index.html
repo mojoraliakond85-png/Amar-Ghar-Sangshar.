@@ -15959,6 +15959,43 @@ var GOOGLE_APPS_SCRIPT_CODE = `// AKAND ENTERPRISE — আমাৰ ঘৰ স�
 const DATA_SHEET = 'AGS_JSON_Store';
 const SUMMARY_SHEET = 'Customers_Summary';
 
+function parseIsoTime(val) {
+  if (!val) return 0;
+  var t = Date.parse(val);
+  return isNaN(t) ? 0 : t;
+}
+
+function mergeRecordsById(existingList, incomingList, deletedIds) {
+  var deletedMap = {};
+  (deletedIds || []).forEach(function(id) {
+    if (id) deletedMap[String(id)] = true;
+  });
+
+  var byId = {};
+  var order = [];
+
+  function upsert(item, preferOnTie) {
+    if (!item || !item.id || deletedMap[String(item.id)]) return;
+    var key = String(item.id);
+    if (!byId[key]) {
+      byId[key] = item;
+      order.push(key);
+      return;
+    }
+    var cur = byId[key];
+    var curTs = parseIsoTime(cur.updatedAt || cur.createdAt);
+    var nextTs = parseIsoTime(item.updatedAt || item.createdAt);
+    if (nextTs > curTs || (preferOnTie && nextTs === curTs)) {
+      byId[key] = item;
+    }
+  }
+
+  (existingList || []).forEach(function(c) { upsert(c, false); });
+  (incomingList || []).forEach(function(c) { upsert(c, true); });
+
+  return order.map(function(k) { return byId[k]; }).filter(Boolean);
+}
+
 function doGet(e) {
   try {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -15984,8 +16021,9 @@ function doGet(e) {
 
 function doPost(e) {
   try {
-    const body = JSON.parse(e.postData.contents || '{}');
-    const customers = Array.isArray(body.customers) ? body.customers : [];
+    const body = JSON.parse((e && e.postData && e.postData.contents) ? e.postData.contents : '{}');
+    const incomingCustomers = Array.isArray(body.customers) ? body.customers : [];
+    const deletedIds = Array.isArray(body.deletedIds) ? body.deletedIds : [];
     const meta = {
       updatedAt: body.updatedAt || new Date().toISOString(),
       deviceLabel: body.deviceLabel || 'Unknown Device',
@@ -15994,12 +16032,19 @@ function doPost(e) {
 
     const ss = SpreadsheetApp.getActiveSpreadsheet();
 
-    // 1. Save full JSON ledger in AGS_JSON_Store
+    // 1. Read existing JSON ledger & merge safely by unique customer ID
     let dataSheet = ss.getSheetByName(DATA_SHEET);
+    let existingCustomers = [];
     if (!dataSheet) {
       dataSheet = ss.insertSheet(DATA_SHEET);
       dataSheet.getRange('A1:B1').setValues([['JSON_PAYLOAD', 'META']]);
+    } else {
+      const existingRaw = dataSheet.getRange('A2').getValue();
+      existingCustomers = existingRaw ? JSON.parse(existingRaw) : [];
     }
+
+    const customers = mergeRecordsById(existingCustomers, incomingCustomers, deletedIds);
+
     dataSheet.getRange('A2').setValue(JSON.stringify(customers));
     dataSheet.getRange('B2').setValue(JSON.stringify(meta));
 
@@ -16040,6 +16085,7 @@ function doPost(e) {
     return jsonResponse({
       ok: true,
       count: customers.length,
+      customers: customers,
       updatedAt: meta.updatedAt,
       deviceLabel: meta.deviceLabel
     });
@@ -16054,16 +16100,104 @@ function jsonResponse(obj) {
     .setMimeType(ContentService.MimeType.JSON);
 }
 `;
-async function pushCustomersToCloud(settings, customers, ownerPin) {
-	const url = settings.webAppUrl.trim();
-	if (!url) return {
-		ok: false,
-		error: "Google Apps Script Web App URL is not configured."
+function parseTimestampMs(iso) {
+	if (!iso) return 0;
+	const parsed = Date.parse(iso);
+	return Number.isNaN(parsed) ? 0 : parsed;
+}
+function mergeCustomerInstallments(preferred, other, preferredIsDirtyLocal) {
+	if (preferredIsDirtyLocal) return preferred.installments;
+	const otherMap = /* @__PURE__ */ new Map();
+	for (const inst of other.installments || []) otherMap.set(inst.index, inst);
+	return (preferred.installments || []).map((inst) => {
+		const alt = otherMap.get(inst.index);
+		if (!alt) return inst;
+		if (inst.status !== "PAID" && alt.status === "PAID") return alt;
+		return inst;
+	});
+}
+/**
+* Merges local and Google Sheet customer records by unique customer ID so that:
+* - Newly added local customers (not yet in Sheet) are NEVER wiped.
+* - Newly added Sheet customers (from other devices) are NEVER lost.
+* - Edited local records marked as dirty or having newer updatedAt win cleanly.
+* - Explicitly deleted customer IDs (pendingDeleteIds) remain removed.
+*/
+function mergeCustomersById(localCustomers, remoteCustomers, dirtyIds = /* @__PURE__ */ new Set(), deletedIds = /* @__PURE__ */ new Set()) {
+	const mergedMap = /* @__PURE__ */ new Map();
+	for (const remote of remoteCustomers) {
+		if (!remote || !remote.id || deletedIds.has(remote.id)) continue;
+		mergedMap.set(remote.id, remote);
+	}
+	for (const local of localCustomers) {
+		if (!local || !local.id || deletedIds.has(local.id)) continue;
+		const remote = mergedMap.get(local.id);
+		if (!remote) {
+			mergedMap.set(local.id, local);
+			continue;
+		}
+		const isDirty = dirtyIds.has(local.id);
+		const localTs = parseTimestampMs(local.updatedAt || local.createdAt);
+		const remoteTs = parseTimestampMs(remote.updatedAt || remote.createdAt);
+		if (isDirty || localTs >= remoteTs) mergedMap.set(local.id, {
+			...local,
+			installments: mergeCustomerInstallments(local, remote, isDirty)
+		});
+		else mergedMap.set(local.id, {
+			...remote,
+			installments: mergeCustomerInstallments(remote, local, false)
+		});
+	}
+	return Array.from(mergedMap.values()).sort((a, b) => {
+		const tsDiff = parseTimestampMs(b.createdAt || b.updatedAt) - parseTimestampMs(a.createdAt || a.updatedAt);
+		if (tsDiff !== 0) return tsDiff;
+		return a.customerCode.localeCompare(b.customerCode);
+	});
+}
+function classifyFetchError(method, err, url) {
+	if (err instanceof DOMException && err.name === "AbortError") {
+		const msg = `Network/URL timeout: ${method} request took longer than 15s for ${url}`;
+		console.error(`[CloudSync ${method}][NETWORK_OR_URL]`, msg, err);
+		return {
+			error: `Network/URL timeout (${method}) — check internet or Web App URL.`,
+			errorSource: "NETWORK_OR_URL"
+		};
+	}
+	const detailed = `Network/URL failure during ${method} (${err instanceof Error ? err.message : String(err)}). Check internet, Web App /exec URL, and Apps Script access ("Anyone").`;
+	console.error(`[CloudSync ${method}][NETWORK_OR_URL]`, detailed, {
+		url,
+		error: err
+	});
+	return {
+		error: detailed,
+		errorSource: "NETWORK_OR_URL"
 	};
+}
+async function pushCustomersToCloud(settings, customers, ownerPin, deletedIds = []) {
+	const url = settings.webAppUrl.trim();
+	if (!url) {
+		const msg = "Config error: Google Apps Script Web App URL is not set.";
+		console.warn("[CloudSync POST][CONFIG]", msg);
+		return {
+			ok: false,
+			error: msg,
+			errorSource: "CONFIG"
+		};
+	}
+	if (typeof navigator !== "undefined" && !navigator.onLine) {
+		const msg = "Network offline: reconnect internet to POST changes to Google Sheet.";
+		console.warn("[CloudSync POST][OFFLINE]", msg);
+		return {
+			ok: false,
+			error: msg,
+			errorSource: "OFFLINE"
+		};
+	}
 	const controller = new AbortController();
 	const timer = window.setTimeout(() => controller.abort(), 15e3);
+	console.info(`[CloudSync POST] Sending ${customers.length} local customer(s)` + (deletedIds.length > 0 ? ` and ${deletedIds.length} deletion(s)` : "") + ` to ${url}`);
 	try {
-		const text = await (await fetch(url, {
+		const res = await fetch(url, {
 			method: "POST",
 			headers: { "Content-Type": "text/plain;charset=utf-8" },
 			body: JSON.stringify({
@@ -16071,20 +16205,57 @@ async function pushCustomersToCloud(settings, customers, ownerPin) {
 				updatedAt: (/* @__PURE__ */ new Date()).toISOString(),
 				deviceLabel: settings.deviceLabel || "Web Device",
 				ownerPin: ownerPin || "",
-				customers
+				customers,
+				deletedIds
 			}),
 			signal: controller.signal
-		})).text();
-		const data = JSON.parse(text);
-		if (!data.ok) return {
-			ok: false,
-			error: data.error || "Cloud push failed."
-		};
+		});
+		const text = await res.text();
+		if (!res.ok) {
+			const msg = `Script response HTTP ${res.status} (${res.statusText || "Error"}) on POST. Verify Web App /exec URL and "Who has access: Anyone".`;
+			console.error("[CloudSync POST][SCRIPT_RESPONSE]", msg, {
+				status: res.status,
+				bodyPreview: text.slice(0, 300)
+			});
+			return {
+				ok: false,
+				error: msg,
+				errorSource: "SCRIPT_RESPONSE",
+				httpStatus: res.status
+			};
+		}
+		let data;
+		try {
+			data = JSON.parse(text);
+		} catch (parseErr) {
+			const msg = /<!doctype|<html/i.test(text) ? "Script response error on POST: Web App returned HTML instead of JSON (re-deploy with \"Who has access: Anyone\")." : "Script response error on POST: Invalid JSON returned by Google Apps Script.";
+			console.error("[CloudSync POST][SCRIPT_RESPONSE]", msg, {
+				parseErr,
+				bodyPreview: text.slice(0, 300)
+			});
+			return {
+				ok: false,
+				error: msg,
+				errorSource: "SCRIPT_RESPONSE",
+				httpStatus: res.status
+			};
+		}
+		if (!data.ok) {
+			const msg = `Script error on POST: ${data.error || "Apps Script returned ok: false"}`;
+			console.error("[CloudSync POST][SCRIPT_RESPONSE]", msg, data);
+			return {
+				ok: false,
+				error: msg,
+				errorSource: "SCRIPT_RESPONSE",
+				httpStatus: res.status
+			};
+		}
+		console.info(`[CloudSync POST] Success (${customers.length} sent, server count: ${data.count ?? customers.length}).`);
 		return data;
 	} catch (err) {
 		return {
 			ok: false,
-			error: err instanceof Error ? err.message : "Network error during cloud push."
+			...classifyFetchError("POST", err, url)
 		};
 	} finally {
 		window.clearTimeout(timer);
@@ -16092,28 +16263,89 @@ async function pushCustomersToCloud(settings, customers, ownerPin) {
 }
 async function pullCustomersFromCloud(settings) {
 	const url = settings.webAppUrl.trim();
-	if (!url) return {
-		ok: false,
-		error: "Google Apps Script Web App URL is not configured."
-	};
+	if (!url) {
+		const msg = "Config error: Google Apps Script Web App URL is not set.";
+		console.warn("[CloudSync GET][CONFIG]", msg);
+		return {
+			ok: false,
+			error: msg,
+			errorSource: "CONFIG"
+		};
+	}
+	if (typeof navigator !== "undefined" && !navigator.onLine) {
+		const msg = "Network offline: reconnect internet to GET records from Google Sheet.";
+		console.warn("[CloudSync GET][OFFLINE]", msg);
+		return {
+			ok: false,
+			error: msg,
+			errorSource: "OFFLINE"
+		};
+	}
 	const controller = new AbortController();
 	const timer = window.setTimeout(() => controller.abort(), 15e3);
+	console.info(`[CloudSync GET] Fetching latest records from ${url}`);
 	try {
 		const sep = url.includes("?") ? "&" : "?";
-		const text = await (await fetch(`${url}${sep}t=${Date.now()}`, {
+		const res = await fetch(`${url}${sep}t=${Date.now()}`, {
 			method: "GET",
 			signal: controller.signal
-		})).text();
-		const data = JSON.parse(text);
-		if (!data.ok) return {
-			ok: false,
-			error: data.error || "Cloud pull failed."
-		};
+		});
+		const text = await res.text();
+		if (!res.ok) {
+			const msg = `Script response HTTP ${res.status} (${res.statusText || "Error"}) on GET. Verify Web App /exec URL and "Who has access: Anyone".`;
+			console.error("[CloudSync GET][SCRIPT_RESPONSE]", msg, {
+				status: res.status,
+				bodyPreview: text.slice(0, 300)
+			});
+			return {
+				ok: false,
+				error: msg,
+				errorSource: "SCRIPT_RESPONSE",
+				httpStatus: res.status
+			};
+		}
+		let data;
+		try {
+			data = JSON.parse(text);
+		} catch (parseErr) {
+			const msg = /<!doctype|<html/i.test(text) ? "Script response error on GET: Web App returned HTML instead of JSON (re-deploy with \"Who has access: Anyone\")." : "Script response error on GET: Invalid JSON returned by Google Apps Script.";
+			console.error("[CloudSync GET][SCRIPT_RESPONSE]", msg, {
+				parseErr,
+				bodyPreview: text.slice(0, 300)
+			});
+			return {
+				ok: false,
+				error: msg,
+				errorSource: "SCRIPT_RESPONSE",
+				httpStatus: res.status
+			};
+		}
+		if (!data.ok) {
+			const msg = `Script error on GET: ${data.error || "Apps Script returned ok: false"}`;
+			console.error("[CloudSync GET][SCRIPT_RESPONSE]", msg, data);
+			return {
+				ok: false,
+				error: msg,
+				errorSource: "SCRIPT_RESPONSE",
+				httpStatus: res.status
+			};
+		}
+		if (!Array.isArray(data.customers)) {
+			const msg = "Script response error on GET: JSON missing \"customers\" array.";
+			console.error("[CloudSync GET][SCRIPT_RESPONSE]", msg, data);
+			return {
+				ok: false,
+				error: msg,
+				errorSource: "SCRIPT_RESPONSE",
+				httpStatus: res.status
+			};
+		}
+		console.info(`[CloudSync GET] Success (${data.customers.length} record(s) fetched).`);
 		return data;
 	} catch (err) {
 		return {
 			ok: false,
-			error: err instanceof Error ? err.message : "Network error during cloud pull."
+			...classifyFetchError("GET", err, url)
 		};
 	} finally {
 		window.clearTimeout(timer);
@@ -19554,8 +19786,9 @@ var CloudSyncModal = ({ isOpen, settings, isSyncing, onClose, onSaveSettings, on
 		e.preventDefault();
 		onSaveSettings(currentDraft);
 		if (trimmedUrl && navigator.onLine) {
-			setLocalMsg("Cloud URL saved permanently. Syncing latest records...");
-			await onSyncNow(currentDraft);
+			setLocalMsg("Cloud URL saved permanently. Sending local records & syncing...");
+			const outcome = await onSyncNow(currentDraft);
+			if (outcome) setLocalMsg(outcome);
 		} else if (trimmedUrl) setLocalMsg("Cloud URL saved permanently. Will auto-sync as soon as internet reconnects.");
 		else setLocalMsg("Enter a Google Apps Script Web App URL above to connect.");
 	};
@@ -19644,18 +19877,18 @@ var CloudSyncModal = ({ isOpen, settings, isSyncing, onClose, onSaveSettings, on
 							placeholder: "e.g., Shop Laptop / Mobile",
 							className: "w-full rounded-lg border border-slate-300 px-3 py-2 text-xs sm:text-sm focus:border-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-700/20"
 						})] }),
-						settings.lastSyncedAt && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						(settings.lastSyncedAt || settings.lastSyncMessage) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-[11px] text-slate-600 flex flex-wrap items-center justify-between gap-1.5",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["Last Sync: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+							children: [settings.lastSyncedAt && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["Last Sync: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
 								className: "text-slate-900",
 								children: settings.lastSyncedAt
 							})] }), settings.lastSyncMessage && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "text-indigo-800 font-medium",
+								className: `font-medium ${/failed|error|offline/i.test(settings.lastSyncMessage) ? "text-rose-700" : "text-indigo-800"}`,
 								children: settings.lastSyncMessage
 							})]
 						}),
 						localMsg && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							className: "rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-900",
+							className: `rounded-lg border px-3 py-2 text-xs font-medium ${/failed|error|offline/i.test(localMsg) ? "border-rose-200 bg-rose-50 text-rose-800" : "border-amber-200 bg-amber-50 text-amber-900"}`,
 							children: localMsg
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -19670,9 +19903,11 @@ var CloudSyncModal = ({ isOpen, settings, isSyncing, onClose, onSaveSettings, on
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 									type: "button",
 									disabled: isSyncing || !trimmedUrl,
-									onClick: () => {
+									onClick: async () => {
 										onSaveSettings(currentDraft);
-										onSyncNow(currentDraft);
+										setLocalMsg("Sending local records & fetching latest from Google Sheet...");
+										const outcome = await onSyncNow(currentDraft);
+										if (outcome) setLocalMsg(outcome);
 									},
 									className: "inline-flex items-center justify-center gap-1.5 rounded-lg bg-indigo-950 px-3 py-2 text-xs font-semibold text-white hover:bg-indigo-900 disabled:opacity-50 transition-colors cursor-pointer",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `w-3.5 h-3.5 shrink-0 ${isSyncing ? "animate-spin" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Sync Latest Now" })]
@@ -19755,7 +19990,7 @@ var CloudSyncModal = ({ isOpen, settings, isSyncing, onClose, onSaveSettings, on
 							]
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("pre", {
 							className: "max-h-40 overflow-auto rounded-lg bg-indigo-950 p-2.5 text-[10px] leading-relaxed text-amber-200 font-mono-num",
-							children: "// AKAND ENTERPRISE — আমাৰ ঘৰ সংসাৰ (Multi-Device Google Sheets Sync)\n// Paste this entire script into Extensions -> Apps Script in your Google Sheet,\n// then Deploy -> New deployment -> Web app (Execute as: Me, Who has access: Anyone).\n\nconst DATA_SHEET = 'AGS_JSON_Store';\nconst SUMMARY_SHEET = 'Customers_Summary';\n\nfunction doGet(e) {\n  try {\n    const ss = SpreadsheetApp.getActiveSpreadsheet();\n    const sheet = ss.getSheetByName(DATA_SHEET);\n    if (!sheet) {\n      return jsonResponse({ ok: true, customers: [], updatedAt: null, deviceLabel: '' });\n    }\n    const raw = sheet.getRange('A2').getValue();\n    const metaRaw = sheet.getRange('B2').getValue();\n    const customers = raw ? JSON.parse(raw) : [];\n    const meta = metaRaw ? JSON.parse(metaRaw) : {};\n    return jsonResponse({\n      ok: true,\n      customers: customers,\n      updatedAt: meta.updatedAt || null,\n      deviceLabel: meta.deviceLabel || '',\n      ownerPin: meta.ownerPin || ''\n    });\n  } catch (err) {\n    return jsonResponse({ ok: false, error: err.toString() });\n  }\n}\n\nfunction doPost(e) {\n  try {\n    const body = JSON.parse(e.postData.contents || '{}');\n    const customers = Array.isArray(body.customers) ? body.customers : [];\n    const meta = {\n      updatedAt: body.updatedAt || new Date().toISOString(),\n      deviceLabel: body.deviceLabel || 'Unknown Device',\n      ownerPin: body.ownerPin || ''\n    };\n\n    const ss = SpreadsheetApp.getActiveSpreadsheet();\n\n    // 1. Save full JSON ledger in AGS_JSON_Store\n    let dataSheet = ss.getSheetByName(DATA_SHEET);\n    if (!dataSheet) {\n      dataSheet = ss.insertSheet(DATA_SHEET);\n      dataSheet.getRange('A1:B1').setValues([['JSON_PAYLOAD', 'META']]);\n    }\n    dataSheet.getRange('A2').setValue(JSON.stringify(customers));\n    dataSheet.getRange('B2').setValue(JSON.stringify(meta));\n\n    // 2. Also update human-readable Customers_Summary sheet\n    let sumSheet = ss.getSheetByName(SUMMARY_SHEET);\n    if (!sumSheet) {\n      sumSheet = ss.insertSheet(SUMMARY_SHEET);\n    }\n    sumSheet.clearContents();\n    const rows = [[\n      'Loan Code', 'Customer Name', 'Phone', 'Aadhaar Number', 'Village', 'Product',\n      'Loan Start Date', 'Frequency', 'Package Total', 'Down Payment',\n      'Paid EMIs', 'Remaining Due', 'Updated By Device'\n    ]];\n    customers.forEach(function(c) {\n      const paidEmiCount = (c.installments || []).filter(function(i) { return i.status === 'PAID'; }).length;\n      const remaining = (c.installments || []).reduce(function(acc, i) {\n        return i.status === 'PAID' ? acc : acc + (Number(i.amount) || 0);\n      }, 0);\n      rows.push([\n        c.customerCode || '',\n        c.fullName || '',\n        c.phone || '',\n        c.aadhaarNumber || '',\n        c.village || '',\n        c.productName || '',\n        c.registrationDate || '',\n        c.frequency || '',\n        Number(c.packageTotal) || 0,\n        Number(c.downPayment) || 0,\n        paidEmiCount + '/' + (c.installments || []).length,\n        remaining,\n        meta.deviceLabel\n      ]);\n    });\n    sumSheet.getRange(1, 1, rows.length, rows[0].length).setValues(rows);\n\n    return jsonResponse({\n      ok: true,\n      count: customers.length,\n      updatedAt: meta.updatedAt,\n      deviceLabel: meta.deviceLabel\n    });\n  } catch (err) {\n    return jsonResponse({ ok: false, error: err.toString() });\n  }\n}\n\nfunction jsonResponse(obj) {\n  return ContentService\n    .createTextOutput(JSON.stringify(obj))\n    .setMimeType(ContentService.MimeType.JSON);\n}\n"
+							children: "// AKAND ENTERPRISE — আমাৰ ঘৰ সংসাৰ (Multi-Device Google Sheets Sync)\n// Paste this entire script into Extensions -> Apps Script in your Google Sheet,\n// then Deploy -> New deployment -> Web app (Execute as: Me, Who has access: Anyone).\n\nconst DATA_SHEET = 'AGS_JSON_Store';\nconst SUMMARY_SHEET = 'Customers_Summary';\n\nfunction parseIsoTime(val) {\n  if (!val) return 0;\n  var t = Date.parse(val);\n  return isNaN(t) ? 0 : t;\n}\n\nfunction mergeRecordsById(existingList, incomingList, deletedIds) {\n  var deletedMap = {};\n  (deletedIds || []).forEach(function(id) {\n    if (id) deletedMap[String(id)] = true;\n  });\n\n  var byId = {};\n  var order = [];\n\n  function upsert(item, preferOnTie) {\n    if (!item || !item.id || deletedMap[String(item.id)]) return;\n    var key = String(item.id);\n    if (!byId[key]) {\n      byId[key] = item;\n      order.push(key);\n      return;\n    }\n    var cur = byId[key];\n    var curTs = parseIsoTime(cur.updatedAt || cur.createdAt);\n    var nextTs = parseIsoTime(item.updatedAt || item.createdAt);\n    if (nextTs > curTs || (preferOnTie && nextTs === curTs)) {\n      byId[key] = item;\n    }\n  }\n\n  (existingList || []).forEach(function(c) { upsert(c, false); });\n  (incomingList || []).forEach(function(c) { upsert(c, true); });\n\n  return order.map(function(k) { return byId[k]; }).filter(Boolean);\n}\n\nfunction doGet(e) {\n  try {\n    const ss = SpreadsheetApp.getActiveSpreadsheet();\n    const sheet = ss.getSheetByName(DATA_SHEET);\n    if (!sheet) {\n      return jsonResponse({ ok: true, customers: [], updatedAt: null, deviceLabel: '' });\n    }\n    const raw = sheet.getRange('A2').getValue();\n    const metaRaw = sheet.getRange('B2').getValue();\n    const customers = raw ? JSON.parse(raw) : [];\n    const meta = metaRaw ? JSON.parse(metaRaw) : {};\n    return jsonResponse({\n      ok: true,\n      customers: customers,\n      updatedAt: meta.updatedAt || null,\n      deviceLabel: meta.deviceLabel || '',\n      ownerPin: meta.ownerPin || ''\n    });\n  } catch (err) {\n    return jsonResponse({ ok: false, error: err.toString() });\n  }\n}\n\nfunction doPost(e) {\n  try {\n    const body = JSON.parse((e && e.postData && e.postData.contents) ? e.postData.contents : '{}');\n    const incomingCustomers = Array.isArray(body.customers) ? body.customers : [];\n    const deletedIds = Array.isArray(body.deletedIds) ? body.deletedIds : [];\n    const meta = {\n      updatedAt: body.updatedAt || new Date().toISOString(),\n      deviceLabel: body.deviceLabel || 'Unknown Device',\n      ownerPin: body.ownerPin || ''\n    };\n\n    const ss = SpreadsheetApp.getActiveSpreadsheet();\n\n    // 1. Read existing JSON ledger & merge safely by unique customer ID\n    let dataSheet = ss.getSheetByName(DATA_SHEET);\n    let existingCustomers = [];\n    if (!dataSheet) {\n      dataSheet = ss.insertSheet(DATA_SHEET);\n      dataSheet.getRange('A1:B1').setValues([['JSON_PAYLOAD', 'META']]);\n    } else {\n      const existingRaw = dataSheet.getRange('A2').getValue();\n      existingCustomers = existingRaw ? JSON.parse(existingRaw) : [];\n    }\n\n    const customers = mergeRecordsById(existingCustomers, incomingCustomers, deletedIds);\n\n    dataSheet.getRange('A2').setValue(JSON.stringify(customers));\n    dataSheet.getRange('B2').setValue(JSON.stringify(meta));\n\n    // 2. Also update human-readable Customers_Summary sheet\n    let sumSheet = ss.getSheetByName(SUMMARY_SHEET);\n    if (!sumSheet) {\n      sumSheet = ss.insertSheet(SUMMARY_SHEET);\n    }\n    sumSheet.clearContents();\n    const rows = [[\n      'Loan Code', 'Customer Name', 'Phone', 'Aadhaar Number', 'Village', 'Product',\n      'Loan Start Date', 'Frequency', 'Package Total', 'Down Payment',\n      'Paid EMIs', 'Remaining Due', 'Updated By Device'\n    ]];\n    customers.forEach(function(c) {\n      const paidEmiCount = (c.installments || []).filter(function(i) { return i.status === 'PAID'; }).length;\n      const remaining = (c.installments || []).reduce(function(acc, i) {\n        return i.status === 'PAID' ? acc : acc + (Number(i.amount) || 0);\n      }, 0);\n      rows.push([\n        c.customerCode || '',\n        c.fullName || '',\n        c.phone || '',\n        c.aadhaarNumber || '',\n        c.village || '',\n        c.productName || '',\n        c.registrationDate || '',\n        c.frequency || '',\n        Number(c.packageTotal) || 0,\n        Number(c.downPayment) || 0,\n        paidEmiCount + '/' + (c.installments || []).length,\n        remaining,\n        meta.deviceLabel\n      ]);\n    });\n    sumSheet.getRange(1, 1, rows.length, rows[0].length).setValues(rows);\n\n    return jsonResponse({\n      ok: true,\n      count: customers.length,\n      customers: customers,\n      updatedAt: meta.updatedAt,\n      deviceLabel: meta.deviceLabel\n    });\n  } catch (err) {\n    return jsonResponse({ ok: false, error: err.toString() });\n  }\n}\n\nfunction jsonResponse(obj) {\n  return ContentService\n    .createTextOutput(JSON.stringify(obj))\n    .setMimeType(ContentService.MimeType.JSON);\n}\n"
 						})]
 					})]
 				})]
@@ -23320,14 +23555,18 @@ function App() {
 	const importInputRef = (0, import_react.useRef)(null);
 	const lastPulledUrlRef = (0, import_react.useRef)("");
 	const lastAutoPullTsRef = (0, import_react.useRef)(0);
+	const customersRef = (0, import_react.useRef)(customers);
+	const dirtyCustomerIdsRef = (0, import_react.useRef)(/* @__PURE__ */ new Set());
+	const pendingDeleteIdsRef = (0, import_react.useRef)(/* @__PURE__ */ new Set());
 	const isCloudConnected = Boolean(syncSettings.webAppUrl.trim());
 	const showToast = (0, import_react.useCallback)((msg) => {
 		setToastMsg(msg);
 		window.setTimeout(() => {
 			setToastMsg((prev) => prev === msg ? null : prev);
-		}, 3800);
+		}, 4500);
 	}, []);
 	const updateCustomersInMemory = (0, import_react.useCallback)((next) => {
+		customersRef.current = next;
 		setCustomers(next);
 	}, []);
 	const saveSyncSettings = (0, import_react.useCallback)((next, explicitDisconnect = false) => {
@@ -23336,88 +23575,119 @@ function App() {
 	}, []);
 	const handlePushToCloud = (0, import_react.useCallback)(async (settingsOverride, recordsOverride, pinOverride) => {
 		const cfg = settingsOverride || syncSettings;
-		const list = recordsOverride || customers;
+		const list = recordsOverride || customersRef.current;
 		const activePin = pinOverride || ownerPin;
 		if (!cfg.webAppUrl.trim()) {
 			showToast("Connect your Google Apps Script Web App URL in Cloud Sync to save.");
 			return;
 		}
 		if (!navigator.onLine) {
+			console.warn("[CloudSync POST] Offline — local changes preserved in memory until online.");
 			showToast("You are offline — reconnect internet to save automatically to Cloud.");
 			return;
 		}
 		setIsSyncing(true);
-		const res = await pushCustomersToCloud(cfg, list, activePin);
+		const sentIds = list.map((c) => c.id);
+		const deletedIdsSnapshot = Array.from(pendingDeleteIdsRef.current);
+		const res = await pushCustomersToCloud(cfg, list, activePin, deletedIdsSnapshot);
 		setIsSyncing(false);
 		if (res.ok) {
+			for (const id of sentIds) dirtyCustomerIdsRef.current.delete(id);
+			for (const id of deletedIdsSnapshot) pendingDeleteIdsRef.current.delete(id);
+			if (Array.isArray(res.customers) && res.customers.length > 0) {
+				const mergedAfterPost = mergeCustomersById(customersRef.current, res.customers, dirtyCustomerIdsRef.current, pendingDeleteIdsRef.current);
+				updateCustomersInMemory(mergedAfterPost);
+			}
 			const stamp = formatExactDateTime(/* @__PURE__ */ new Date());
 			saveSyncSettings({
 				...cfg,
 				lastSyncedAt: stamp,
-				lastSyncMessage: `Auto-saved ${list.length} records (${cfg.deviceLabel})`
+				lastSyncMessage: `Auto-saved ${customersRef.current.length} record(s) (${cfg.deviceLabel})`
 			});
-			showToast(`Cloud synced (${list.length} records saved).`);
-		} else showToast(`Cloud sync failed: ${res.error}`);
+			showToast(`Cloud synced (${customersRef.current.length} records saved).`);
+		} else {
+			const errMsg = `POST failed: ${res.error}`;
+			console.error("[CloudSync] Auto-save failed; local records retained safely:", errMsg);
+			saveSyncSettings({
+				...cfg,
+				lastSyncMessage: errMsg
+			});
+			showToast(errMsg);
+		}
 	}, [
 		syncSettings,
-		customers,
 		ownerPin,
-		saveSyncSettings,
-		showToast
-	]);
-	const handlePullFromCloud = (0, import_react.useCallback)(async (settingsOverride, silent = false) => {
-		const cfg = settingsOverride || syncSettings;
-		if (!cfg.webAppUrl.trim() || !navigator.onLine) return;
-		lastAutoPullTsRef.current = Date.now();
-		setIsSyncing(true);
-		const res = await pullCustomersFromCloud(cfg);
-		setIsSyncing(false);
-		if (res.ok && Array.isArray(res.customers)) {
-			updateCustomersInMemory(res.customers);
-			const pulledPin = String(res.ownerPin ?? "").trim();
-			if (pulledPin.length >= 4) setOwnerPin(pulledPin);
-			const stamp = formatExactDateTime(/* @__PURE__ */ new Date());
-			saveSyncSettings({
-				...cfg,
-				lastSyncedAt: stamp,
-				lastSyncMessage: `Synced ${res.customers.length} records from Cloud`
-			});
-			if (!silent) showToast(`Cloud synced (${res.customers.length} records loaded).`);
-		} else if (!silent) showToast(`Cloud sync failed: ${res.error}`);
-	}, [
-		syncSettings,
 		updateCustomersInMemory,
 		saveSyncSettings,
 		showToast
 	]);
-	const handleUnifiedModalSync = (0, import_react.useCallback)(async (settingsOverride) => {
+	const performFullCloudSync = (0, import_react.useCallback)(async (settingsOverride, options = {}) => {
+		const { silent = false } = options;
 		const cfg = settingsOverride || syncSettings;
-		if (!cfg.webAppUrl.trim() || !navigator.onLine) return;
+		if (!cfg.webAppUrl.trim()) {
+			const msg = "Connect your Google Apps Script Web App URL in Cloud Sync first.";
+			if (!silent) showToast(msg);
+			return msg;
+		}
+		if (!navigator.onLine) {
+			const msg = "Offline — reconnect internet to sync with Google Sheets.";
+			console.warn("[CloudSync] Sync skipped while offline.");
+			if (!silent) showToast(msg);
+			return msg;
+		}
 		lastAutoPullTsRef.current = Date.now();
 		setIsSyncing(true);
-		const res = await pullCustomersFromCloud(cfg);
-		setIsSyncing(false);
-		if (res.ok && Array.isArray(res.customers)) {
-			if (res.customers.length === 0 && customers.length > 0) {
-				await handlePushToCloud(cfg, customers, ownerPin);
-				return;
+		const localSnapshot = customersRef.current;
+		const deletedSnapshot = Array.from(pendingDeleteIdsRef.current);
+		let postFailedMsg = "";
+		let postSucceeded = false;
+		if (localSnapshot.length > 0 || deletedSnapshot.length > 0) {
+			const postRes = await pushCustomersToCloud(cfg, localSnapshot, ownerPin, deletedSnapshot);
+			if (postRes.ok) {
+				postSucceeded = true;
+				for (const c of localSnapshot) dirtyCustomerIdsRef.current.delete(c.id);
+				for (const delId of deletedSnapshot) pendingDeleteIdsRef.current.delete(delId);
+			} else {
+				postFailedMsg = postRes.error || "Unknown POST error";
+				console.error("[CloudSync] Step 1 POST failed (continuing to GET & merge so no data is lost):", postFailedMsg);
 			}
-			updateCustomersInMemory(res.customers);
-			const pulledPin = String(res.ownerPin ?? "").trim();
+		}
+		const getRes = await pullCustomersFromCloud(cfg);
+		setIsSyncing(false);
+		if (getRes.ok && Array.isArray(getRes.customers)) {
+			const merged = mergeCustomersById(customersRef.current, getRes.customers, dirtyCustomerIdsRef.current, pendingDeleteIdsRef.current);
+			updateCustomersInMemory(merged);
+			const pulledPin = String(getRes.ownerPin ?? "").trim();
 			if (pulledPin.length >= 4) setOwnerPin(pulledPin);
 			const stamp = formatExactDateTime(/* @__PURE__ */ new Date());
+			const statusSummary = postFailedMsg ? `POST failed (${postFailedMsg}) · Merged ${merged.length} record(s) safely (local kept)` : postSucceeded ? `POST & GET merged ${merged.length} record(s)` : `Synced ${merged.length} record(s) from Cloud`;
+			console.info("[CloudSync] Merge complete:", {
+				localCount: localSnapshot.length,
+				remoteCount: getRes.customers.length,
+				mergedCount: merged.length,
+				postSucceeded,
+				postFailedMsg: postFailedMsg || null
+			});
 			saveSyncSettings({
 				...cfg,
 				lastSyncedAt: stamp,
-				lastSyncMessage: `Synced ${res.customers.length} records from Cloud`
+				lastSyncMessage: statusSummary
 			});
-			showToast(`Cloud synced (${res.customers.length} records).`);
-		} else showToast(`Cloud sync failed: ${res.error}`);
+			if (!silent) showToast(postFailedMsg ? `Cloud sync warning: ${postFailedMsg} (local records preserved)` : `Cloud synced (${merged.length} records).`);
+			return statusSummary;
+		}
+		const getErr = getRes.error || "Unknown GET error";
+		const combinedErr = postFailedMsg ? `POST failed: ${postFailedMsg} | GET failed: ${getErr}` : postSucceeded ? `POST saved ${localSnapshot.length} record(s), but GET failed: ${getErr}` : `GET failed: ${getErr}`;
+		console.error("[CloudSync] Sync failure (local records kept intact):", combinedErr);
+		saveSyncSettings({
+			...cfg,
+			lastSyncMessage: combinedErr
+		});
+		if (!silent) showToast(combinedErr);
+		return combinedErr;
 	}, [
 		syncSettings,
-		customers,
 		ownerPin,
-		handlePushToCloud,
 		updateCustomersInMemory,
 		saveSyncSettings,
 		showToast
@@ -23429,12 +23699,12 @@ function App() {
 		const currentUrl = syncSettings.webAppUrl.trim();
 		if (currentUrl && lastPulledUrlRef.current !== currentUrl && navigator.onLine) {
 			lastPulledUrlRef.current = currentUrl;
-			handleUnifiedModalSync(syncSettings);
+			performFullCloudSync(syncSettings, { silent: false });
 		}
-	}, [syncSettings, handleUnifiedModalSync]);
+	}, [syncSettings, performFullCloudSync]);
 	(0, import_react.useEffect)(() => {
 		const maybePullOnResume = () => {
-			if (document.visibilityState === "visible" && syncSettings.webAppUrl.trim() && navigator.onLine && !isSyncing && !isRegOpen && !collectingPayment && Date.now() - lastAutoPullTsRef.current > 8e3) handlePullFromCloud(syncSettings, true);
+			if (document.visibilityState === "visible" && syncSettings.webAppUrl.trim() && navigator.onLine && !isSyncing && !isRegOpen && !collectingPayment && Date.now() - lastAutoPullTsRef.current > 8e3) performFullCloudSync(syncSettings, { silent: true });
 		};
 		document.addEventListener("visibilitychange", maybePullOnResume);
 		window.addEventListener("focus", maybePullOnResume);
@@ -23449,7 +23719,7 @@ function App() {
 		isSyncing,
 		isRegOpen,
 		collectingPayment,
-		handlePullFromCloud
+		performFullCloudSync
 	]);
 	const syncAfterEdit = (0, import_react.useCallback)((nextCustomers, pinOverride) => {
 		if (syncSettings.webAppUrl.trim() && navigator.onLine) handlePushToCloud(syncSettings, nextCustomers, pinOverride);
@@ -23528,7 +23798,9 @@ function App() {
 	]);
 	const selectedCustomer = (0, import_react.useMemo)(() => customers.find((c) => c.id === selectedCustomerId) || null, [customers, selectedCustomerId]);
 	const handleSaveCustomer = (record, isEdit) => {
-		const next = isEdit ? customers.map((c) => c.id === record.id ? record : c) : [record, ...customers];
+		pendingDeleteIdsRef.current.delete(record.id);
+		dirtyCustomerIdsRef.current.add(record.id);
+		const next = isEdit ? customersRef.current.map((c) => c.id === record.id ? record : c) : [record, ...customersRef.current];
 		updateCustomersInMemory(next);
 		syncAfterEdit(next);
 		showToast(isEdit ? `Updated ${record.fullName} (${record.customerCode})` : `Registered ${record.fullName} (${record.customerCode})`);
@@ -23536,7 +23808,8 @@ function App() {
 	const handleConfirmPayment = (params) => {
 		const nowIso = (/* @__PURE__ */ new Date()).toISOString();
 		let updatedCustomerForReceipt = null;
-		const next = customers.map((c) => {
+		dirtyCustomerIdsRef.current.add(params.customerId);
+		const next = customersRef.current.map((c) => {
 			if (c.id !== params.customerId) return c;
 			const receiptNo = `RCPT-${c.customerCode}-${String(params.installmentIndex).padStart(2, "0")}`;
 			const updatedInstallments = c.installments.map((inst) => {
@@ -23576,7 +23849,8 @@ function App() {
 	};
 	const handleReversePayment = (customerId, installmentIndex) => {
 		const nowIso = (/* @__PURE__ */ new Date()).toISOString();
-		const next = customers.map((c) => {
+		dirtyCustomerIdsRef.current.add(customerId);
+		const next = customersRef.current.map((c) => {
 			if (c.id !== customerId) return c;
 			const updatedInstallments = c.installments.map((inst) => {
 				if (inst.index !== installmentIndex) return inst;
@@ -23601,7 +23875,9 @@ function App() {
 		showToast(`Reverted EMI #${installmentIndex} to pending.`);
 	};
 	const handleDeleteCustomer = (customerId) => {
-		const next = customers.filter((c) => c.id !== customerId);
+		dirtyCustomerIdsRef.current.delete(customerId);
+		pendingDeleteIdsRef.current.add(customerId);
+		const next = customersRef.current.filter((c) => c.id !== customerId);
 		updateCustomersInMemory(next);
 		syncAfterEdit(next);
 		setDeleteTargetCustomer(null);
@@ -23612,7 +23888,7 @@ function App() {
 		const payload = {
 			brand: BRAND_INFO.fullTitle,
 			exportedAt: (/* @__PURE__ */ new Date()).toISOString(),
-			customers
+			customers: customersRef.current
 		};
 		const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
 		const url = URL.createObjectURL(blob);
@@ -23621,7 +23897,7 @@ function App() {
 		a.download = `akand-enterprise-ags-backup-${getTodayISO()}.json`;
 		a.click();
 		URL.revokeObjectURL(url);
-		showToast(`Exported ${customers.length} customer records to JSON.`);
+		showToast(`Exported ${customersRef.current.length} customer records to JSON.`);
 	};
 	const handleImportJson = (e) => {
 		const file = e.target.files?.[0];
@@ -23635,9 +23911,14 @@ function App() {
 					showToast("Invalid JSON backup file.");
 					return;
 				}
-				updateCustomersInMemory(list);
-				syncAfterEdit(list);
-				showToast(`Restored ${list.length} records from backup.`);
+				const restored = list;
+				for (const c of restored) if (c?.id) {
+					pendingDeleteIdsRef.current.delete(c.id);
+					dirtyCustomerIdsRef.current.add(c.id);
+				}
+				updateCustomersInMemory(restored);
+				syncAfterEdit(restored);
+				showToast(`Restored ${restored.length} records from backup.`);
 			} catch {
 				showToast("Could not parse JSON backup file.");
 			}
@@ -24003,9 +24284,9 @@ function App() {
 									isCloudConnected ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 										type: "button",
 										disabled: isSyncing,
-										onClick: () => void handlePullFromCloud(syncSettings, false),
+										onClick: () => void performFullCloudSync(syncSettings, { silent: false }),
 										className: "inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1.5 text-[11px] sm:text-xs font-semibold text-indigo-950 hover:bg-indigo-100 disabled:opacity-60 whitespace-nowrap shrink-0 cursor-pointer",
-										title: "Auto-Sync active — click to refresh latest records from Google Sheets Cloud",
+										title: "Send local changes to Google Sheet (POST) then fetch & merge latest records (GET)",
 										children: [isSyncing ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: "w-3.5 h-3.5 animate-spin text-indigo-700 shrink-0" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Cloud, { className: "w-3.5 h-3.5 text-amber-600 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: isSyncing ? "Syncing Cloud..." : navigator.onLine ? "Cloud Synced" : "Cloud Offline" })]
 									}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 										type: "button",
@@ -24746,7 +25027,7 @@ function App() {
 			isSyncing,
 			onClose: () => setIsCloudModalOpen(false),
 			onSaveSettings: (next) => saveSyncSettings(next, false),
-			onSyncNow: (override) => handleUnifiedModalSync(override),
+			onSyncNow: (override) => performFullCloudSync(override, { silent: false }),
 			onDisconnect: () => {
 				lastPulledUrlRef.current = "";
 				saveSyncSettings({
