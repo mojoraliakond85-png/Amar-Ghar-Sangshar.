@@ -1231,6 +1231,16 @@
     border-color: var(--color-slate-200);
   }
 
+  :where(.divide-slate-200\/70 > :not(:last-child)) {
+    border-color: #e2e8f0b3;
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    :where(.divide-slate-200\/70 > :not(:last-child)) {
+      border-color: color-mix(in oklab, var(--color-slate-200) 70%, transparent);
+    }
+  }
+
   .self-start {
     align-self: flex-start;
   }
@@ -1641,6 +1651,16 @@
   @supports (color: color-mix(in lab, red, red)) {
     .bg-rose-50\/40 {
       background-color: color-mix(in oklab, var(--color-rose-50) 40%, transparent);
+    }
+  }
+
+  .bg-rose-50\/50 {
+    background-color: #fff1f280;
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .bg-rose-50\/50 {
+      background-color: color-mix(in oklab, var(--color-rose-50) 50%, transparent);
     }
   }
 
@@ -2643,6 +2663,10 @@
 
     .sm\:col-span-4 {
       grid-column: span 4 / span 4;
+    }
+
+    .sm\:mt-0 {
+      margin-top: 0;
     }
 
     .sm\:mt-2 {
@@ -15614,6 +15638,34 @@ var MessageSquare = createLucideIcon("message-square", [["path", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var MonitorSmartphone = createLucideIcon("monitor-smartphone", [
+	["path", {
+		d: "M18 8V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h8",
+		key: "10dyio"
+	}],
+	["path", {
+		d: "M10 19v-3.96 3.15",
+		key: "1irgej"
+	}],
+	["path", {
+		d: "M7 19h5",
+		key: "qswx4l"
+	}],
+	["rect", {
+		width: "6",
+		height: "10",
+		x: "16",
+		y: "12",
+		rx: "2",
+		key: "1egngj"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var MousePointerClick = createLucideIcon("mouse-pointer-click", [
 	["path", {
 		d: "M14 4.1 12 6",
@@ -15771,6 +15823,19 @@ var Search = createLucideIcon("search", [["path", {
 	cy: "11",
 	r: "8",
 	key: "4ej97u"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var ShieldBan = createLucideIcon("shield-ban", [["path", {
+	d: "M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z",
+	key: "oel41y"
+}], ["path", {
+	d: "m4.243 5.21 14.39 12.472",
+	key: "1c9a7c"
 }]]);
 /**
 * @license lucide-react v0.546.0 - ISC
@@ -16928,6 +16993,8 @@ const DATA_SHEET = 'AGS_JSON_Store';
 const SUMMARY_SHEET = 'Customers_Summary';
 const USERS_STORE_SHEET = 'AGS_Users_Store';
 const USERS_SUMMARY_SHEET = 'Staff_Users';
+const DEVICES_STORE_SHEET = 'AGS_Devices_Store';
+const DEVICES_SUMMARY_SHEET = 'Registered_Devices';
 const PURCHASES_STORE_SHEET = 'AGS_Purchases_Store';
 const PURCHASES_SUMMARY_SHEET = 'Purchases_Log';
 const SALES_STORE_SHEET = 'AGS_Sales_Store';
@@ -17018,16 +17085,109 @@ function mergeRecordsById(existingList, incomingList, deletedIds) {
   return order.map(function(k) { return byId[k]; }).filter(Boolean);
 }
 
+function normalizeMobileStr(val) {
+  var d = String(val || '').replace(/\\D/g, '');
+  if (d.length > 10 && d.indexOf('91') === 0) return d.slice(-10);
+  return d;
+}
+
+function checkActorBlocked(users, devices, actorMobile, actorDeviceId) {
+  var cleanDev = String(actorDeviceId || '').trim();
+  if (cleanDev) {
+    for (var i = 0; i < (devices || []).length; i++) {
+      var dev = devices[i];
+      if (dev && String(dev.deviceId || dev.id || '').trim() === cleanDev && dev.deviceStatus === 'blocked') {
+        return { blocked: true, reason: 'This device (' + cleanDev + ') has been blocked by Admin.' };
+      }
+    }
+  }
+  var cleanMob = normalizeMobileStr(actorMobile);
+  if (cleanMob) {
+    for (var j = 0; j < (users || []).length; j++) {
+      var u = users[j];
+      if (u && normalizeMobileStr(u.mobile) === cleanMob && u.isLocked) {
+        return { blocked: true, reason: 'Account "' + (u.name || cleanMob) + '" has been locked by Admin.' };
+      }
+    }
+  }
+  return { blocked: false, reason: '' };
+}
+
+function mergeDeviceHeartbeat(existingDevices, hb) {
+  if (!hb || !hb.deviceId) return existingDevices || [];
+  var list = (existingDevices || []).slice();
+  var targetId = String(hb.deviceId).trim();
+  var nowIso = new Date().toISOString();
+  var foundIdx = -1;
+  for (var i = 0; i < list.length; i++) {
+    if (list[i] && String(list[i].deviceId || list[i].id || '').trim() === targetId) {
+      foundIdx = i;
+      break;
+    }
+  }
+  if (foundIdx >= 0) {
+    var cur = list[foundIdx];
+    list[foundIdx] = {
+      id: targetId,
+      deviceId: targetId,
+      deviceLabel: hb.deviceLabel || cur.deviceLabel || 'Web Device',
+      userId: hb.userId || cur.userId || '',
+      userMobile: hb.userMobile || cur.userMobile || '',
+      userName: hb.userName || cur.userName || '',
+      lastSeen: hb.lastSeen || nowIso,
+      deviceStatus: cur.deviceStatus === 'blocked' ? 'blocked' : 'active',
+      blockedAt: cur.blockedAt || '',
+      blockedBy: cur.blockedBy || '',
+      createdAt: cur.createdAt || nowIso,
+      updatedAt: cur.updatedAt || nowIso
+    };
+  } else {
+    list.push({
+      id: targetId,
+      deviceId: targetId,
+      deviceLabel: hb.deviceLabel || 'Web Device',
+      userId: hb.userId || '',
+      userMobile: hb.userMobile || '',
+      userName: hb.userName || '',
+      lastSeen: hb.lastSeen || nowIso,
+      deviceStatus: 'active',
+      createdAt: nowIso,
+      updatedAt: nowIso
+    });
+  }
+  return list;
+}
+
 function doGet(e) {
   try {
     var ss = SpreadsheetApp.getActiveSpreadsheet();
     var sheet = ss.getSheetByName(DATA_SHEET);
-    var customers = readJsonPayload(sheet);
     var meta = {};
     if (sheet) {
       meta = safeJsonParse(String(sheet.getRange('B2').getValue() || ''), {});
     }
     var users = readJsonPayload(ss.getSheetByName(USERS_STORE_SHEET));
+    var devices = readJsonPayload(ss.getSheetByName(DEVICES_STORE_SHEET));
+
+    var params = (e && e.parameter) ? e.parameter : {};
+    var authCheck = checkActorBlocked(users, devices, params.userMobile, params.deviceId);
+    if (authCheck.blocked) {
+      return jsonResponse({
+        ok: true,
+        accessDenied: true,
+        deniedReason: authCheck.reason,
+        customers: [],
+        users: users,
+        devices: devices,
+        purchases: [],
+        sales: [],
+        updatedAt: meta.updatedAt || null,
+        deviceLabel: meta.deviceLabel || '',
+        ownerPin: ''
+      });
+    }
+
+    var customers = readJsonPayload(sheet);
     var purchases = readJsonPayload(ss.getSheetByName(PURCHASES_STORE_SHEET));
     var sales = readJsonPayload(ss.getSheetByName(SALES_STORE_SHEET));
 
@@ -17035,6 +17195,7 @@ function doGet(e) {
       ok: true,
       customers: customers,
       users: users,
+      devices: devices,
       purchases: purchases,
       sales: sales,
       updatedAt: meta.updatedAt || null,
@@ -17053,12 +17214,48 @@ function doPost(e) {
     var rawBody = (e && e.postData && e.postData.contents) ? e.postData.contents : '{}';
     var body = safeJsonParse(rawBody, {});
 
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+
+    var usersSheetEarly = ensureStoreSheet(ss, USERS_STORE_SHEET, ['USERS_JSON', 'META']);
+    var existingUsersEarly = readJsonPayload(usersSheetEarly);
+    var devicesSheetEarly = ensureStoreSheet(ss, DEVICES_STORE_SHEET, ['DEVICES_JSON', 'META']);
+    var existingDevicesEarly = readJsonPayload(devicesSheetEarly);
+
+    // Block all writes if caller device is blocked or user is locked
+    var postAuth = checkActorBlocked(
+      existingUsersEarly,
+      existingDevicesEarly,
+      body.actorMobile,
+      body.actorDeviceId
+    );
+    if (postAuth.blocked) {
+      return jsonResponse({
+        ok: false,
+        accessDenied: true,
+        deniedReason: postAuth.reason,
+        error: postAuth.reason
+      });
+    }
+
+    // Handle lightweight heartbeat-only POSTs without mutating business sheets
+    if (body.action === 'heartbeat' && body.deviceHeartbeat) {
+      var hbDevices = mergeDeviceHeartbeat(existingDevicesEarly, body.deviceHeartbeat);
+      var hbMeta = { updatedAt: new Date().toISOString(), deviceLabel: body.deviceLabel || 'Web Device' };
+      writeJsonPayload(devicesSheetEarly, hbDevices, hbMeta);
+      writeDevicesSummarySheet(ss, hbDevices);
+      return jsonResponse({ ok: true, devices: hbDevices, users: existingUsersEarly });
+    }
+
     var incomingCustomers = Array.isArray(body.customers) ? body.customers : [];
     var deletedCustomerIds = Array.isArray(body.deletedIds) ? body.deletedIds : [];
 
     var hasUsersField = Array.isArray(body.users);
     var incomingUsers = hasUsersField ? body.users : [];
     var deletedUserIds = Array.isArray(body.deletedUserIds) ? body.deletedUserIds : [];
+
+    var hasDevicesField = Array.isArray(body.devices);
+    var incomingDevices = hasDevicesField ? body.devices : [];
+    var deletedDeviceIds = Array.isArray(body.deletedDeviceIds) ? body.deletedDeviceIds : [];
 
     var hasPurchasesField = Array.isArray(body.purchases);
     var incomingPurchases = hasPurchasesField ? body.purchases : [];
@@ -17073,8 +17270,6 @@ function doPost(e) {
       deviceLabel: body.deviceLabel || 'Unknown Device',
       ownerPin: body.ownerPin || ''
     };
-
-    var ss = SpreadsheetApp.getActiveSpreadsheet();
 
     // 1. Customers Store & Summary
     var dataSheet = ensureStoreSheet(ss, DATA_SHEET, ['JSON_PAYLOAD', 'META']);
@@ -17207,11 +17402,24 @@ function doPost(e) {
       sSumSheet.getRange(1, 1, sRows.length, sRows[0].length).setValues(sRows);
     }
 
+    // 5. Devices Store & Readable Summary
+    var devices = hasDevicesField || deletedDeviceIds.length > 0
+      ? mergeRecordsById(existingDevicesEarly, incomingDevices, deletedDeviceIds)
+      : existingDevicesEarly;
+    if (body.deviceHeartbeat) {
+      devices = mergeDeviceHeartbeat(devices, body.deviceHeartbeat);
+    }
+    if (hasDevicesField || deletedDeviceIds.length > 0 || body.deviceHeartbeat) {
+      writeJsonPayload(devicesSheetEarly, devices, meta);
+      writeDevicesSummarySheet(ss, devices);
+    }
+
     return jsonResponse({
       ok: true,
       count: customers.length,
       customers: customers,
       users: users,
+      devices: devices,
       purchases: purchases,
       sales: sales,
       updatedAt: meta.updatedAt,
@@ -17222,6 +17430,27 @@ function doPost(e) {
   } finally {
     try { lock.releaseLock(); } catch (ignore) {}
   }
+}
+
+function writeDevicesSummarySheet(ss, devices) {
+  var dSumSheet = ss.getSheetByName(DEVICES_SUMMARY_SHEET) || ss.insertSheet(DEVICES_SUMMARY_SHEET);
+  dSumSheet.clearContents();
+  var dRows = [['Device ID', 'Device Label', 'User Name', 'User Mobile', 'Status', 'Last Seen', 'Updated At']];
+  (devices || []).forEach(function(d) {
+    dRows.push([
+      String(d.deviceId || d.id || ''),
+      String(d.deviceLabel || ''),
+      String(d.userName || ''),
+      String(d.userMobile || ''),
+      String(d.deviceStatus || 'active').toUpperCase(),
+      String(d.lastSeen || ''),
+      String(d.updatedAt || '')
+    ]);
+  });
+  if (dRows.length > 1) {
+    dSumSheet.getRange(2, 1, dRows.length - 1, 4).setNumberFormat('@');
+  }
+  dSumSheet.getRange(1, 1, dRows.length, dRows[0].length).setValues(dRows);
 }
 
 function jsonResponse(obj) {
@@ -17320,6 +17549,67 @@ function mergeEntitiesById(localList, remoteList, dirtyIds = /* @__PURE__ */ new
 		return parseTimestampMs(b.createdAt || b.updatedAt) - parseTimestampMs(a.createdAt || a.updatedAt);
 	});
 }
+/**
+* Merges device records by deviceId while ensuring remote `blocked` status
+* wins over stale local `active` status unless Admin marked the device dirty locally.
+*/
+function mergeDevicesById(localList, remoteList, dirtyIds = /* @__PURE__ */ new Set(), deletedIds = /* @__PURE__ */ new Set()) {
+	const mergedMap = /* @__PURE__ */ new Map();
+	for (const remote of remoteList) {
+		const key = remote?.deviceId || remote?.id;
+		if (!key || deletedIds.has(key)) continue;
+		mergedMap.set(key, {
+			...remote,
+			id: key,
+			deviceId: key
+		});
+	}
+	for (const local of localList) {
+		const key = local?.deviceId || local?.id;
+		if (!key || deletedIds.has(key)) continue;
+		const remote = mergedMap.get(key);
+		if (!remote) {
+			mergedMap.set(key, {
+				...local,
+				id: key,
+				deviceId: key
+			});
+			continue;
+		}
+		const isDirty = dirtyIds.has(key);
+		const localTs = parseTimestampMs(local.updatedAt || local.createdAt);
+		const remoteTs = parseTimestampMs(remote.updatedAt || remote.createdAt);
+		const latestLastSeen = parseTimestampMs(local.lastSeen) >= parseTimestampMs(remote.lastSeen) ? local.lastSeen : remote.lastSeen;
+		if (isDirty) mergedMap.set(key, {
+			...local,
+			id: key,
+			deviceId: key,
+			lastSeen: latestLastSeen
+		});
+		else if (remoteTs > localTs) mergedMap.set(key, {
+			...remote,
+			id: key,
+			deviceId: key,
+			lastSeen: latestLastSeen
+		});
+		else if (localTs > remoteTs) mergedMap.set(key, {
+			...local,
+			id: key,
+			deviceId: key,
+			lastSeen: latestLastSeen
+		});
+		else {
+			const chosen = remote.deviceStatus === "blocked" ? remote : local;
+			mergedMap.set(key, {
+				...chosen,
+				id: key,
+				deviceId: key,
+				lastSeen: latestLastSeen
+			});
+		}
+	}
+	return Array.from(mergedMap.values()).sort((a, b) => parseTimestampMs(b.lastSeen || b.updatedAt) - parseTimestampMs(a.lastSeen || a.updatedAt));
+}
 function classifyFetchError(method, err, url) {
 	if (err instanceof DOMException && err.name === "AbortError") {
 		const msg = `Network/URL timeout: ${method} request took longer than 15s for ${url}`;
@@ -17371,10 +17661,15 @@ async function pushCustomersToCloud(settings, customers, ownerPin, deletedIds = 
 				updatedAt: (/* @__PURE__ */ new Date()).toISOString(),
 				deviceLabel: settings.deviceLabel || "Web Device",
 				ownerPin: ownerPin || "",
+				actorDeviceId: extra?.actorDeviceId || "",
+				actorMobile: extra?.actorMobile || "",
 				customers,
 				deletedIds,
 				...extra?.users !== void 0 ? { users: extra.users } : {},
 				...extra?.deletedUserIds?.length ? { deletedUserIds: extra.deletedUserIds } : {},
+				...extra?.devices !== void 0 ? { devices: extra.devices } : {},
+				...extra?.deletedDeviceIds?.length ? { deletedDeviceIds: extra.deletedDeviceIds } : {},
+				...extra?.deviceHeartbeat ? { deviceHeartbeat: extra.deviceHeartbeat } : {},
 				...extra?.purchases !== void 0 ? { purchases: extra.purchases } : {},
 				...extra?.deletedPurchaseIds?.length ? { deletedPurchaseIds: extra.deletedPurchaseIds } : {},
 				...extra?.sales !== void 0 ? { sales: extra.sales } : {},
@@ -17413,6 +17708,14 @@ async function pushCustomersToCloud(settings, customers, ownerPin, deletedIds = 
 			};
 		}
 		if (!data.ok) {
+			if (data.accessDenied) return {
+				ok: false,
+				accessDenied: true,
+				deniedReason: data.deniedReason || data.error || "Access denied by Admin.",
+				error: data.error || "Access denied by Admin.",
+				errorSource: "SCRIPT_RESPONSE",
+				httpStatus: res.status
+			};
 			const msg = `Script error on POST: ${data.error || "Apps Script returned ok: false"}`;
 			console.error("[CloudSync POST][SCRIPT_RESPONSE]", msg, data);
 			return {
@@ -17433,7 +17736,44 @@ async function pushCustomersToCloud(settings, customers, ownerPin, deletedIds = 
 		window.clearTimeout(timer);
 	}
 }
-async function pullCustomersFromCloud(settings) {
+async function sendDeviceHeartbeat(settings, heartbeat) {
+	const url = settings.webAppUrl.trim();
+	if (!url) return {
+		ok: false,
+		error: "Web App URL not set",
+		errorSource: "CONFIG"
+	};
+	if (typeof navigator !== "undefined" && !navigator.onLine) return {
+		ok: false,
+		error: "Offline",
+		errorSource: "OFFLINE"
+	};
+	const controller = new AbortController();
+	const timer = window.setTimeout(() => controller.abort(), 12e3);
+	try {
+		const text = await (await fetch(url, {
+			method: "POST",
+			headers: { "Content-Type": "text/plain;charset=utf-8" },
+			body: JSON.stringify({
+				action: "heartbeat",
+				actorDeviceId: heartbeat.deviceId,
+				actorMobile: heartbeat.userMobile,
+				deviceLabel: heartbeat.deviceLabel,
+				deviceHeartbeat: heartbeat
+			}),
+			signal: controller.signal
+		})).text();
+		return JSON.parse(text);
+	} catch (err) {
+		return {
+			ok: false,
+			...classifyFetchError("POST", err, url)
+		};
+	} finally {
+		window.clearTimeout(timer);
+	}
+}
+async function pullCustomersFromCloud(settings, actor) {
 	const url = settings.webAppUrl.trim();
 	if (!url) {
 		const msg = "Config error: Google Apps Script Web App URL is not set.";
@@ -17458,7 +17798,11 @@ async function pullCustomersFromCloud(settings) {
 	console.info(`[CloudSync GET] Fetching latest records from ${url}`);
 	try {
 		const sep = url.includes("?") ? "&" : "?";
-		const res = await fetch(`${url}${sep}t=${Date.now()}`, {
+		const qs = new URLSearchParams();
+		qs.set("t", String(Date.now()));
+		if (actor?.deviceId) qs.set("deviceId", actor.deviceId);
+		if (actor?.userMobile) qs.set("userMobile", actor.userMobile);
+		const res = await fetch(`${url}${sep}${qs.toString()}`, {
 			method: "GET",
 			signal: controller.signal
 		});
@@ -17762,6 +18106,8 @@ var DB_KEYS = {
 	PURCHASES: "akand_ags_purchases_db_v1",
 	SALES: "akand_ags_sales_db_v1",
 	USERS: "akand_ags_staff_users_v1",
+	DEVICES: "akand_ags_devices_v1",
+	DEVICE_ID: "akand_ags_device_id_v1",
 	DIRTY_QUEUE: "akand_ags_offline_queue_v1",
 	SESSION: "akand_ags_active_session_v1",
 	OWNER_PIN: "akand_ags_owner_pin_v1",
@@ -17775,7 +18121,9 @@ var EMPTY_DIRTY_QUEUE = {
 	dirtySaleIds: [],
 	deletedSaleIds: [],
 	dirtyUserIds: [],
-	deletedUserIds: []
+	deletedUserIds: [],
+	dirtyDeviceIds: [],
+	deletedDeviceIds: []
 };
 function safeReadJson(key, fallback) {
 	try {
@@ -17819,6 +18167,47 @@ function loadCachedUsers() {
 function saveCachedUsers(list) {
 	safeWriteJson(DB_KEYS.USERS, list);
 }
+function loadCachedDevices() {
+	const res = safeReadJson(DB_KEYS.DEVICES, []);
+	return Array.isArray(res) ? res : [];
+}
+function saveCachedDevices(list) {
+	safeWriteJson(DB_KEYS.DEVICES, list);
+}
+function generateUniqueDeviceId() {
+	try {
+		if (typeof window !== "undefined" && window.crypto?.randomUUID) return `DEV-${window.crypto.randomUUID().slice(0, 12).toUpperCase()}`;
+		if (typeof window !== "undefined" && window.crypto?.getRandomValues) {
+			const buf = /* @__PURE__ */ new Uint8Array(6);
+			window.crypto.getRandomValues(buf);
+			return `DEV-${Array.from(buf).map((b) => b.toString(16).padStart(2, "0")).join("").toUpperCase()}`;
+		}
+	} catch {}
+	return `DEV-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 7).toUpperCase()}`;
+}
+function getOrCreateDeviceId() {
+	try {
+		const existing = String(window.localStorage.getItem(DB_KEYS.DEVICE_ID) || "").trim();
+		if (existing) return existing;
+		const nextId = generateUniqueDeviceId();
+		window.localStorage.setItem(DB_KEYS.DEVICE_ID, nextId);
+		return nextId;
+	} catch {
+		return generateUniqueDeviceId();
+	}
+}
+function detectDevicePlatformLabel() {
+	try {
+		const ua = String(navigator.userAgent || "");
+		if (/android/i.test(ua)) return "Android Mobile";
+		if (/iphone/i.test(ua)) return "iPhone";
+		if (/ipad/i.test(ua)) return "iPad";
+		if (/windows/i.test(ua)) return "Windows PC";
+		if (/macintosh|mac os/i.test(ua)) return "Mac";
+		if (/linux/i.test(ua)) return "Linux PC";
+	} catch {}
+	return "Web Browser";
+}
 function loadDirtyQueue() {
 	const raw = safeReadJson(DB_KEYS.DIRTY_QUEUE, {});
 	return {
@@ -17829,7 +18218,9 @@ function loadDirtyQueue() {
 		dirtySaleIds: Array.isArray(raw.dirtySaleIds) ? raw.dirtySaleIds : [],
 		deletedSaleIds: Array.isArray(raw.deletedSaleIds) ? raw.deletedSaleIds : [],
 		dirtyUserIds: Array.isArray(raw.dirtyUserIds) ? raw.dirtyUserIds : [],
-		deletedUserIds: Array.isArray(raw.deletedUserIds) ? raw.deletedUserIds : []
+		deletedUserIds: Array.isArray(raw.deletedUserIds) ? raw.deletedUserIds : [],
+		dirtyDeviceIds: Array.isArray(raw.dirtyDeviceIds) ? raw.dirtyDeviceIds : [],
+		deletedDeviceIds: Array.isArray(raw.deletedDeviceIds) ? raw.deletedDeviceIds : []
 	};
 }
 function saveDirtyQueue(queue) {
@@ -17887,6 +18278,7 @@ function wipeDeviceBusinessDataOnLock(reason) {
 		DB_KEYS.PURCHASES,
 		DB_KEYS.SALES,
 		DB_KEYS.USERS,
+		DB_KEYS.DEVICES,
 		DB_KEYS.DIRTY_QUEUE,
 		DB_KEYS.SESSION,
 		DB_KEYS.OWNER_PIN
@@ -17899,7 +18291,7 @@ function wipeDeviceBusinessDataOnLock(reason) {
 			window.sessionStorage.removeItem(key);
 		} catch {}
 	}
-	writeLockedNotice(reason || "Access blocked: Your collector account was locked by Admin. Cached data on this device has been wiped.");
+	writeLockedNotice(reason || "Access blocked: Your account or device was blocked by Admin. Cached data on this device has been wiped.");
 }
 // src/utils/auth.ts
 var K = new Uint32Array([
@@ -23006,7 +23398,7 @@ var CloudSyncModal = ({ isOpen, settings, isSyncing, onClose, onSaveSettings, on
 							]
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("pre", {
 							className: "max-h-40 overflow-auto rounded-lg bg-indigo-950 p-2.5 text-[10px] leading-relaxed text-amber-200 font-mono-num",
-							children: "// আমাৰ ঘৰ সংসাৰ — Akand Enterprise (Multi-Device Google Sheets Sync)\n// Paste this entire script into Extensions -> Apps Script in your Google Sheet,\n// then Deploy -> New deployment -> Web app (Execute as: Me, Who has access: Anyone).\n\nconst DATA_SHEET = 'AGS_JSON_Store';\nconst SUMMARY_SHEET = 'Customers_Summary';\nconst USERS_STORE_SHEET = 'AGS_Users_Store';\nconst USERS_SUMMARY_SHEET = 'Staff_Users';\nconst PURCHASES_STORE_SHEET = 'AGS_Purchases_Store';\nconst PURCHASES_SUMMARY_SHEET = 'Purchases_Log';\nconst SALES_STORE_SHEET = 'AGS_Sales_Store';\nconst SALES_SUMMARY_SHEET = 'Sales_Log';\nconst CELL_CHUNK_SIZE = 45000;\n\nfunction parseIsoTime(val) {\n  if (!val) return 0;\n  var t = Date.parse(val);\n  return isNaN(t) ? 0 : t;\n}\n\nfunction safeJsonParse(raw, fallback) {\n  if (!raw || typeof raw !== 'string') return fallback;\n  try {\n    return JSON.parse(raw);\n  } catch (e) {\n    return fallback;\n  }\n}\n\nfunction readJsonPayload(sheet) {\n  if (!sheet) return [];\n  var lastRow = sheet.getLastRow();\n  if (lastRow < 2) return [];\n  var values = sheet.getRange(2, 1, lastRow - 1, 1).getValues();\n  var joined = values.map(function(r) { return r[0] ? String(r[0]) : ''; }).join('');\n  var parsed = safeJsonParse(joined, []);\n  return Array.isArray(parsed) ? parsed : [];\n}\n\nfunction writeJsonPayload(sheet, items, meta) {\n  var json = JSON.stringify(items || []);\n  var lastRow = sheet.getLastRow();\n  if (lastRow >= 2) {\n    sheet.getRange(2, 1, lastRow - 1, 1).clearContent();\n  }\n  var chunks = [];\n  for (var i = 0; i < json.length; i += CELL_CHUNK_SIZE) {\n    chunks.push([json.slice(i, i + CELL_CHUNK_SIZE)]);\n  }\n  if (chunks.length === 0) {\n    chunks.push(['[]']);\n  }\n  sheet.getRange(2, 1, chunks.length, 1).setValues(chunks);\n  if (meta) {\n    sheet.getRange('B2').setValue(JSON.stringify(meta));\n  }\n}\n\nfunction ensureStoreSheet(ss, sheetName, headers) {\n  var sh = ss.getSheetByName(sheetName);\n  if (!sh) {\n    sh = ss.insertSheet(sheetName);\n    sh.getRange(1, 1, 1, headers.length).setValues([headers]);\n  }\n  return sh;\n}\n\nfunction mergeRecordsById(existingList, incomingList, deletedIds) {\n  var deletedMap = {};\n  (deletedIds || []).forEach(function(id) {\n    if (id) deletedMap[String(id)] = true;\n  });\n\n  var byId = {};\n  var order = [];\n\n  function upsert(item, preferOnTie) {\n    if (!item || !item.id || deletedMap[String(item.id)]) return;\n    var key = String(item.id);\n    if (!byId[key]) {\n      byId[key] = item;\n      order.push(key);\n      return;\n    }\n    var cur = byId[key];\n    var curTs = parseIsoTime(cur.updatedAt || cur.createdAt);\n    var nextTs = parseIsoTime(item.updatedAt || item.createdAt);\n    if (nextTs > curTs || (preferOnTie && nextTs === curTs)) {\n      byId[key] = item;\n    }\n  }\n\n  (existingList || []).forEach(function(c) { upsert(c, false); });\n  (incomingList || []).forEach(function(c) { upsert(c, true); });\n\n  return order.map(function(k) { return byId[k]; }).filter(Boolean);\n}\n\nfunction doGet(e) {\n  try {\n    var ss = SpreadsheetApp.getActiveSpreadsheet();\n    var sheet = ss.getSheetByName(DATA_SHEET);\n    var customers = readJsonPayload(sheet);\n    var meta = {};\n    if (sheet) {\n      meta = safeJsonParse(String(sheet.getRange('B2').getValue() || ''), {});\n    }\n    var users = readJsonPayload(ss.getSheetByName(USERS_STORE_SHEET));\n    var purchases = readJsonPayload(ss.getSheetByName(PURCHASES_STORE_SHEET));\n    var sales = readJsonPayload(ss.getSheetByName(SALES_STORE_SHEET));\n\n    return jsonResponse({\n      ok: true,\n      customers: customers,\n      users: users,\n      purchases: purchases,\n      sales: sales,\n      updatedAt: meta.updatedAt || null,\n      deviceLabel: meta.deviceLabel || '',\n      ownerPin: meta.ownerPin || ''\n    });\n  } catch (err) {\n    return jsonResponse({ ok: false, error: err.toString() });\n  }\n}\n\nfunction doPost(e) {\n  var lock = LockService.getScriptLock();\n  try {\n    lock.waitLock(15000);\n    var rawBody = (e && e.postData && e.postData.contents) ? e.postData.contents : '{}';\n    var body = safeJsonParse(rawBody, {});\n\n    var incomingCustomers = Array.isArray(body.customers) ? body.customers : [];\n    var deletedCustomerIds = Array.isArray(body.deletedIds) ? body.deletedIds : [];\n\n    var hasUsersField = Array.isArray(body.users);\n    var incomingUsers = hasUsersField ? body.users : [];\n    var deletedUserIds = Array.isArray(body.deletedUserIds) ? body.deletedUserIds : [];\n\n    var hasPurchasesField = Array.isArray(body.purchases);\n    var incomingPurchases = hasPurchasesField ? body.purchases : [];\n    var deletedPurchaseIds = Array.isArray(body.deletedPurchaseIds) ? body.deletedPurchaseIds : [];\n\n    var hasSalesField = Array.isArray(body.sales);\n    var incomingSales = hasSalesField ? body.sales : [];\n    var deletedSaleIds = Array.isArray(body.deletedSaleIds) ? body.deletedSaleIds : [];\n\n    var meta = {\n      updatedAt: body.updatedAt || new Date().toISOString(),\n      deviceLabel: body.deviceLabel || 'Unknown Device',\n      ownerPin: body.ownerPin || ''\n    };\n\n    var ss = SpreadsheetApp.getActiveSpreadsheet();\n\n    // 1. Customers Store & Summary\n    var dataSheet = ensureStoreSheet(ss, DATA_SHEET, ['JSON_PAYLOAD', 'META']);\n    var existingCustomers = readJsonPayload(dataSheet);\n    var customers = mergeRecordsById(existingCustomers, incomingCustomers, deletedCustomerIds);\n    writeJsonPayload(dataSheet, customers, meta);\n\n    var sumSheet = ss.getSheetByName(SUMMARY_SHEET) || ss.insertSheet(SUMMARY_SHEET);\n    sumSheet.clearContents();\n    var cRows = [[\n      'Loan Code', 'Customer Name', 'Phone', 'Aadhaar Number', 'Village', 'Product',\n      'Loan Start Date', 'Frequency', 'Package Total', 'Down Payment',\n      'Paid EMIs', 'Remaining Due', 'Updated By Device'\n    ]];\n    customers.forEach(function(c) {\n      var paidEmiCount = (c.installments || []).filter(function(i) { return i.status === 'PAID'; }).length;\n      var emiPaid = (c.installments || []).reduce(function(acc, i) {\n        return i.status === 'PAID' ? acc + (Number(i.paidBaseAmount !== undefined ? i.paidBaseAmount : i.amount) || 0) : acc;\n      }, 0);\n      var histPaid = (c.historicalPayments || []).reduce(function(acc, h) {\n        return acc + (Number(h.amount) || 0);\n      }, 0);\n      var netLoan = Number(c.netLoanPrincipal) || Math.max(0, (Number(c.packageTotal) || 0) - (Number(c.downPayment) || 0));\n      var remaining = Math.max(0, netLoan - emiPaid - histPaid);\n      cRows.push([\n        String(c.customerCode || ''),\n        String(c.fullName || ''),\n        String(c.phone || ''),\n        String(c.aadhaarNumber || ''),\n        String(c.village || ''),\n        String(c.productName || ''),\n        String(c.registrationDate || ''),\n        String(c.frequency || ''),\n        Number(c.packageTotal) || 0,\n        Number(c.downPayment) || 0,\n        paidEmiCount + '/' + (c.installments || []).length,\n        remaining,\n        String(meta.deviceLabel || '')\n      ]);\n    });\n    if (cRows.length > 1) {\n      sumSheet.getRange(2, 1, cRows.length - 1, 7).setNumberFormat('@');\n    }\n    sumSheet.getRange(1, 1, cRows.length, cRows[0].length).setValues(cRows);\n\n    // 2. Staff Users Store & Readable Summary (never stores passwords/hashes in Staff_Users)\n    var usersSheet = ensureStoreSheet(ss, USERS_STORE_SHEET, ['USERS_JSON', 'META']);\n    var existingUsers = readJsonPayload(usersSheet);\n    var users = hasUsersField || deletedUserIds.length > 0\n      ? mergeRecordsById(existingUsers, incomingUsers, deletedUserIds)\n      : existingUsers;\n    if (hasUsersField || deletedUserIds.length > 0) {\n      writeJsonPayload(usersSheet, users, meta);\n      var uSumSheet = ss.getSheetByName(USERS_SUMMARY_SHEET) || ss.insertSheet(USERS_SUMMARY_SHEET);\n      uSumSheet.clearContents();\n      var uRows = [['Name', 'Mobile', 'Role', 'Status', 'Admin', 'Margin', 'Purchase/Sales', 'Updated At']];\n      users.forEach(function(u) {\n        var p = u.permissions || {};\n        uRows.push([\n          String(u.name || ''),\n          String(u.mobile || ''),\n          String(u.role || 'COLLECTOR'),\n          u.isLocked ? 'LOCKED' : 'ACTIVE',\n          p.canAdminPanel ? 'YES' : 'NO',\n          p.canMarginSheet ? 'YES' : 'NO',\n          p.canPurchaseSales ? 'YES' : 'NO',\n          String(u.updatedAt || '')\n        ]);\n      });\n      if (uRows.length > 1) {\n        uSumSheet.getRange(2, 2, uRows.length - 1, 1).setNumberFormat('@');\n      }\n      uSumSheet.getRange(1, 1, uRows.length, uRows[0].length).setValues(uRows);\n    }\n\n    // 3. Purchases Store & Readable Log\n    var purchSheet = ensureStoreSheet(ss, PURCHASES_STORE_SHEET, ['PURCHASES_JSON', 'META']);\n    var existingPurchases = readJsonPayload(purchSheet);\n    var purchases = hasPurchasesField || deletedPurchaseIds.length > 0\n      ? mergeRecordsById(existingPurchases, incomingPurchases, deletedPurchaseIds)\n      : existingPurchases;\n    if (hasPurchasesField || deletedPurchaseIds.length > 0) {\n      writeJsonPayload(purchSheet, purchases, meta);\n      var pSumSheet = ss.getSheetByName(PURCHASES_SUMMARY_SHEET) || ss.insertSheet(PURCHASES_SUMMARY_SHEET);\n      pSumSheet.clearContents();\n      var pRows = [['Date', 'Supplier / Source', 'Items', 'Quantity', 'Unit Price', 'Total Amount', 'Recorded By', 'Note']];\n      purchases.forEach(function(p) {\n        pRows.push([\n          String(p.date || ''),\n          String(p.supplier || ''),\n          String(p.items || ''),\n          Number(p.quantity) || 0,\n          Number(p.unitPrice) || 0,\n          Number(p.totalAmount) || 0,\n          String(p.recordedBy || ''),\n          String(p.note || '')\n        ]);\n      });\n      if (pRows.length > 1) {\n        pSumSheet.getRange(2, 1, pRows.length - 1, 3).setNumberFormat('@');\n      }\n      pSumSheet.getRange(1, 1, pRows.length, pRows[0].length).setValues(pRows);\n    }\n\n    // 4. Sales Store & Readable Log\n    var salesSheet = ensureStoreSheet(ss, SALES_STORE_SHEET, ['SALES_JSON', 'META']);\n    var existingSales = readJsonPayload(salesSheet);\n    var sales = hasSalesField || deletedSaleIds.length > 0\n      ? mergeRecordsById(existingSales, incomingSales, deletedSaleIds)\n      : existingSales;\n    if (hasSalesField || deletedSaleIds.length > 0) {\n      writeJsonPayload(salesSheet, sales, meta);\n      var sSumSheet = ss.getSheetByName(SALES_SUMMARY_SHEET) || ss.insertSheet(SALES_SUMMARY_SHEET);\n      sSumSheet.clearContents();\n      var sRows = [['Date', 'Item / Description', 'Customer', 'Payment Mode', 'Amount', 'Recorded By', 'Note']];\n      sales.forEach(function(s) {\n        sRows.push([\n          String(s.date || ''),\n          String(s.itemDescription || ''),\n          String(s.customerName || ''),\n          String(s.paymentMode || 'CASH'),\n          Number(s.amount) || 0,\n          String(s.recordedBy || ''),\n          String(s.note || '')\n        ]);\n      });\n      if (sRows.length > 1) {\n        sSumSheet.getRange(2, 1, sRows.length - 1, 4).setNumberFormat('@');\n      }\n      sSumSheet.getRange(1, 1, sRows.length, sRows[0].length).setValues(sRows);\n    }\n\n    return jsonResponse({\n      ok: true,\n      count: customers.length,\n      customers: customers,\n      users: users,\n      purchases: purchases,\n      sales: sales,\n      updatedAt: meta.updatedAt,\n      deviceLabel: meta.deviceLabel\n    });\n  } catch (err) {\n    return jsonResponse({ ok: false, error: err.toString() });\n  } finally {\n    try { lock.releaseLock(); } catch (ignore) {}\n  }\n}\n\nfunction jsonResponse(obj) {\n  return ContentService\n    .createTextOutput(JSON.stringify(obj))\n    .setMimeType(ContentService.MimeType.JSON);\n}\n"
+							children: "// আমাৰ ঘৰ সংসাৰ — Akand Enterprise (Multi-Device Google Sheets Sync)\n// Paste this entire script into Extensions -> Apps Script in your Google Sheet,\n// then Deploy -> New deployment -> Web app (Execute as: Me, Who has access: Anyone).\n\nconst DATA_SHEET = 'AGS_JSON_Store';\nconst SUMMARY_SHEET = 'Customers_Summary';\nconst USERS_STORE_SHEET = 'AGS_Users_Store';\nconst USERS_SUMMARY_SHEET = 'Staff_Users';\nconst DEVICES_STORE_SHEET = 'AGS_Devices_Store';\nconst DEVICES_SUMMARY_SHEET = 'Registered_Devices';\nconst PURCHASES_STORE_SHEET = 'AGS_Purchases_Store';\nconst PURCHASES_SUMMARY_SHEET = 'Purchases_Log';\nconst SALES_STORE_SHEET = 'AGS_Sales_Store';\nconst SALES_SUMMARY_SHEET = 'Sales_Log';\nconst CELL_CHUNK_SIZE = 45000;\n\nfunction parseIsoTime(val) {\n  if (!val) return 0;\n  var t = Date.parse(val);\n  return isNaN(t) ? 0 : t;\n}\n\nfunction safeJsonParse(raw, fallback) {\n  if (!raw || typeof raw !== 'string') return fallback;\n  try {\n    return JSON.parse(raw);\n  } catch (e) {\n    return fallback;\n  }\n}\n\nfunction readJsonPayload(sheet) {\n  if (!sheet) return [];\n  var lastRow = sheet.getLastRow();\n  if (lastRow < 2) return [];\n  var values = sheet.getRange(2, 1, lastRow - 1, 1).getValues();\n  var joined = values.map(function(r) { return r[0] ? String(r[0]) : ''; }).join('');\n  var parsed = safeJsonParse(joined, []);\n  return Array.isArray(parsed) ? parsed : [];\n}\n\nfunction writeJsonPayload(sheet, items, meta) {\n  var json = JSON.stringify(items || []);\n  var lastRow = sheet.getLastRow();\n  if (lastRow >= 2) {\n    sheet.getRange(2, 1, lastRow - 1, 1).clearContent();\n  }\n  var chunks = [];\n  for (var i = 0; i < json.length; i += CELL_CHUNK_SIZE) {\n    chunks.push([json.slice(i, i + CELL_CHUNK_SIZE)]);\n  }\n  if (chunks.length === 0) {\n    chunks.push(['[]']);\n  }\n  sheet.getRange(2, 1, chunks.length, 1).setValues(chunks);\n  if (meta) {\n    sheet.getRange('B2').setValue(JSON.stringify(meta));\n  }\n}\n\nfunction ensureStoreSheet(ss, sheetName, headers) {\n  var sh = ss.getSheetByName(sheetName);\n  if (!sh) {\n    sh = ss.insertSheet(sheetName);\n    sh.getRange(1, 1, 1, headers.length).setValues([headers]);\n  }\n  return sh;\n}\n\nfunction mergeRecordsById(existingList, incomingList, deletedIds) {\n  var deletedMap = {};\n  (deletedIds || []).forEach(function(id) {\n    if (id) deletedMap[String(id)] = true;\n  });\n\n  var byId = {};\n  var order = [];\n\n  function upsert(item, preferOnTie) {\n    if (!item || !item.id || deletedMap[String(item.id)]) return;\n    var key = String(item.id);\n    if (!byId[key]) {\n      byId[key] = item;\n      order.push(key);\n      return;\n    }\n    var cur = byId[key];\n    var curTs = parseIsoTime(cur.updatedAt || cur.createdAt);\n    var nextTs = parseIsoTime(item.updatedAt || item.createdAt);\n    if (nextTs > curTs || (preferOnTie && nextTs === curTs)) {\n      byId[key] = item;\n    }\n  }\n\n  (existingList || []).forEach(function(c) { upsert(c, false); });\n  (incomingList || []).forEach(function(c) { upsert(c, true); });\n\n  return order.map(function(k) { return byId[k]; }).filter(Boolean);\n}\n\nfunction normalizeMobileStr(val) {\n  var d = String(val || '').replace(/\\D/g, '');\n  if (d.length > 10 && d.indexOf('91') === 0) return d.slice(-10);\n  return d;\n}\n\nfunction checkActorBlocked(users, devices, actorMobile, actorDeviceId) {\n  var cleanDev = String(actorDeviceId || '').trim();\n  if (cleanDev) {\n    for (var i = 0; i < (devices || []).length; i++) {\n      var dev = devices[i];\n      if (dev && String(dev.deviceId || dev.id || '').trim() === cleanDev && dev.deviceStatus === 'blocked') {\n        return { blocked: true, reason: 'This device (' + cleanDev + ') has been blocked by Admin.' };\n      }\n    }\n  }\n  var cleanMob = normalizeMobileStr(actorMobile);\n  if (cleanMob) {\n    for (var j = 0; j < (users || []).length; j++) {\n      var u = users[j];\n      if (u && normalizeMobileStr(u.mobile) === cleanMob && u.isLocked) {\n        return { blocked: true, reason: 'Account \"' + (u.name || cleanMob) + '\" has been locked by Admin.' };\n      }\n    }\n  }\n  return { blocked: false, reason: '' };\n}\n\nfunction mergeDeviceHeartbeat(existingDevices, hb) {\n  if (!hb || !hb.deviceId) return existingDevices || [];\n  var list = (existingDevices || []).slice();\n  var targetId = String(hb.deviceId).trim();\n  var nowIso = new Date().toISOString();\n  var foundIdx = -1;\n  for (var i = 0; i < list.length; i++) {\n    if (list[i] && String(list[i].deviceId || list[i].id || '').trim() === targetId) {\n      foundIdx = i;\n      break;\n    }\n  }\n  if (foundIdx >= 0) {\n    var cur = list[foundIdx];\n    list[foundIdx] = {\n      id: targetId,\n      deviceId: targetId,\n      deviceLabel: hb.deviceLabel || cur.deviceLabel || 'Web Device',\n      userId: hb.userId || cur.userId || '',\n      userMobile: hb.userMobile || cur.userMobile || '',\n      userName: hb.userName || cur.userName || '',\n      lastSeen: hb.lastSeen || nowIso,\n      deviceStatus: cur.deviceStatus === 'blocked' ? 'blocked' : 'active',\n      blockedAt: cur.blockedAt || '',\n      blockedBy: cur.blockedBy || '',\n      createdAt: cur.createdAt || nowIso,\n      updatedAt: cur.updatedAt || nowIso\n    };\n  } else {\n    list.push({\n      id: targetId,\n      deviceId: targetId,\n      deviceLabel: hb.deviceLabel || 'Web Device',\n      userId: hb.userId || '',\n      userMobile: hb.userMobile || '',\n      userName: hb.userName || '',\n      lastSeen: hb.lastSeen || nowIso,\n      deviceStatus: 'active',\n      createdAt: nowIso,\n      updatedAt: nowIso\n    });\n  }\n  return list;\n}\n\nfunction doGet(e) {\n  try {\n    var ss = SpreadsheetApp.getActiveSpreadsheet();\n    var sheet = ss.getSheetByName(DATA_SHEET);\n    var meta = {};\n    if (sheet) {\n      meta = safeJsonParse(String(sheet.getRange('B2').getValue() || ''), {});\n    }\n    var users = readJsonPayload(ss.getSheetByName(USERS_STORE_SHEET));\n    var devices = readJsonPayload(ss.getSheetByName(DEVICES_STORE_SHEET));\n\n    var params = (e && e.parameter) ? e.parameter : {};\n    var authCheck = checkActorBlocked(users, devices, params.userMobile, params.deviceId);\n    if (authCheck.blocked) {\n      return jsonResponse({\n        ok: true,\n        accessDenied: true,\n        deniedReason: authCheck.reason,\n        customers: [],\n        users: users,\n        devices: devices,\n        purchases: [],\n        sales: [],\n        updatedAt: meta.updatedAt || null,\n        deviceLabel: meta.deviceLabel || '',\n        ownerPin: ''\n      });\n    }\n\n    var customers = readJsonPayload(sheet);\n    var purchases = readJsonPayload(ss.getSheetByName(PURCHASES_STORE_SHEET));\n    var sales = readJsonPayload(ss.getSheetByName(SALES_STORE_SHEET));\n\n    return jsonResponse({\n      ok: true,\n      customers: customers,\n      users: users,\n      devices: devices,\n      purchases: purchases,\n      sales: sales,\n      updatedAt: meta.updatedAt || null,\n      deviceLabel: meta.deviceLabel || '',\n      ownerPin: meta.ownerPin || ''\n    });\n  } catch (err) {\n    return jsonResponse({ ok: false, error: err.toString() });\n  }\n}\n\nfunction doPost(e) {\n  var lock = LockService.getScriptLock();\n  try {\n    lock.waitLock(15000);\n    var rawBody = (e && e.postData && e.postData.contents) ? e.postData.contents : '{}';\n    var body = safeJsonParse(rawBody, {});\n\n    var ss = SpreadsheetApp.getActiveSpreadsheet();\n\n    var usersSheetEarly = ensureStoreSheet(ss, USERS_STORE_SHEET, ['USERS_JSON', 'META']);\n    var existingUsersEarly = readJsonPayload(usersSheetEarly);\n    var devicesSheetEarly = ensureStoreSheet(ss, DEVICES_STORE_SHEET, ['DEVICES_JSON', 'META']);\n    var existingDevicesEarly = readJsonPayload(devicesSheetEarly);\n\n    // Block all writes if caller device is blocked or user is locked\n    var postAuth = checkActorBlocked(\n      existingUsersEarly,\n      existingDevicesEarly,\n      body.actorMobile,\n      body.actorDeviceId\n    );\n    if (postAuth.blocked) {\n      return jsonResponse({\n        ok: false,\n        accessDenied: true,\n        deniedReason: postAuth.reason,\n        error: postAuth.reason\n      });\n    }\n\n    // Handle lightweight heartbeat-only POSTs without mutating business sheets\n    if (body.action === 'heartbeat' && body.deviceHeartbeat) {\n      var hbDevices = mergeDeviceHeartbeat(existingDevicesEarly, body.deviceHeartbeat);\n      var hbMeta = { updatedAt: new Date().toISOString(), deviceLabel: body.deviceLabel || 'Web Device' };\n      writeJsonPayload(devicesSheetEarly, hbDevices, hbMeta);\n      writeDevicesSummarySheet(ss, hbDevices);\n      return jsonResponse({ ok: true, devices: hbDevices, users: existingUsersEarly });\n    }\n\n    var incomingCustomers = Array.isArray(body.customers) ? body.customers : [];\n    var deletedCustomerIds = Array.isArray(body.deletedIds) ? body.deletedIds : [];\n\n    var hasUsersField = Array.isArray(body.users);\n    var incomingUsers = hasUsersField ? body.users : [];\n    var deletedUserIds = Array.isArray(body.deletedUserIds) ? body.deletedUserIds : [];\n\n    var hasDevicesField = Array.isArray(body.devices);\n    var incomingDevices = hasDevicesField ? body.devices : [];\n    var deletedDeviceIds = Array.isArray(body.deletedDeviceIds) ? body.deletedDeviceIds : [];\n\n    var hasPurchasesField = Array.isArray(body.purchases);\n    var incomingPurchases = hasPurchasesField ? body.purchases : [];\n    var deletedPurchaseIds = Array.isArray(body.deletedPurchaseIds) ? body.deletedPurchaseIds : [];\n\n    var hasSalesField = Array.isArray(body.sales);\n    var incomingSales = hasSalesField ? body.sales : [];\n    var deletedSaleIds = Array.isArray(body.deletedSaleIds) ? body.deletedSaleIds : [];\n\n    var meta = {\n      updatedAt: body.updatedAt || new Date().toISOString(),\n      deviceLabel: body.deviceLabel || 'Unknown Device',\n      ownerPin: body.ownerPin || ''\n    };\n\n    // 1. Customers Store & Summary\n    var dataSheet = ensureStoreSheet(ss, DATA_SHEET, ['JSON_PAYLOAD', 'META']);\n    var existingCustomers = readJsonPayload(dataSheet);\n    var customers = mergeRecordsById(existingCustomers, incomingCustomers, deletedCustomerIds);\n    writeJsonPayload(dataSheet, customers, meta);\n\n    var sumSheet = ss.getSheetByName(SUMMARY_SHEET) || ss.insertSheet(SUMMARY_SHEET);\n    sumSheet.clearContents();\n    var cRows = [[\n      'Loan Code', 'Customer Name', 'Phone', 'Aadhaar Number', 'Village', 'Product',\n      'Loan Start Date', 'Frequency', 'Package Total', 'Down Payment',\n      'Paid EMIs', 'Remaining Due', 'Updated By Device'\n    ]];\n    customers.forEach(function(c) {\n      var paidEmiCount = (c.installments || []).filter(function(i) { return i.status === 'PAID'; }).length;\n      var emiPaid = (c.installments || []).reduce(function(acc, i) {\n        return i.status === 'PAID' ? acc + (Number(i.paidBaseAmount !== undefined ? i.paidBaseAmount : i.amount) || 0) : acc;\n      }, 0);\n      var histPaid = (c.historicalPayments || []).reduce(function(acc, h) {\n        return acc + (Number(h.amount) || 0);\n      }, 0);\n      var netLoan = Number(c.netLoanPrincipal) || Math.max(0, (Number(c.packageTotal) || 0) - (Number(c.downPayment) || 0));\n      var remaining = Math.max(0, netLoan - emiPaid - histPaid);\n      cRows.push([\n        String(c.customerCode || ''),\n        String(c.fullName || ''),\n        String(c.phone || ''),\n        String(c.aadhaarNumber || ''),\n        String(c.village || ''),\n        String(c.productName || ''),\n        String(c.registrationDate || ''),\n        String(c.frequency || ''),\n        Number(c.packageTotal) || 0,\n        Number(c.downPayment) || 0,\n        paidEmiCount + '/' + (c.installments || []).length,\n        remaining,\n        String(meta.deviceLabel || '')\n      ]);\n    });\n    if (cRows.length > 1) {\n      sumSheet.getRange(2, 1, cRows.length - 1, 7).setNumberFormat('@');\n    }\n    sumSheet.getRange(1, 1, cRows.length, cRows[0].length).setValues(cRows);\n\n    // 2. Staff Users Store & Readable Summary (never stores passwords/hashes in Staff_Users)\n    var usersSheet = ensureStoreSheet(ss, USERS_STORE_SHEET, ['USERS_JSON', 'META']);\n    var existingUsers = readJsonPayload(usersSheet);\n    var users = hasUsersField || deletedUserIds.length > 0\n      ? mergeRecordsById(existingUsers, incomingUsers, deletedUserIds)\n      : existingUsers;\n    if (hasUsersField || deletedUserIds.length > 0) {\n      writeJsonPayload(usersSheet, users, meta);\n      var uSumSheet = ss.getSheetByName(USERS_SUMMARY_SHEET) || ss.insertSheet(USERS_SUMMARY_SHEET);\n      uSumSheet.clearContents();\n      var uRows = [['Name', 'Mobile', 'Role', 'Status', 'Admin', 'Margin', 'Purchase/Sales', 'Updated At']];\n      users.forEach(function(u) {\n        var p = u.permissions || {};\n        uRows.push([\n          String(u.name || ''),\n          String(u.mobile || ''),\n          String(u.role || 'COLLECTOR'),\n          u.isLocked ? 'LOCKED' : 'ACTIVE',\n          p.canAdminPanel ? 'YES' : 'NO',\n          p.canMarginSheet ? 'YES' : 'NO',\n          p.canPurchaseSales ? 'YES' : 'NO',\n          String(u.updatedAt || '')\n        ]);\n      });\n      if (uRows.length > 1) {\n        uSumSheet.getRange(2, 2, uRows.length - 1, 1).setNumberFormat('@');\n      }\n      uSumSheet.getRange(1, 1, uRows.length, uRows[0].length).setValues(uRows);\n    }\n\n    // 3. Purchases Store & Readable Log\n    var purchSheet = ensureStoreSheet(ss, PURCHASES_STORE_SHEET, ['PURCHASES_JSON', 'META']);\n    var existingPurchases = readJsonPayload(purchSheet);\n    var purchases = hasPurchasesField || deletedPurchaseIds.length > 0\n      ? mergeRecordsById(existingPurchases, incomingPurchases, deletedPurchaseIds)\n      : existingPurchases;\n    if (hasPurchasesField || deletedPurchaseIds.length > 0) {\n      writeJsonPayload(purchSheet, purchases, meta);\n      var pSumSheet = ss.getSheetByName(PURCHASES_SUMMARY_SHEET) || ss.insertSheet(PURCHASES_SUMMARY_SHEET);\n      pSumSheet.clearContents();\n      var pRows = [['Date', 'Supplier / Source', 'Items', 'Quantity', 'Unit Price', 'Total Amount', 'Recorded By', 'Note']];\n      purchases.forEach(function(p) {\n        pRows.push([\n          String(p.date || ''),\n          String(p.supplier || ''),\n          String(p.items || ''),\n          Number(p.quantity) || 0,\n          Number(p.unitPrice) || 0,\n          Number(p.totalAmount) || 0,\n          String(p.recordedBy || ''),\n          String(p.note || '')\n        ]);\n      });\n      if (pRows.length > 1) {\n        pSumSheet.getRange(2, 1, pRows.length - 1, 3).setNumberFormat('@');\n      }\n      pSumSheet.getRange(1, 1, pRows.length, pRows[0].length).setValues(pRows);\n    }\n\n    // 4. Sales Store & Readable Log\n    var salesSheet = ensureStoreSheet(ss, SALES_STORE_SHEET, ['SALES_JSON', 'META']);\n    var existingSales = readJsonPayload(salesSheet);\n    var sales = hasSalesField || deletedSaleIds.length > 0\n      ? mergeRecordsById(existingSales, incomingSales, deletedSaleIds)\n      : existingSales;\n    if (hasSalesField || deletedSaleIds.length > 0) {\n      writeJsonPayload(salesSheet, sales, meta);\n      var sSumSheet = ss.getSheetByName(SALES_SUMMARY_SHEET) || ss.insertSheet(SALES_SUMMARY_SHEET);\n      sSumSheet.clearContents();\n      var sRows = [['Date', 'Item / Description', 'Customer', 'Payment Mode', 'Amount', 'Recorded By', 'Note']];\n      sales.forEach(function(s) {\n        sRows.push([\n          String(s.date || ''),\n          String(s.itemDescription || ''),\n          String(s.customerName || ''),\n          String(s.paymentMode || 'CASH'),\n          Number(s.amount) || 0,\n          String(s.recordedBy || ''),\n          String(s.note || '')\n        ]);\n      });\n      if (sRows.length > 1) {\n        sSumSheet.getRange(2, 1, sRows.length - 1, 4).setNumberFormat('@');\n      }\n      sSumSheet.getRange(1, 1, sRows.length, sRows[0].length).setValues(sRows);\n    }\n\n    // 5. Devices Store & Readable Summary\n    var devices = hasDevicesField || deletedDeviceIds.length > 0\n      ? mergeRecordsById(existingDevicesEarly, incomingDevices, deletedDeviceIds)\n      : existingDevicesEarly;\n    if (body.deviceHeartbeat) {\n      devices = mergeDeviceHeartbeat(devices, body.deviceHeartbeat);\n    }\n    if (hasDevicesField || deletedDeviceIds.length > 0 || body.deviceHeartbeat) {\n      writeJsonPayload(devicesSheetEarly, devices, meta);\n      writeDevicesSummarySheet(ss, devices);\n    }\n\n    return jsonResponse({\n      ok: true,\n      count: customers.length,\n      customers: customers,\n      users: users,\n      devices: devices,\n      purchases: purchases,\n      sales: sales,\n      updatedAt: meta.updatedAt,\n      deviceLabel: meta.deviceLabel\n    });\n  } catch (err) {\n    return jsonResponse({ ok: false, error: err.toString() });\n  } finally {\n    try { lock.releaseLock(); } catch (ignore) {}\n  }\n}\n\nfunction writeDevicesSummarySheet(ss, devices) {\n  var dSumSheet = ss.getSheetByName(DEVICES_SUMMARY_SHEET) || ss.insertSheet(DEVICES_SUMMARY_SHEET);\n  dSumSheet.clearContents();\n  var dRows = [['Device ID', 'Device Label', 'User Name', 'User Mobile', 'Status', 'Last Seen', 'Updated At']];\n  (devices || []).forEach(function(d) {\n    dRows.push([\n      String(d.deviceId || d.id || ''),\n      String(d.deviceLabel || ''),\n      String(d.userName || ''),\n      String(d.userMobile || ''),\n      String(d.deviceStatus || 'active').toUpperCase(),\n      String(d.lastSeen || ''),\n      String(d.updatedAt || '')\n    ]);\n  });\n  if (dRows.length > 1) {\n    dSumSheet.getRange(2, 1, dRows.length - 1, 4).setNumberFormat('@');\n  }\n  dSumSheet.getRange(1, 1, dRows.length, dRows[0].length).setValues(dRows);\n}\n\nfunction jsonResponse(obj) {\n  return ContentService\n    .createTextOutput(JSON.stringify(obj))\n    .setMimeType(ContentService.MimeType.JSON);\n}\n"
 						})]
 					})]
 				})]
@@ -27270,7 +27662,7 @@ var StatementsView = ({ customers, isOwnerUnlocked, onOpenOwnerPin, onOpenPrintP
 	});
 };
 // src/components/AuthGateScreen.tsx
-var AuthGateScreen = ({ users, syncSettings, isSyncing, lockedNotice, onSaveSyncUrlAndPull, onCreateInitialAdmin, onLoginSuccess, onBlockedByLock }) => {
+var AuthGateScreen = ({ users, devices, currentDeviceId, syncSettings, isSyncing, lockedNotice, onSaveSyncUrlAndPull, onCreateInitialAdmin, onLoginSuccess, onBlockedByLock }) => {
 	const [step, setStep] = (0, import_react.useState)("MOBILE");
 	const [mobileInput, setMobileInput] = (0, import_react.useState)("");
 	const [verifiedUser, setVerifiedUser] = (0, import_react.useState)(null);
@@ -27297,13 +27689,22 @@ var AuthGateScreen = ({ users, syncSettings, isSyncing, lockedNotice, onSaveSync
 			return;
 		}
 		setCloudStatus("Connecting & fetching active team roster from Google Sheets...");
-		const syncedUsers = await onSaveSyncUrlAndPull(cleanUrl, deviceLabelInput.trim() || "Counter Device");
+		const pullRes = await onSaveSyncUrlAndPull(cleanUrl, deviceLabelInput.trim() || "Counter Device");
+		const syncedUsers = pullRes.users;
+		if (pullRes.accessDenied) {
+			const msg = pullRes.deniedReason || `This device (${currentDeviceId}) has been blocked by Admin.`;
+			onBlockedByLock(msg);
+			setErrorMsg(msg);
+			setCloudStatus("");
+			return;
+		}
 		if (syncedUsers.length > 0) {
 			setCloudStatus(`Synced ${syncedUsers.length} user(s). Verify your Mobile Number below.`);
 			setShowCloudPanel(false);
 			setStep("MOBILE");
 		} else setCloudStatus("Cloud connected. If no Admin user exists yet in the Sheet, create the first Admin account below.");
 	};
+	const isDeviceBlockedInList = (devList) => devList.some((d) => (d.deviceId || d.id) === currentDeviceId && d.deviceStatus === "blocked");
 	const handleVerifyMobile = async (e) => {
 		e.preventDefault();
 		setErrorMsg("");
@@ -27313,15 +27714,29 @@ var AuthGateScreen = ({ users, syncSettings, isSyncing, lockedNotice, onSaveSync
 			return;
 		}
 		let pool = users;
+		let devicePool = devices;
 		let found = pool.find((u) => normalizeMobile(u.mobile) === normalized);
-		if (isCloudConnected && navigator.onLine && (!found || found.isLocked)) {
+		if (isCloudConnected && navigator.onLine) {
 			setVerifyingRemote(true);
-			const latest = await onSaveSyncUrlAndPull(syncSettings.webAppUrl, syncSettings.deviceLabel);
+			const latestRes = await onSaveSyncUrlAndPull(syncSettings.webAppUrl, syncSettings.deviceLabel, normalized);
 			setVerifyingRemote(false);
-			if (latest.length > 0) {
-				pool = latest;
+			if (latestRes.accessDenied) {
+				const msg = latestRes.deniedReason || `Access blocked for this device (${currentDeviceId}).`;
+				onBlockedByLock(msg);
+				setErrorMsg(msg);
+				return;
+			}
+			if (latestRes.users.length > 0) {
+				pool = latestRes.users;
 				found = pool.find((u) => normalizeMobile(u.mobile) === normalized);
 			}
+			devicePool = latestRes.devices;
+		}
+		if (isDeviceBlockedInList(devicePool)) {
+			const msg = `This device (${currentDeviceId}) has been blocked by Admin. Access denied and cached data wiped.`;
+			onBlockedByLock(msg);
+			setErrorMsg(msg);
+			return;
 		}
 		if (!found) {
 			setErrorMsg("Mobile Number not registered or inactive. Contact Admin.");
@@ -27349,12 +27764,30 @@ var AuthGateScreen = ({ users, syncSettings, isSyncing, lockedNotice, onSaveSync
 			return;
 		}
 		let latestUser = verifiedUser;
+		let latestDevices = devices;
 		if (isCloudConnected && navigator.onLine) {
 			setVerifyingRemote(true);
-			const latestPool = await onSaveSyncUrlAndPull(syncSettings.webAppUrl, syncSettings.deviceLabel);
+			const latestRes = await onSaveSyncUrlAndPull(syncSettings.webAppUrl, syncSettings.deviceLabel, normalizeMobile(verifiedUser.mobile));
 			setVerifyingRemote(false);
-			const refreshed = latestPool.find((u) => u.id === verifiedUser.id);
+			if (latestRes.accessDenied) {
+				const msg = latestRes.deniedReason || `Access blocked for this device (${currentDeviceId}).`;
+				setVerifiedUser(null);
+				setStep("MOBILE");
+				onBlockedByLock(msg);
+				setErrorMsg(msg);
+				return;
+			}
+			const refreshed = latestRes.users.find((u) => u.id === verifiedUser.id);
 			if (refreshed) latestUser = refreshed;
+			latestDevices = latestRes.devices;
+		}
+		if (isDeviceBlockedInList(latestDevices)) {
+			const msg = `This device (${currentDeviceId}) has been blocked by Admin. Cached data cleared.`;
+			setVerifiedUser(null);
+			setStep("MOBILE");
+			onBlockedByLock(msg);
+			setErrorMsg(msg);
+			return;
 		}
 		if (latestUser.isLocked) {
 			const msg = `Account locked for ${latestUser.name}. Access blocked and cached data cleared.`;
@@ -27374,6 +27807,7 @@ var AuthGateScreen = ({ users, syncSettings, isSyncing, lockedNotice, onSaveSync
 			mobile: latestUser.mobile,
 			role: latestUser.role,
 			permissions: latestUser.permissions,
+			deviceId: currentDeviceId,
 			loggedInAt: (/* @__PURE__ */ new Date()).toISOString()
 		});
 	};
@@ -27717,6 +28151,10 @@ var AuthGateScreen = ({ users, syncSettings, isSyncing, lockedNotice, onSaveSync
 							})
 						]
 					})]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+					className: "text-center text-[10px] font-mono-num text-slate-400",
+					children: ["Device ID: ", currentDeviceId]
 				})
 			]
 		})
@@ -28523,7 +28961,7 @@ var PurchaseSalesView = ({ mode, purchases, sales, currentUserName, readOnly = f
 	] });
 };
 // src/components/AdminPanelView.tsx
-var AdminPanelView = ({ users, currentUserId, queuedOfflineCount, isCloudConnected, onSaveUser, onToggleLockUser, onDeleteUser, onOpenCloudSync, onOpenOwnerPin }) => {
+var AdminPanelView = ({ users, devices, currentUserId, currentDeviceId, queuedOfflineCount, isCloudConnected, onSaveUser, onToggleLockUser, onToggleBlockDevice, onDeleteUser, onOpenCloudSync, onOpenOwnerPin }) => {
 	const [editingUser, setEditingUser] = (0, import_react.useState)(null);
 	const [showForm, setShowForm] = (0, import_react.useState)(false);
 	const [name, setName] = (0, import_react.useState)("");
@@ -28535,9 +28973,15 @@ var AdminPanelView = ({ users, currentUserId, queuedOfflineCount, isCloudConnect
 	const [pendingUserSave, setPendingUserSave] = (0, import_react.useState)(null);
 	const [deleteTargetUser, setDeleteTargetUser] = (0, import_react.useState)(null);
 	const [lockTargetUser, setLockTargetUser] = (0, import_react.useState)(null);
+	const [blockTargetDevice, setBlockTargetDevice] = (0, import_react.useState)(null);
 	const activeCount = users.filter((u) => !u.isLocked).length;
 	const lockedCount = users.filter((u) => u.isLocked).length;
+	const activeDeviceCount = devices.filter((d) => d.deviceStatus !== "blocked").length;
+	const blockedDeviceCount = devices.filter((d) => d.deviceStatus === "blocked").length;
 	const activeAdminCount = users.filter((u) => !u.isLocked && (u.role === "ADMIN" || u.permissions.canAdminPanel)).length;
+	const userMobileSet = new Set(users.map((u) => normalizeMobile(u.mobile)));
+	const userIdSet = new Set(users.map((u) => u.id));
+	const unassignedDevices = devices.filter((d) => (!d.userId || !userIdSet.has(d.userId)) && (!d.userMobile || !userMobileSet.has(normalizeMobile(d.userMobile))));
 	const openAddForm = () => {
 		setEditingUser(null);
 		setName("");
@@ -28663,7 +29107,7 @@ var AdminPanelView = ({ users, currentUserId, queuedOfflineCount, isCloudConnect
 					})]
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "grid grid-cols-3 gap-3",
+					className: "grid grid-cols-2 lg:grid-cols-4 gap-3",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "rounded-xl border border-slate-200 bg-white p-3.5",
@@ -28679,11 +29123,28 @@ var AdminPanelView = ({ users, currentUserId, queuedOfflineCount, isCloudConnect
 							className: "rounded-xl border border-rose-200 bg-rose-50/70 p-3.5",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 								className: "text-xs font-medium text-rose-800 block",
-								children: "Locked Collectors"
+								children: "Locked Users"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
 								className: "mt-1 block text-2xl font-extrabold font-mono-num text-rose-700",
 								children: lockedCount
 							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "rounded-xl border border-indigo-200 bg-indigo-50/50 p-3.5",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "text-xs font-medium text-indigo-900 block",
+									children: "Active Devices"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+									className: "mt-1 block text-2xl font-extrabold font-mono-num text-indigo-950",
+									children: activeDeviceCount
+								}),
+								blockedDeviceCount > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+									className: "text-[11px] font-semibold text-rose-700 block",
+									children: [blockedDeviceCount, " blocked"]
+								})
+							]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "rounded-xl border border-slate-200 bg-white p-3.5",
@@ -28884,64 +29345,177 @@ var AdminPanelView = ({ users, currentUserId, queuedOfflineCount, isCloudConnect
 								u.permissions.canMarginSheet ? "Margin" : null,
 								u.permissions.canAdminPanel ? "Admin" : null
 							].filter(Boolean).join(" · ");
+							const userNormMobile = normalizeMobile(u.mobile);
+							const userDevices = devices.filter((d) => d.userId === u.id || normalizeMobile(d.userMobile) === userNormMobile);
 							return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: `p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${u.isLocked ? "bg-rose-50/40" : "hover:bg-slate-50/70"}`,
+								className: `p-4 space-y-3 ${u.isLocked ? "bg-rose-50/40" : "hover:bg-slate-50/70"}`,
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "space-y-1 min-w-0",
+									className: "flex flex-col sm:flex-row sm:items-center justify-between gap-3",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex flex-wrap items-center gap-2",
+										className: "space-y-1 min-w-0",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex flex-wrap items-center gap-2",
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "text-sm font-bold text-slate-900",
+													children: u.name
+												}),
+												isSelf && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "text-[11px] font-bold text-indigo-800",
+													children: "(You)"
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "text-xs font-mono-num text-slate-600",
+													children: u.mobile
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "text-xs font-semibold text-amber-800",
+													children: u.role
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: `text-xs font-bold ${u.isLocked ? "text-rose-700" : "text-indigo-800"}`,
+													children: u.isLocked ? "LOCKED" : "ACTIVE"
+												})
+											]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+											className: "text-xs text-slate-500",
+											children: [
+												"Access: ",
+												permLabels || "View Only",
+												" · Updated",
+												" ",
+												formatExactDateTime(new Date(u.updatedAt || u.createdAt))
+											]
+										})]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex flex-wrap items-center gap-2 shrink-0",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											type: "button",
+											onClick: () => openEditForm(u),
+											className: "inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PenLine, { className: "w-3.5 h-3.5" }), "Edit"]
+										}), !isSelf && !isLastAdmin && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											onClick: () => setLockTargetUser(u),
+											className: `inline-flex items-center gap-1 rounded-lg px-3 py-2 text-xs font-bold cursor-pointer ${u.isLocked ? "bg-indigo-950 text-amber-300 hover:bg-indigo-900" : "border border-rose-300 bg-rose-50 text-rose-700 hover:bg-rose-100"}`,
+											children: u.isLocked ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LockOpen, { className: "w-3.5 h-3.5" }), "Unlock User"] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, { className: "w-3.5 h-3.5" }), "Lock User"] })
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											type: "button",
+											onClick: () => setDeleteTargetUser(u),
+											className: "inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-white px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 cursor-pointer",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "w-3.5 h-3.5" }), "Delete"]
+										})] })]
+									})]
+								}), userDevices.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "rounded-lg border border-slate-200 bg-slate-50/80 divide-y divide-slate-200/70",
+									children: userDevices.map((dev) => {
+										const isThisDevice = dev.deviceId === currentDeviceId;
+										const isBlocked = dev.deviceStatus === "blocked";
+										const lastSeenDate = dev.lastSeen ? new Date(dev.lastSeen) : null;
+										const lastSeenText = lastSeenDate && !Number.isNaN(lastSeenDate.getTime()) ? formatExactDateTime(lastSeenDate) : "—";
+										return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: `px-3 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs ${isBlocked ? "bg-rose-50/70" : ""}`,
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "flex items-start sm:items-center gap-2 min-w-0",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MonitorSmartphone, { className: `w-4 h-4 shrink-0 mt-0.5 sm:mt-0 ${isBlocked ? "text-rose-600" : "text-indigo-800"}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "min-w-0",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+														className: "flex flex-wrap items-center gap-1.5",
+														children: [
+															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																className: "font-semibold text-slate-900",
+																children: dev.deviceLabel || "Web Device"
+															}),
+															isThisDevice && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																className: "text-[10px] font-bold text-indigo-800",
+																children: "(This Device)"
+															}),
+															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																className: `text-[10px] font-bold ${isBlocked ? "text-rose-700" : "text-indigo-700"}`,
+																children: isBlocked ? "BLOCKED" : "ACTIVE"
+															})
+														]
+													}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+														className: "text-[11px] font-mono-num text-slate-500",
+														children: [
+															"ID: ",
+															dev.deviceId,
+															" · Last seen: ",
+															lastSeenText
+														]
+													})]
+												})]
+											}), !isThisDevice && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+												type: "button",
+												onClick: () => setBlockTargetDevice(dev),
+												className: `inline-flex items-center justify-center gap-1 rounded-md px-2.5 py-1.5 text-[11px] font-bold shrink-0 cursor-pointer ${isBlocked ? "bg-indigo-950 text-amber-300 hover:bg-indigo-900" : "border border-rose-300 bg-white text-rose-700 hover:bg-rose-50"}`,
+												children: isBlocked ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LockOpen, { className: "w-3 h-3" }), "Unblock Device"] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldBan, { className: "w-3 h-3" }), "Block Device"] })
+											})]
+										}, dev.deviceId);
+									})
+								})]
+							}, u.id);
+						})
+					})]
+				}),
+				unassignedDevices.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "rounded-xl border border-slate-200 bg-white overflow-hidden",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "border-b border-slate-200 bg-slate-50 px-4 py-2.5 flex items-center justify-between",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h3", {
+							className: "text-xs font-bold text-slate-800 flex items-center gap-1.5",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MonitorSmartphone, { className: "w-3.5 h-3.5 text-indigo-800" }),
+								"Other Synced Devices (",
+								unassignedDevices.length,
+								")"
+							]
+						})
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "divide-y divide-slate-100",
+						children: unassignedDevices.map((dev) => {
+							const isThisDevice = dev.deviceId === currentDeviceId;
+							const isBlocked = dev.deviceStatus === "blocked";
+							const lastSeenDate = dev.lastSeen ? new Date(dev.lastSeen) : null;
+							const lastSeenText = lastSeenDate && !Number.isNaN(lastSeenDate.getTime()) ? formatExactDateTime(lastSeenDate) : "—";
+							return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: `px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs ${isBlocked ? "bg-rose-50/50" : ""}`,
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "min-w-0",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex flex-wrap items-center gap-1.5",
 										children: [
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "text-sm font-bold text-slate-900",
-												children: u.name
+												className: "font-bold text-slate-900",
+												children: dev.deviceLabel || "Web Device"
 											}),
-											isSelf && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "text-[11px] font-bold text-indigo-800",
-												children: "(You)"
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "text-xs font-mono-num text-slate-600",
-												children: u.mobile
+											isThisDevice && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-[10px] font-bold text-indigo-800",
+												children: "(This Device)"
 											}),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "text-xs font-semibold text-amber-800",
-												children: u.role
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: `text-xs font-bold ${u.isLocked ? "text-rose-700" : "text-indigo-800"}`,
-												children: u.isLocked ? "LOCKED" : "ACTIVE"
+												className: `text-[10px] font-bold ${isBlocked ? "text-rose-700" : "text-indigo-700"}`,
+												children: isBlocked ? "BLOCKED" : "ACTIVE"
 											})
 										]
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-										className: "text-xs text-slate-500",
+										className: "text-[11px] font-mono-num text-slate-500",
 										children: [
-											"Access: ",
-											permLabels || "View Only",
-											" · Updated",
+											"ID: ",
+											dev.deviceId,
+											dev.userMobile ? ` · Mobile: ${dev.userMobile}` : "",
+											" · Last seen:",
 											" ",
-											formatExactDateTime(new Date(u.updatedAt || u.createdAt))
+											lastSeenText
 										]
 									})]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex flex-wrap items-center gap-2 shrink-0",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-										type: "button",
-										onClick: () => openEditForm(u),
-										className: "inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PenLine, { className: "w-3.5 h-3.5" }), "Edit"]
-									}), !isSelf && !isLastAdmin && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										type: "button",
-										onClick: () => setLockTargetUser(u),
-										className: `inline-flex items-center gap-1 rounded-lg px-3 py-2 text-xs font-bold cursor-pointer ${u.isLocked ? "bg-indigo-950 text-amber-300 hover:bg-indigo-900" : "border border-rose-300 bg-rose-50 text-rose-700 hover:bg-rose-100"}`,
-										children: u.isLocked ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LockOpen, { className: "w-3.5 h-3.5" }), "Unlock"] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, { className: "w-3.5 h-3.5" }), "Lock Collector"] })
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-										type: "button",
-										onClick: () => setDeleteTargetUser(u),
-										className: "inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-white px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 cursor-pointer",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "w-3.5 h-3.5" }), "Delete"]
-									})] })]
+								}), !isThisDevice && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: () => setBlockTargetDevice(dev),
+									className: `inline-flex items-center justify-center gap-1 rounded-md px-3 py-1.5 text-[11px] font-bold shrink-0 cursor-pointer ${isBlocked ? "bg-indigo-950 text-amber-300 hover:bg-indigo-900" : "border border-rose-300 bg-white text-rose-700 hover:bg-rose-50"}`,
+									children: isBlocked ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LockOpen, { className: "w-3 h-3" }), "Unblock Device"] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldBan, { className: "w-3 h-3" }), "Block Device"] })
 								})]
-							}, u.id);
+							}, dev.deviceId);
 						})
 					})]
 				})
@@ -28996,11 +29570,39 @@ var AdminPanelView = ({ users, currentUserId, queuedOfflineCount, isCloudConnect
 				if (lockTargetUser) onToggleLockUser(lockTargetUser);
 				setLockTargetUser(null);
 			}
+		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ConfirmActionModal, {
+			isOpen: Boolean(blockTargetDevice),
+			variant: blockTargetDevice?.deviceStatus === "blocked" ? "confirm" : "delete",
+			title: blockTargetDevice?.deviceStatus === "blocked" ? "Unblock Device" : "Block Device & Force Logout",
+			message: blockTargetDevice ? blockTargetDevice.deviceStatus === "blocked" ? `Allow device "${blockTargetDevice.deviceLabel}" (${blockTargetDevice.deviceId}) to sync and log in again?` : `Immediately block device "${blockTargetDevice.deviceLabel}" (${blockTargetDevice.deviceId})? On its next sync (within 8–10s), its local business data and session will be wiped and all writes blocked.` : "",
+			details: blockTargetDevice ? [
+				{
+					label: "Device ID",
+					value: blockTargetDevice.deviceId
+				},
+				{
+					label: "Device",
+					value: blockTargetDevice.deviceLabel || "Web Device"
+				},
+				...blockTargetDevice.userMobile ? [{
+					label: "Last User",
+					value: blockTargetDevice.userMobile
+				}] : []
+			] : void 0,
+			confirmLabel: blockTargetDevice?.deviceStatus === "blocked" ? "Unblock Device" : "Block Device",
+			cancelLabel: "Cancel",
+			onCancel: () => setBlockTargetDevice(null),
+			onConfirm: () => {
+				if (blockTargetDevice) onToggleBlockDevice(blockTargetDevice);
+				setBlockTargetDevice(null);
+			}
 		})
 	] });
 };
 // src/App.tsx
-var AUTO_SYNC_INTERVAL_MS = 6e3;
+var AUTO_SYNC_INTERVAL_MS = 8500;
+var HEARTBEAT_MIN_INTERVAL_MS = 2e4;
 function addUniqueId(list, id) {
 	return list.includes(id) ? list : [...list, id];
 }
@@ -29008,13 +29610,15 @@ function removeId(list, id) {
 	return list.filter((x) => x !== id);
 }
 function countQueuedItems(q) {
-	return q.dirtyCustomerIds.length + q.deletedCustomerIds.length + q.dirtyPurchaseIds.length + q.deletedPurchaseIds.length + q.dirtySaleIds.length + q.deletedSaleIds.length + q.dirtyUserIds.length + q.deletedUserIds.length;
+	return q.dirtyCustomerIds.length + q.deletedCustomerIds.length + q.dirtyPurchaseIds.length + q.deletedPurchaseIds.length + q.dirtySaleIds.length + q.deletedSaleIds.length + q.dirtyUserIds.length + q.deletedUserIds.length + q.dirtyDeviceIds.length + q.deletedDeviceIds.length;
 }
 function App() {
+	const [currentDeviceId] = (0, import_react.useState)(getOrCreateDeviceId);
 	const [customers, setCustomers] = (0, import_react.useState)(loadCachedCustomers);
 	const [purchases, setPurchases] = (0, import_react.useState)(loadCachedPurchases);
 	const [sales, setSales] = (0, import_react.useState)(loadCachedSales);
 	const [staffUsers, setStaffUsers] = (0, import_react.useState)(loadCachedUsers);
+	const [devices, setDevices] = (0, import_react.useState)(loadCachedDevices);
 	const [dirtyQueue, setDirtyQueue] = (0, import_react.useState)(loadDirtyQueue);
 	const [activeSession, setActiveSession] = (0, import_react.useState)(loadActiveSession);
 	const [lockedNotice, setLockedNotice] = (0, import_react.useState)(readLockedNotice);
@@ -29051,11 +29655,14 @@ function App() {
 	const importInputRef = (0, import_react.useRef)(null);
 	const lastPulledUrlRef = (0, import_react.useRef)("");
 	const lastAutoSyncTsRef = (0, import_react.useRef)(0);
+	const lastHeartbeatTsRef = (0, import_react.useRef)(0);
 	const isSyncingRef = (0, import_react.useRef)(false);
+	const isAccessRevokedRef = (0, import_react.useRef)(false);
 	const customersRef = (0, import_react.useRef)(customers);
 	const purchasesRef = (0, import_react.useRef)(purchases);
 	const salesRef = (0, import_react.useRef)(sales);
 	const usersRef = (0, import_react.useRef)(staffUsers);
+	const devicesRef = (0, import_react.useRef)(devices);
 	const dirtyQueueRef = (0, import_react.useRef)(dirtyQueue);
 	const ownerPinRef = (0, import_react.useRef)(ownerPin);
 	const sessionRef = (0, import_react.useRef)(activeSession);
@@ -29100,6 +29707,11 @@ function App() {
 		setStaffUsers(next);
 		saveCachedUsers(next);
 	}, []);
+	const setAndPersistDevices = (0, import_react.useCallback)((next) => {
+		devicesRef.current = next;
+		setDevices(next);
+		saveCachedDevices(next);
+	}, []);
 	const updateDirtyQueue = (0, import_react.useCallback)((updater) => {
 		const next = updater(dirtyQueueRef.current);
 		dirtyQueueRef.current = next;
@@ -29117,11 +29729,13 @@ function App() {
 		saveActiveSession(next);
 	}, []);
 	const triggerDeviceLockWipe = (0, import_react.useCallback)((reason) => {
+		isAccessRevokedRef.current = true;
 		wipeDeviceBusinessDataOnLock(reason);
 		customersRef.current = [];
 		purchasesRef.current = [];
 		salesRef.current = [];
 		usersRef.current = [];
+		devicesRef.current = [];
 		dirtyQueueRef.current = EMPTY_DIRTY_QUEUE;
 		ownerPinRef.current = "";
 		sessionRef.current = null;
@@ -29129,6 +29743,7 @@ function App() {
 		setPurchases([]);
 		setSales([]);
 		setStaffUsers([]);
+		setDevices([]);
 		setDirtyQueue(EMPTY_DIRTY_QUEUE);
 		setOwnerPin("");
 		setActiveSession(null);
@@ -29143,29 +29758,54 @@ function App() {
 		setActiveSection("DASHBOARD");
 		setLockedNotice(reason);
 	}, []);
-	const enforceSessionLockStatus = (0, import_react.useCallback)((latestUsers) => {
+	const enforceSessionLockStatus = (0, import_react.useCallback)((latestUsers, latestDevices = devicesRef.current) => {
+		const matchedDevice = latestDevices.find((d) => (d.deviceId || d.id) === currentDeviceId);
+		if (matchedDevice && matchedDevice.deviceStatus === "blocked") {
+			const blockReason = `Access blocked: This device (${currentDeviceId}) was blocked by Admin. Local business data and session have been wiped.`;
+			triggerDeviceLockWipe(blockReason);
+			return false;
+		}
 		const currentSess = sessionRef.current;
-		if (!currentSess || latestUsers.length === 0) return;
+		if (!currentSess || latestUsers.length === 0) return true;
 		const normSessMobile = normalizeMobile(currentSess.mobile);
 		const matched = latestUsers.find((u) => u.id === currentSess.userId) || latestUsers.find((u) => normalizeMobile(u.mobile) === normSessMobile);
 		if (!matched || matched.isLocked) {
 			const lockReason = matched?.isLocked ? `Access blocked: Account "${matched.name}" was locked by Admin. Local business data has been wiped.` : "Access blocked: Your user account was removed by Admin. Local business data has been wiped.";
 			triggerDeviceLockWipe(lockReason);
-			return;
+			return false;
 		}
-		if (matched.name !== currentSess.name || matched.role !== currentSess.role || JSON.stringify(matched.permissions) !== JSON.stringify(currentSess.permissions)) {
+		if (matched.name !== currentSess.name || matched.role !== currentSess.role || currentSess.deviceId !== currentDeviceId || JSON.stringify(matched.permissions) !== JSON.stringify(currentSess.permissions)) {
 			const updatedSess = {
 				userId: matched.id,
 				name: matched.name,
 				mobile: matched.mobile,
 				role: matched.role,
 				permissions: matched.permissions,
+				deviceId: currentDeviceId,
 				loggedInAt: currentSess.loggedInAt
 			};
 			setAndPersistSession(updatedSess);
 			if (!matched.permissions.canMarginSheet) setIsOwnerUnlocked(false);
 		}
-	}, [triggerDeviceLockWipe, setAndPersistSession]);
+		return true;
+	}, [
+		currentDeviceId,
+		triggerDeviceLockWipe,
+		setAndPersistSession
+	]);
+	const buildCurrentDeviceHeartbeat = (0, import_react.useCallback)((deviceLabelOverride) => {
+		const sess = sessionRef.current;
+		if (!sess) return void 0;
+		const fallbackLabel = detectDevicePlatformLabel();
+		return {
+			deviceId: currentDeviceId,
+			deviceLabel: (deviceLabelOverride || syncSettings.deviceLabel || "").trim() || fallbackLabel,
+			userId: sess.userId,
+			userMobile: sess.mobile,
+			userName: sess.name,
+			lastSeen: (/* @__PURE__ */ new Date()).toISOString()
+		};
+	}, [currentDeviceId, syncSettings.deviceLabel]);
 	(0, import_react.useEffect)(() => {
 		if (!activeSession) return;
 		if (activeSection === "ADMIN" && !canAdminPanel) setActiveSection("DASHBOARD");
@@ -29194,6 +29834,8 @@ function App() {
 			return msg;
 		}
 		if (isSyncingRef.current) return "Sync already in progress...";
+		if (isAccessRevokedRef.current) return "Access blocked — sync disabled.";
+		if (!enforceSessionLockStatus(usersRef.current, devicesRef.current)) return "Access blocked — session wiped.";
 		isSyncingRef.current = true;
 		lastAutoSyncTsRef.current = Date.now();
 		setIsSyncing(true);
@@ -29205,19 +29847,33 @@ function App() {
 		const purchSnap = purchasesRef.current;
 		const salesSnap = salesRef.current;
 		const usersSnap = usersRef.current;
-		const shouldPush = hasDirtyChanges || forcePushAll && (custSnap.length > 0 || purchSnap.length > 0 || salesSnap.length > 0 || usersSnap.length > 0);
+		const devicesSnap = devicesRef.current;
+		const activeSess = sessionRef.current;
+		const heartbeat = buildCurrentDeviceHeartbeat(cfg.deviceLabel);
+		const shouldSendHeartbeat = Boolean(heartbeat) && Date.now() - lastHeartbeatTsRef.current >= HEARTBEAT_MIN_INTERVAL_MS;
+		const shouldPush = hasDirtyChanges || forcePushAll && (custSnap.length > 0 || purchSnap.length > 0 || salesSnap.length > 0 || usersSnap.length > 0 || devicesSnap.length > 0);
 		try {
 			if (shouldPush) {
 				const postRes = await pushCustomersToCloud(cfg, custSnap, ownerPinRef.current, queueSnap.deletedCustomerIds, {
 					purchases: purchSnap,
 					sales: salesSnap,
 					users: usersSnap,
+					devices: devicesSnap,
 					deletedPurchaseIds: queueSnap.deletedPurchaseIds,
 					deletedSaleIds: queueSnap.deletedSaleIds,
-					deletedUserIds: queueSnap.deletedUserIds
+					deletedUserIds: queueSnap.deletedUserIds,
+					deletedDeviceIds: queueSnap.deletedDeviceIds,
+					deviceHeartbeat: heartbeat,
+					actorDeviceId: currentDeviceId,
+					actorMobile: activeSess?.mobile || ""
 				});
+				if (postRes.accessDenied) {
+					triggerDeviceLockWipe(postRes.deniedReason || `Access blocked on this device (${currentDeviceId}). All writes blocked and cached data wiped.`);
+					return "Access denied";
+				}
 				if (postRes.ok) {
 					postSucceeded = true;
+					if (heartbeat) lastHeartbeatTsRef.current = Date.now();
 					updateDirtyQueue((prev) => ({
 						dirtyCustomerIds: prev.dirtyCustomerIds.filter((id) => !custSnap.some((c) => c.id === id)),
 						deletedCustomerIds: prev.deletedCustomerIds.filter((id) => !queueSnap.deletedCustomerIds.includes(id)),
@@ -29226,16 +29882,37 @@ function App() {
 						dirtySaleIds: prev.dirtySaleIds.filter((id) => !salesSnap.some((s) => s.id === id)),
 						deletedSaleIds: prev.deletedSaleIds.filter((id) => !queueSnap.deletedSaleIds.includes(id)),
 						dirtyUserIds: prev.dirtyUserIds.filter((id) => !usersSnap.some((u) => u.id === id)),
-						deletedUserIds: prev.deletedUserIds.filter((id) => !queueSnap.deletedUserIds.includes(id))
+						deletedUserIds: prev.deletedUserIds.filter((id) => !queueSnap.deletedUserIds.includes(id)),
+						dirtyDeviceIds: prev.dirtyDeviceIds.filter((id) => !devicesSnap.some((d) => (d.deviceId || d.id) === id)),
+						deletedDeviceIds: prev.deletedDeviceIds.filter((id) => !queueSnap.deletedDeviceIds.includes(id))
 					}));
 				} else {
 					postFailedMsg = postRes.error || "Unknown POST error";
 					console.error("[CloudSync] POST failed (preserving offline queue):", postFailedMsg);
 				}
+			} else if (shouldSendHeartbeat && heartbeat) {
+				const hbRes = await sendDeviceHeartbeat(cfg, heartbeat);
+				if (hbRes.accessDenied) {
+					triggerDeviceLockWipe(hbRes.deniedReason || `Access blocked on this device (${currentDeviceId}). Local data wiped.`);
+					return "Access denied";
+				}
+				if (hbRes.ok) lastHeartbeatTsRef.current = Date.now();
 			}
-			const getRes = await pullCustomersFromCloud(cfg);
+			const getRes = await pullCustomersFromCloud(cfg, {
+				deviceId: currentDeviceId,
+				userMobile: activeSess?.mobile || ""
+			});
+			if (getRes.accessDenied) {
+				triggerDeviceLockWipe(getRes.deniedReason || `Access blocked on this device (${currentDeviceId}). Local data wiped.`);
+				return "Access denied";
+			}
 			if (getRes.ok && Array.isArray(getRes.customers)) {
 				const curQueue = dirtyQueueRef.current;
+				const mergedDevices = Array.isArray(getRes.devices) ? mergeDevicesById(devicesRef.current, getRes.devices, new Set(curQueue.dirtyDeviceIds), new Set(curQueue.deletedDeviceIds)) : devicesRef.current;
+				const mergedUsers = Array.isArray(getRes.users) ? mergeEntitiesById(usersRef.current, getRes.users, new Set(curQueue.dirtyUserIds), new Set(curQueue.deletedUserIds)) : usersRef.current;
+				if (!enforceSessionLockStatus(mergedUsers, mergedDevices)) return "Access denied";
+				if (Array.isArray(getRes.devices)) setAndPersistDevices(mergedDevices);
+				if (Array.isArray(getRes.users)) setAndPersistUsers(mergedUsers);
 				const mergedCustomers = mergeCustomersById(customersRef.current, getRes.customers, new Set(curQueue.dirtyCustomerIds), new Set(curQueue.deletedCustomerIds));
 				setAndPersistCustomers(mergedCustomers);
 				if (Array.isArray(getRes.purchases)) {
@@ -29245,11 +29922,6 @@ function App() {
 				if (Array.isArray(getRes.sales)) {
 					const mergedSales = mergeEntitiesById(salesRef.current, getRes.sales, new Set(curQueue.dirtySaleIds), new Set(curQueue.deletedSaleIds));
 					setAndPersistSales(mergedSales);
-				}
-				if (Array.isArray(getRes.users)) {
-					const mergedUsers = mergeEntitiesById(usersRef.current, getRes.users, new Set(curQueue.dirtyUserIds), new Set(curQueue.deletedUserIds));
-					setAndPersistUsers(mergedUsers);
-					enforceSessionLockStatus(mergedUsers);
 				}
 				const pulledPin = String(getRes.ownerPin ?? "").trim();
 				if (pulledPin.length >= 4 && pulledPin !== ownerPinRef.current) setAndPersistPin(pulledPin);
@@ -29278,17 +29950,22 @@ function App() {
 		}
 	}, [
 		syncSettings,
+		currentDeviceId,
 		updateDirtyQueue,
 		setAndPersistCustomers,
 		setAndPersistPurchases,
 		setAndPersistSales,
 		setAndPersistUsers,
+		setAndPersistDevices,
 		enforceSessionLockStatus,
+		buildCurrentDeviceHeartbeat,
+		triggerDeviceLockWipe,
 		setAndPersistPin,
 		saveSyncSettings,
 		showToast
 	]);
 	const pushMutationNow = (0, import_react.useCallback)((pinOverride) => {
+		if (isAccessRevokedRef.current) return;
 		if (pinOverride !== void 0) ownerPinRef.current = pinOverride;
 		if (syncSettings.webAppUrl.trim() && navigator.onLine) performFullCloudSync(syncSettings, {
 			silent: true,
@@ -29300,7 +29977,7 @@ function App() {
 	}, []);
 	(0, import_react.useEffect)(() => {
 		const currentUrl = syncSettings.webAppUrl.trim();
-		if (currentUrl && lastPulledUrlRef.current !== currentUrl && navigator.onLine) {
+		if (currentUrl && lastPulledUrlRef.current !== currentUrl && navigator.onLine && sessionRef.current && !isAccessRevokedRef.current) {
 			lastPulledUrlRef.current = currentUrl;
 			performFullCloudSync(syncSettings, {
 				silent: true,
@@ -29309,12 +29986,36 @@ function App() {
 		}
 	}, [syncSettings, performFullCloudSync]);
 	(0, import_react.useEffect)(() => {
+		const checkAccessOnlyWhileModalOpen = async () => {
+			if (!sessionRef.current || isAccessRevokedRef.current || !syncSettings.webAppUrl.trim() || !navigator.onLine || isSyncingRef.current) return;
+			isSyncingRef.current = true;
+			lastAutoSyncTsRef.current = Date.now();
+			try {
+				const res = await pullCustomersFromCloud(syncSettings, {
+					deviceId: currentDeviceId,
+					userMobile: sessionRef.current.mobile
+				});
+				if (res.accessDenied) {
+					triggerDeviceLockWipe(res.deniedReason || `Access blocked on this device (${currentDeviceId}). Local data wiped.`);
+					return;
+				}
+				if (res.ok) {
+					const nextDevices = Array.isArray(res.devices) ? mergeDevicesById(devicesRef.current, res.devices) : devicesRef.current;
+					const nextUsers = Array.isArray(res.users) ? mergeEntitiesById(usersRef.current, res.users) : usersRef.current;
+					enforceSessionLockStatus(nextUsers, nextDevices);
+				}
+			} finally {
+				isSyncingRef.current = false;
+			}
+		};
 		const maybeAutoSync = () => {
-			if (document.visibilityState === "visible" && syncSettings.webAppUrl.trim() && navigator.onLine && !isSyncingRef.current && !isRegOpen && !collectingPayment && !recordPaymentCustomer && Date.now() - lastAutoSyncTsRef.current >= 4500) performFullCloudSync(syncSettings, { silent: true });
+			if (document.visibilityState !== "visible" || !syncSettings.webAppUrl.trim() || !navigator.onLine || isSyncingRef.current || isAccessRevokedRef.current || !sessionRef.current || Date.now() - lastAutoSyncTsRef.current < 7500) return;
+			if (isRegOpen || collectingPayment || recordPaymentCustomer) checkAccessOnlyWhileModalOpen();
+			else performFullCloudSync(syncSettings, { silent: true });
 		};
 		const intervalId = window.setInterval(maybeAutoSync, AUTO_SYNC_INTERVAL_MS);
 		const handleOnline = () => {
-			if (syncSettings.webAppUrl.trim() && !isSyncingRef.current) performFullCloudSync(syncSettings, {
+			if (syncSettings.webAppUrl.trim() && !isSyncingRef.current && sessionRef.current && !isAccessRevokedRef.current) performFullCloudSync(syncSettings, {
 				silent: true,
 				forcePushAll: true
 			});
@@ -29330,10 +30031,13 @@ function App() {
 		};
 	}, [
 		syncSettings,
+		currentDeviceId,
 		isRegOpen,
 		collectingPayment,
 		recordPaymentCustomer,
-		performFullCloudSync
+		performFullCloudSync,
+		enforceSessionLockStatus,
+		triggerDeviceLockWipe
 	]);
 	const today = getTodayISO();
 	const dashboardStats = (0, import_react.useMemo)(() => {
@@ -29402,7 +30106,7 @@ function App() {
 		today
 	]);
 	const selectedCustomer = (0, import_react.useMemo)(() => customers.find((c) => c.id === selectedCustomerId) || null, [customers, selectedCustomerId]);
-	const handleSaveSyncUrlAndPullFromAuth = async (webAppUrl, deviceLabel) => {
+	const handleSaveSyncUrlAndPullFromAuth = async (webAppUrl, deviceLabel, checkMobile) => {
 		const nextCfg = {
 			...syncSettings,
 			webAppUrl: webAppUrl.trim(),
@@ -29410,11 +30114,33 @@ function App() {
 			autoSync: true
 		};
 		saveSyncSettings(nextCfg, false);
-		if (!nextCfg.webAppUrl || !navigator.onLine) return usersRef.current;
+		if (!nextCfg.webAppUrl || !navigator.onLine) return {
+			users: usersRef.current,
+			devices: devicesRef.current
+		};
 		setIsSyncing(true);
 		try {
-			const res = await pullCustomersFromCloud(nextCfg);
+			const res = await pullCustomersFromCloud(nextCfg, {
+				deviceId: currentDeviceId,
+				userMobile: checkMobile || ""
+			});
+			if (res.accessDenied) return {
+				users: Array.isArray(res.users) ? res.users : usersRef.current,
+				devices: Array.isArray(res.devices) ? res.devices : devicesRef.current,
+				accessDenied: true,
+				deniedReason: res.deniedReason
+			};
 			if (res.ok) {
+				const mergedDevices = Array.isArray(res.devices) ? mergeDevicesById(devicesRef.current, res.devices, new Set(dirtyQueueRef.current.dirtyDeviceIds), new Set(dirtyQueueRef.current.deletedDeviceIds)) : devicesRef.current;
+				const mergedUsers = Array.isArray(res.users) ? mergeEntitiesById(usersRef.current, res.users, new Set(dirtyQueueRef.current.dirtyUserIds), new Set(dirtyQueueRef.current.deletedUserIds)) : usersRef.current;
+				if (mergedDevices.some((d) => (d.deviceId || d.id) === currentDeviceId && d.deviceStatus === "blocked")) return {
+					users: mergedUsers,
+					devices: mergedDevices,
+					accessDenied: true,
+					deniedReason: `This device (${currentDeviceId}) has been blocked by Admin.`
+				};
+				setAndPersistDevices(mergedDevices);
+				setAndPersistUsers(mergedUsers);
 				if (Array.isArray(res.customers)) {
 					const mergedCust = mergeCustomersById(customersRef.current, res.customers, new Set(dirtyQueueRef.current.dirtyCustomerIds), new Set(dirtyQueueRef.current.deletedCustomerIds));
 					setAndPersistCustomers(mergedCust);
@@ -29427,20 +30153,47 @@ function App() {
 					const mergedSales = mergeEntitiesById(salesRef.current, res.sales, new Set(dirtyQueueRef.current.dirtySaleIds), new Set(dirtyQueueRef.current.deletedSaleIds));
 					setAndPersistSales(mergedSales);
 				}
-				if (Array.isArray(res.users)) {
-					const mergedUsers = mergeEntitiesById(usersRef.current, res.users, new Set(dirtyQueueRef.current.dirtyUserIds), new Set(dirtyQueueRef.current.deletedUserIds));
-					setAndPersistUsers(mergedUsers);
-					return mergedUsers;
-				}
 				const pulledPin = String(res.ownerPin ?? "").trim();
 				if (pulledPin.length >= 4) setAndPersistPin(pulledPin);
+				return {
+					users: mergedUsers,
+					devices: mergedDevices
+				};
 			}
-			return usersRef.current;
+			return {
+				users: usersRef.current,
+				devices: devicesRef.current
+			};
 		} finally {
 			setIsSyncing(false);
 		}
 	};
+	const registerCurrentDeviceLocally = (sess) => {
+		const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+		const existing = devicesRef.current.find((d) => (d.deviceId || d.id) === currentDeviceId);
+		if (existing?.deviceStatus === "blocked") return;
+		const nextRec = {
+			id: currentDeviceId,
+			deviceId: currentDeviceId,
+			deviceLabel: syncSettings.deviceLabel.trim() || detectDevicePlatformLabel(),
+			userId: sess.userId,
+			userMobile: sess.mobile,
+			userName: sess.name,
+			lastSeen: nowIso,
+			deviceStatus: "active",
+			createdAt: existing?.createdAt || nowIso,
+			updatedAt: nowIso
+		};
+		const nextDevices = existing ? devicesRef.current.map((d) => (d.deviceId || d.id) === currentDeviceId ? nextRec : d) : [nextRec, ...devicesRef.current];
+		setAndPersistDevices(nextDevices);
+		updateDirtyQueue((prev) => ({
+			...prev,
+			dirtyDeviceIds: addUniqueId(prev.dirtyDeviceIds, currentDeviceId),
+			deletedDeviceIds: removeId(prev.deletedDeviceIds, currentDeviceId)
+		}));
+	};
 	const handleCreateInitialAdmin = (adminUser) => {
+		isAccessRevokedRef.current = false;
 		writeLockedNotice("");
 		setLockedNotice("");
 		const nextUsers = [adminUser, ...usersRef.current];
@@ -29456,20 +30209,32 @@ function App() {
 			mobile: adminUser.mobile,
 			role: adminUser.role,
 			permissions: adminUser.permissions,
+			deviceId: currentDeviceId,
 			loggedInAt: (/* @__PURE__ */ new Date()).toISOString()
 		};
 		setAndPersistSession(newSession);
+		registerCurrentDeviceLocally(newSession);
 		setIsOwnerUnlocked(true);
 		pushMutationNow();
 		showToast(`Admin account "${adminUser.name}" created & signed in.`);
 	};
 	const handleLoginSuccess = (nextSession) => {
+		isAccessRevokedRef.current = false;
 		writeLockedNotice("");
 		setLockedNotice("");
-		setAndPersistSession(nextSession);
+		const stampedSession = {
+			...nextSession,
+			deviceId: currentDeviceId
+		};
+		setAndPersistSession(stampedSession);
+		registerCurrentDeviceLocally(stampedSession);
 		setIsOwnerUnlocked(Boolean(nextSession.permissions.canMarginSheet));
 		setActiveSection("DASHBOARD");
-		if (syncSettings.webAppUrl.trim() && navigator.onLine) performFullCloudSync(syncSettings, { silent: true });
+		lastHeartbeatTsRef.current = 0;
+		if (syncSettings.webAppUrl.trim() && navigator.onLine) performFullCloudSync(syncSettings, {
+			silent: true,
+			forcePushAll: true
+		});
 		showToast(`Welcome, ${nextSession.name}`);
 	};
 	const handleLogout = () => {
@@ -29481,7 +30246,7 @@ function App() {
 		setActiveSection("DASHBOARD");
 	};
 	const handleSaveCustomer = (record, isEdit) => {
-		if (!canManageLoans) return;
+		if (!canManageLoans || isAccessRevokedRef.current) return;
 		const stampedRecord = {
 			...record,
 			createdBy: isEdit ? record.createdBy : activeSession?.name || record.createdBy,
@@ -29499,7 +30264,7 @@ function App() {
 		showToast(isEdit ? `Updated ${stampedRecord.fullName} (${stampedRecord.customerCode})` : `Registered ${stampedRecord.fullName} (${stampedRecord.customerCode})`);
 	};
 	const handleConfirmPayment = (params) => {
-		if (!canManageLoans && !isAdmin) return;
+		if (!canManageLoans && !isAdmin || isAccessRevokedRef.current) return;
 		const nowIso = (/* @__PURE__ */ new Date()).toISOString();
 		let updatedCustomerForReceipt = null;
 		const next = customersRef.current.map((c) => {
@@ -29548,7 +30313,7 @@ function App() {
 		}
 	};
 	const handleSubmitRecordPayment = (payload) => {
-		if (!canManageLoans && !isAdmin) return;
+		if (!canManageLoans && !isAdmin || isAccessRevokedRef.current) return;
 		const nowIso = (/* @__PURE__ */ new Date()).toISOString();
 		if (payload.targetType === "INSTALLMENT" && payload.installmentIndex) {
 			handleConfirmPayment({
@@ -29599,7 +30364,7 @@ function App() {
 		showToast(`Recorded payment of ${formatINR(payload.amount)} on ${payload.paidDateTimeDisplay}.`);
 	};
 	const handleSubmitBulkPastEmis = (payload) => {
-		if (!canManageLoans && !isAdmin) return;
+		if (!canManageLoans && !isAdmin || isAccessRevokedRef.current) return;
 		const nowIso = (/* @__PURE__ */ new Date()).toISOString();
 		const paidDisplay = formatDateTimeDisplayFromInputs(payload.paidDate, payload.paidTime);
 		const paidIso = buildLocalPaidAtISO(payload.paidDate, payload.paidTime);
@@ -29648,7 +30413,7 @@ function App() {
 		}
 	};
 	const handleDeleteHistoricalPayment = (customerId, historicalId) => {
-		if (!canManageLoans && !isAdmin) return;
+		if (!canManageLoans && !isAdmin || isAccessRevokedRef.current) return;
 		const nowIso = (/* @__PURE__ */ new Date()).toISOString();
 		const next = customersRef.current.map((c) => {
 			if (c.id !== customerId) return c;
@@ -29667,7 +30432,7 @@ function App() {
 		showToast("Recorded payment entry deleted & synced.");
 	};
 	const handleReversePayment = (customerId, installmentIndex) => {
-		if (!canManageLoans && !isAdmin) return;
+		if (!canManageLoans && !isAdmin || isAccessRevokedRef.current) return;
 		const nowIso = (/* @__PURE__ */ new Date()).toISOString();
 		const next = customersRef.current.map((c) => {
 			if (c.id !== customerId) return c;
@@ -29698,7 +30463,7 @@ function App() {
 		showToast(`Canceled EMI #${installmentIndex} payment — totals & CIBIL recalculated.`);
 	};
 	const handleDeleteCustomer = (customerId) => {
-		if (!canManageLoans) return;
+		if (!canManageLoans || isAccessRevokedRef.current) return;
 		const next = customersRef.current.filter((c) => c.id !== customerId);
 		setAndPersistCustomers(next);
 		updateDirtyQueue((prev) => ({
@@ -29712,7 +30477,7 @@ function App() {
 		showToast("Customer record deleted.");
 	};
 	const handleSavePurchase = (record, isEdit) => {
-		if (!canPurchaseSales) return;
+		if (!canPurchaseSales || isAccessRevokedRef.current) return;
 		const next = isEdit ? purchasesRef.current.map((p) => p.id === record.id ? record : p) : [record, ...purchasesRef.current];
 		setAndPersistPurchases(next);
 		updateDirtyQueue((prev) => ({
@@ -29724,7 +30489,7 @@ function App() {
 		showToast(isEdit ? "Purchase entry updated." : "Purchase entry logged.");
 	};
 	const handleDeletePurchase = (id) => {
-		if (!canPurchaseSales) return;
+		if (!canPurchaseSales || isAccessRevokedRef.current) return;
 		const next = purchasesRef.current.filter((p) => p.id !== id);
 		setAndPersistPurchases(next);
 		updateDirtyQueue((prev) => ({
@@ -29736,7 +30501,7 @@ function App() {
 		showToast("Purchase entry deleted.");
 	};
 	const handleSaveSale = (record, isEdit) => {
-		if (!canPurchaseSales) return;
+		if (!canPurchaseSales || isAccessRevokedRef.current) return;
 		const next = isEdit ? salesRef.current.map((s) => s.id === record.id ? record : s) : [record, ...salesRef.current];
 		setAndPersistSales(next);
 		updateDirtyQueue((prev) => ({
@@ -29748,7 +30513,7 @@ function App() {
 		showToast(isEdit ? "Sale entry updated." : "Sale entry logged.");
 	};
 	const handleDeleteSale = (id) => {
-		if (!canPurchaseSales) return;
+		if (!canPurchaseSales || isAccessRevokedRef.current) return;
 		const next = salesRef.current.filter((s) => s.id !== id);
 		setAndPersistSales(next);
 		updateDirtyQueue((prev) => ({
@@ -29760,7 +30525,7 @@ function App() {
 		showToast("Sale entry deleted.");
 	};
 	const handleSaveStaffUser = (user, isEdit) => {
-		if (!canAdminPanel) return;
+		if (!canAdminPanel || isAccessRevokedRef.current) return;
 		const next = isEdit ? usersRef.current.map((u) => u.id === user.id ? user : u) : [...usersRef.current, user];
 		setAndPersistUsers(next);
 		updateDirtyQueue((prev) => ({
@@ -29773,7 +30538,7 @@ function App() {
 		showToast(isEdit ? `Updated user ${user.name}` : `Added user ${user.name}`);
 	};
 	const handleToggleLockUser = (target) => {
-		if (!canAdminPanel) return;
+		if (!canAdminPanel || isAccessRevokedRef.current) return;
 		const nextLocked = !target.isLocked;
 		const updated = {
 			...target,
@@ -29789,8 +30554,30 @@ function App() {
 		pushMutationNow();
 		showToast(nextLocked ? `${target.name} locked — device cache will wipe automatically.` : `${target.name} unlocked and active.`);
 	};
+	const handleToggleBlockDevice = (target) => {
+		if (!canAdminPanel || isAccessRevokedRef.current) return;
+		const nextStatus = target.deviceStatus === "blocked" ? "active" : "blocked";
+		const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+		const updated = {
+			...target,
+			id: target.deviceId || target.id,
+			deviceId: target.deviceId || target.id,
+			deviceStatus: nextStatus,
+			blockedAt: nextStatus === "blocked" ? nowIso : void 0,
+			blockedBy: nextStatus === "blocked" ? activeSession?.name || "Admin" : void 0,
+			updatedAt: nowIso
+		};
+		const next = devicesRef.current.map((d) => (d.deviceId || d.id) === updated.deviceId ? updated : d);
+		setAndPersistDevices(next);
+		updateDirtyQueue((prev) => ({
+			...prev,
+			dirtyDeviceIds: addUniqueId(prev.dirtyDeviceIds, updated.deviceId)
+		}));
+		pushMutationNow();
+		showToast(nextStatus === "blocked" ? `Device "${updated.deviceLabel}" blocked — local data will wipe on its next sync.` : `Device "${updated.deviceLabel}" unblocked and allowed.`);
+	};
 	const handleDeleteStaffUser = (userId) => {
-		if (!canAdminPanel) return;
+		if (!canAdminPanel || isAccessRevokedRef.current) return;
 		const next = usersRef.current.filter((u) => u.id !== userId);
 		setAndPersistUsers(next);
 		updateDirtyQueue((prev) => ({
@@ -29934,6 +30721,8 @@ function App() {
 	};
 	if (!activeSession) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AuthGateScreen, {
 		users: staffUsers,
+		devices,
+		currentDeviceId,
 		syncSettings,
 		isSyncing,
 		lockedNotice,
@@ -30471,11 +31260,14 @@ function App() {
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowLeft, { className: "w-4 h-4" }), "Back to Dashboard & Master List"]
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AdminPanelView, {
 								users: staffUsers,
+								devices,
 								currentUserId: activeSession.userId,
+								currentDeviceId,
 								queuedOfflineCount,
 								isCloudConnected,
 								onSaveUser: handleSaveStaffUser,
 								onToggleLockUser: handleToggleLockUser,
+								onToggleBlockDevice: handleToggleBlockDevice,
 								onDeleteUser: handleDeleteStaffUser,
 								onOpenCloudSync: () => setIsCloudModalOpen(true),
 								onOpenOwnerPin: () => setIsOwnerPinModalOpen(true)
