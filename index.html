@@ -857,6 +857,10 @@
     width: calc(var(--spacing) * 24);
   }
 
+  .w-28 {
+    width: calc(var(--spacing) * 28);
+  }
+
   .w-32 {
     width: calc(var(--spacing) * 32);
   }
@@ -935,6 +939,58 @@
 
   .min-w-0 {
     min-width: 0;
+  }
+
+  .min-w-\[42px\] {
+    min-width: 42px;
+  }
+
+  .min-w-\[68px\] {
+    min-width: 68px;
+  }
+
+  .min-w-\[70px\] {
+    min-width: 70px;
+  }
+
+  .min-w-\[82px\] {
+    min-width: 82px;
+  }
+
+  .min-w-\[85px\] {
+    min-width: 85px;
+  }
+
+  .min-w-\[90px\] {
+    min-width: 90px;
+  }
+
+  .min-w-\[96px\] {
+    min-width: 96px;
+  }
+
+  .min-w-\[115px\] {
+    min-width: 115px;
+  }
+
+  .min-w-\[125px\] {
+    min-width: 125px;
+  }
+
+  .min-w-\[140px\] {
+    min-width: 140px;
+  }
+
+  .min-w-\[155px\] {
+    min-width: 155px;
+  }
+
+  .min-w-\[160px\] {
+    min-width: 160px;
+  }
+
+  .min-w-\[200px\] {
+    min-width: 200px;
   }
 
   .flex-1 {
@@ -1080,6 +1136,10 @@
 
   .gap-5 {
     gap: calc(var(--spacing) * 5);
+  }
+
+  .gap-6 {
+    gap: calc(var(--spacing) * 6);
   }
 
   .gap-8 {
@@ -1241,6 +1301,11 @@
     border-top-width: 1px;
   }
 
+  .border-t-2 {
+    border-top-style: var(--tw-border-style);
+    border-top-width: 2px;
+  }
+
   .border-r {
     border-right-style: var(--tw-border-style);
     border-right-width: 1px;
@@ -1259,6 +1324,11 @@
   .border-dashed {
     --tw-border-style: dashed;
     border-style: dashed;
+  }
+
+  .border-dotted {
+    --tw-border-style: dotted;
+    border-style: dotted;
   }
 
   .border-double {
@@ -1408,6 +1478,18 @@
     border-color: var(--color-slate-300);
   }
 
+  .border-slate-400 {
+    border-color: var(--color-slate-400);
+  }
+
+  .border-slate-600 {
+    border-color: var(--color-slate-600);
+  }
+
+  .border-slate-700 {
+    border-color: var(--color-slate-700);
+  }
+
   .border-slate-800 {
     border-color: var(--color-slate-800);
   }
@@ -1504,6 +1586,16 @@
 
   .bg-indigo-50 {
     background-color: var(--color-indigo-50);
+  }
+
+  .bg-indigo-50\/50 {
+    background-color: #eef2ff80;
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .bg-indigo-50\/50 {
+      background-color: color-mix(in oklab, var(--color-indigo-50) 50%, transparent);
+    }
   }
 
   .bg-indigo-50\/60 {
@@ -1782,6 +1874,10 @@
     padding-inline: calc(var(--spacing) * 5);
   }
 
+  .px-6 {
+    padding-inline: calc(var(--spacing) * 6);
+  }
+
   .py-0\.5 {
     padding-block: calc(var(--spacing) * .5);
   }
@@ -1886,12 +1982,20 @@
     text-align: center;
   }
 
+  .text-justify {
+    text-align: justify;
+  }
+
   .text-left {
     text-align: left;
   }
 
   .text-right {
     text-align: right;
+  }
+
+  .font-\[\'Noto_Sans_Bengali\'\,sans-serif\] {
+    font-family: Noto Sans Bengali, sans-serif;
   }
 
   .font-sans {
@@ -1950,6 +2054,40 @@
 
   .text-\[11px\] {
     font-size: 11px;
+  }
+
+  .text-\[12\.5px\] {
+    font-size: 12.5px;
+  }
+
+  .text-\[12px\] {
+    font-size: 12px;
+  }
+
+  .text-\[13\.5px\] {
+    font-size: 13.5px;
+  }
+
+  .text-\[15px\] {
+    font-size: 15px;
+  }
+
+  .text-\[16px\] {
+    font-size: 16px;
+  }
+
+  .text-\[22px\] {
+    font-size: 22px;
+  }
+
+  .leading-\[1\.95\] {
+    --tw-leading: 1.95;
+    line-height: 1.95;
+  }
+
+  .leading-\[2\.05\] {
+    --tw-leading: 2.05;
+    line-height: 2.05;
   }
 
   .leading-relaxed {
@@ -2474,6 +2612,18 @@
     background-color: var(--color-slate-50);
   }
 
+  .disabled\:bg-slate-100:disabled {
+    background-color: var(--color-slate-100);
+  }
+
+  .disabled\:text-slate-400:disabled {
+    color: var(--color-slate-400);
+  }
+
+  .disabled\:text-slate-500:disabled {
+    color: var(--color-slate-500);
+  }
+
   .disabled\:opacity-40:disabled {
     opacity: .4;
   }
@@ -2551,6 +2701,10 @@
       width: calc(var(--spacing) * 64);
     }
 
+    .sm\:w-auto {
+      width: auto;
+    }
+
     .sm\:min-w-\[240px\] {
       min-width: 240px;
     }
@@ -2581,6 +2735,10 @@
 
     .sm\:items-center {
       align-items: center;
+    }
+
+    .sm\:justify-between {
+      justify-content: space-between;
     }
 
     .sm\:gap-2 {
@@ -16180,8 +16338,35 @@ function calculateLoanTerms(basePrice, downPaymentInput, frequency) {
 		finalInstallment
 	};
 }
-function generateInstallments(registrationDate, frequency, netLoanPrincipal, regularInstallment, finalInstallment, firstEmiDate) {
-	const count = INSTALLMENT_COUNTS[frequency];
+function calculateLegacyLoanFromEmi(emiAmount, totalEmis, downPaymentInput = 0) {
+	const safeEmi = Math.max(0, Math.round(emiAmount || 0));
+	const safeCount = Math.max(1, Math.round(totalEmis || 1));
+	const safeDown = Math.max(0, Math.round(downPaymentInput || 0));
+	const netLoanPrincipal = Math.round(safeEmi * safeCount);
+	const packageTotal = netLoanPrincipal + safeDown;
+	const basePrice = Math.round(packageTotal / 1.135);
+	const interestRatePercent = 12;
+	const interestAmount = Math.round(basePrice * .12);
+	const processingFee = Math.round(basePrice * .01);
+	const documentationCharge = Math.round(basePrice * .005);
+	return {
+		basePrice,
+		interestRatePercent,
+		interestAmount,
+		processingFee,
+		documentationCharge,
+		chargesTotal: processingFee + documentationCharge,
+		packageTotal,
+		defaultDownPayment: Math.round(packageTotal * .25),
+		downPayment: safeDown,
+		netLoanPrincipal,
+		installmentsCount: safeCount,
+		regularInstallment: safeEmi,
+		finalInstallment: safeEmi
+	};
+}
+function generateInstallments(registrationDate, frequency, netLoanPrincipal, regularInstallment, finalInstallment, firstEmiDate, customCount) {
+	const count = customCount && customCount > 0 ? Math.round(customCount) : INSTALLMENT_COUNTS[frequency];
 	const anchorDate = Boolean(firstEmiDate && firstEmiDate.trim().length === 10) ? firstEmiDate : frequency === "WEEKLY" ? addDays(registrationDate, 7) : frequency === "BIWEEKLY" ? addDays(registrationDate, 14) : addMonthsClamped(registrationDate, 1);
 	const list = [];
 	for (let i = 1; i <= count; i++) {
@@ -18848,6 +19033,11 @@ var RegistrationModal = ({ isOpen, existingCustomers, editingCustomer, onClose, 
 	const [basePriceStr, setBasePriceStr] = (0, import_react.useState)("15000");
 	const [downPaymentStr, setDownPaymentStr] = (0, import_react.useState)("");
 	const [isDownPaymentManual, setIsDownPaymentManual] = (0, import_react.useState)(false);
+	const [noDownPayment, setNoDownPayment] = (0, import_react.useState)(false);
+	const [isLegacyMode, setIsLegacyMode] = (0, import_react.useState)(false);
+	const [legacyEmiStr, setLegacyEmiStr] = (0, import_react.useState)("");
+	const [legacyTotalEmisStr, setLegacyTotalEmisStr] = (0, import_react.useState)("12");
+	const [legacyPaidEmisStr, setLegacyPaidEmisStr] = (0, import_react.useState)("0");
 	const [frequency, setFrequency] = (0, import_react.useState)("MONTHLY");
 	const [preservePaidOnEdit, setPreservePaidOnEdit] = (0, import_react.useState)(true);
 	const [pendingSaveRecord, setPendingSaveRecord] = (0, import_react.useState)(null);
@@ -18889,6 +19079,19 @@ var RegistrationModal = ({ isOpen, existingCustomers, editingCustomer, onClose, 
 				setBasePriceStr(String(editingCustomer.basePrice));
 				setDownPaymentStr(String(editingCustomer.downPayment));
 				setIsDownPaymentManual(true);
+				setNoDownPayment((editingCustomer.downPayment || 0) === 0);
+				const editLegacy = Boolean(editingCustomer.isLegacyLoan);
+				setIsLegacyMode(editLegacy);
+				if (editLegacy) {
+					const firstEmiAmt = editingCustomer.installments?.[0]?.amount || (editingCustomer.installmentsCount > 0 ? Math.round(editingCustomer.netLoanPrincipal / editingCustomer.installmentsCount) : 0);
+					setLegacyEmiStr(firstEmiAmt > 0 ? String(firstEmiAmt) : "");
+					setLegacyTotalEmisStr(String(editingCustomer.installmentsCount || 12));
+					setLegacyPaidEmisStr(String(editingCustomer.installments.filter((i) => i.status === "PAID").length));
+				} else {
+					setLegacyEmiStr("");
+					setLegacyTotalEmisStr("12");
+					setLegacyPaidEmisStr("0");
+				}
 				setFrequency(editingCustomer.frequency);
 				setPreservePaidOnEdit(true);
 			} else {
@@ -18911,6 +19114,11 @@ var RegistrationModal = ({ isOpen, existingCustomers, editingCustomer, onClose, 
 				setBasePriceStr("15000");
 				setDownPaymentStr(String(initCalc.defaultDownPayment));
 				setIsDownPaymentManual(false);
+				setNoDownPayment(false);
+				setIsLegacyMode(false);
+				setLegacyEmiStr("");
+				setLegacyTotalEmisStr("12");
+				setLegacyPaidEmisStr("0");
 				setFrequency("MONTHLY");
 			}
 			setPendingSaveRecord(null);
@@ -18929,25 +19137,60 @@ var RegistrationModal = ({ isOpen, existingCustomers, editingCustomer, onClose, 
 	if (!isOpen) return null;
 	const basePrice = Math.max(0, Number(basePriceStr) || 0);
 	const manualDownNum = downPaymentStr.trim() === "" ? null : Math.max(0, Number(downPaymentStr) || 0);
-	const calc = calculateLoanTerms(basePrice, isDownPaymentManual ? manualDownNum : null, frequency);
+	const legacyEmiAmount = Math.max(0, Math.round(Number(legacyEmiStr) || 0));
+	const legacyTotalEmis = Math.max(1, Math.round(Number(legacyTotalEmisStr) || 0));
+	const legacyPaidEmisCount = Math.min(legacyTotalEmis, Math.max(0, Math.round(Number(legacyPaidEmisStr) || 0)));
+	const legacyDownNum = noDownPayment ? 0 : Math.max(0, Math.round(Number(downPaymentStr) || 0));
+	const calc = isLegacyMode ? calculateLegacyLoanFromEmi(legacyEmiAmount, legacyTotalEmis, legacyDownNum) : calculateLoanTerms(basePrice, noDownPayment ? 0 : isDownPaymentManual ? manualDownNum : null, frequency);
 	const handleBasePriceChange = (val) => {
 		setBasePriceStr(val);
 		const num = Math.max(0, Number(val) || 0);
-		if (!isDownPaymentManual) {
+		if (noDownPayment) setDownPaymentStr("0");
+		else if (!isDownPaymentManual) {
 			const nextCalc = calculateLoanTerms(num, null, frequency);
 			setDownPaymentStr(String(nextCalc.defaultDownPayment));
 		}
 	};
 	const handleDownPaymentChange = (val) => {
+		if (val.trim() !== "0") setNoDownPayment(false);
 		setIsDownPaymentManual(true);
 		setDownPaymentStr(val);
 	};
+	const handleToggleNoDownPayment = (checked) => {
+		setNoDownPayment(checked);
+		if (checked) {
+			setIsDownPaymentManual(true);
+			setDownPaymentStr("0");
+		} else if (isLegacyMode) {
+			setIsDownPaymentManual(true);
+			setDownPaymentStr("0");
+		} else {
+			const nextCalc = calculateLoanTerms(basePrice, null, frequency);
+			setIsDownPaymentManual(false);
+			setDownPaymentStr(String(nextCalc.defaultDownPayment));
+		}
+	};
 	const handleResetDefault25 = () => {
 		const nextCalc = calculateLoanTerms(basePrice, null, frequency);
+		setNoDownPayment(false);
 		setIsDownPaymentManual(false);
 		setDownPaymentStr(String(nextCalc.defaultDownPayment));
 	};
-	const previewSchedule = generateInstallments(registrationDate || getTodayISO(), frequency, calc.netLoanPrincipal, calc.regularInstallment, calc.finalInstallment, firstEmiDate || void 0);
+	const handleSwitchMode = (legacy) => {
+		setIsLegacyMode(legacy);
+		setFormError("");
+		if (legacy) {
+			setNoDownPayment(false);
+			setIsDownPaymentManual(true);
+			if (!isEdit) setDownPaymentStr("0");
+		} else if (!isEdit) {
+			const nextCalc = calculateLoanTerms(basePrice, null, frequency);
+			setNoDownPayment(false);
+			setIsDownPaymentManual(false);
+			setDownPaymentStr(String(nextCalc.defaultDownPayment));
+		}
+	};
+	const previewSchedule = generateInstallments(registrationDate || getTodayISO(), frequency, calc.netLoanPrincipal, calc.regularInstallment, calc.finalInstallment, firstEmiDate || void 0, isLegacyMode ? legacyTotalEmis : void 0);
 	const startCamera = async (mode = facingMode) => {
 		setCameraError("");
 		stopCamera();
@@ -19012,31 +19255,46 @@ var RegistrationModal = ({ isOpen, existingCustomers, editingCustomer, onClose, 
 	const handleSubmit = (e) => {
 		e.preventDefault();
 		setFormError("");
-		if (!fullName.trim() || !phone.trim() || !village.trim() || !district.trim()) {
-			setFormError("Please fill in all Customer Details (Name, Phone, Village, District).");
-			return;
+		if (isLegacyMode) {
+			if (!fullName.trim()) {
+				setFormError("Please enter Customer Name.");
+				return;
+			}
+			if (legacyEmiAmount <= 0) {
+				setFormError("Please enter a valid EMI Amount greater than ₹0.");
+				return;
+			}
+			if (!legacyTotalEmisStr.trim() || legacyTotalEmis < 1) {
+				setFormError("Please enter a valid Total Number of EMIs (at least 1).");
+				return;
+			}
+		} else {
+			if (!fullName.trim() || !phone.trim() || !village.trim() || !district.trim()) {
+				setFormError("Please fill in all Customer Details (Name, Phone, Village, District).");
+				return;
+			}
+			if (!guarantorName.trim() || !guarantorPhone.trim() || !guarantorRelation.trim() || !guarantorAddress.trim()) {
+				setFormError("Guarantor Name, Phone, Relation, and Address are mandatory.");
+				return;
+			}
+			if (!productName.trim() || basePrice <= 0) {
+				setFormError("Please enter Product Name and a valid Base Amount greater than ₹0.");
+				return;
+			}
+			if (calc.downPayment > calc.packageTotal) {
+				setFormError("Down payment cannot exceed Total Package Value.");
+				return;
+			}
 		}
 		const cleanAadhaar = aadhaarNumber.replace(/\D/g, "");
 		if (cleanAadhaar && cleanAadhaar.length !== 12) {
 			setFormError("Customer Aadhaar Number must be 12 digits (or leave blank if unavailable).");
 			return;
 		}
-		if (!guarantorName.trim() || !guarantorPhone.trim() || !guarantorRelation.trim() || !guarantorAddress.trim()) {
-			setFormError("Guarantor Name, Phone, Relation, and Address are mandatory.");
-			return;
-		}
-		if (!productName.trim() || basePrice <= 0) {
-			setFormError("Please enter Product Name and a valid Base Amount greater than ₹0.");
-			return;
-		}
-		if (calc.downPayment > calc.packageTotal) {
-			setFormError("Down payment cannot exceed Total Package Value.");
-			return;
-		}
 		const nowIso = (/* @__PURE__ */ new Date()).toISOString();
 		let finalInstallments = previewSchedule;
 		if (editingCustomer) {
-			if (editingCustomer.basePrice === calc.basePrice && editingCustomer.downPayment === calc.downPayment && editingCustomer.frequency === frequency && editingCustomer.registrationDate === (registrationDate || getTodayISO()) && (editingCustomer.firstEmiDate || "") === (firstEmiDate || "")) finalInstallments = editingCustomer.installments;
+			if (editingCustomer.basePrice === calc.basePrice && editingCustomer.downPayment === calc.downPayment && editingCustomer.frequency === frequency && editingCustomer.installmentsCount === calc.installmentsCount && Boolean(editingCustomer.isLegacyLoan) === isLegacyMode && editingCustomer.registrationDate === (registrationDate || getTodayISO()) && (editingCustomer.firstEmiDate || "") === (firstEmiDate || "")) finalInstallments = editingCustomer.installments;
 			else if (preservePaidOnEdit) finalInstallments = previewSchedule.map((newInst) => {
 				const oldInst = editingCustomer.installments.find((o) => o.index === newInst.index);
 				if (oldInst && oldInst.status === "PAID") return {
@@ -19055,6 +19313,30 @@ var RegistrationModal = ({ isOpen, existingCustomers, editingCustomer, onClose, 
 				};
 				return newInst;
 			});
+		} else if (isLegacyMode && legacyPaidEmisCount > 0) {
+			const effectiveCode = customerCode.trim() || generateNextCustomerCode(existingCustomers);
+			finalInstallments = previewSchedule.map((inst) => {
+				if (inst.index <= legacyPaidEmisCount) {
+					const paidDateVal = inst.dueDate <= getTodayISO() ? inst.dueDate : getTodayISO();
+					return {
+						...inst,
+						status: "PAID",
+						paidDate: paidDateVal,
+						paidTime: "12:00",
+						paidDateTimeDisplay: formatDateTimeDisplayFromInputs(paidDateVal, "12:00"),
+						paidAtISO: nowIso,
+						paidBaseAmount: inst.amount,
+						penaltyApplied: 0,
+						penaltyWaived: 0,
+						totalPaid: inst.amount,
+						paymentMode: "CASH",
+						receiptNo: `RCPT-${effectiveCode}-${String(inst.index).padStart(2, "0")}`,
+						note: "Already paid EMI (Legacy Entry)",
+						collectedBy: "Legacy Entry"
+					};
+				}
+				return inst;
+			});
 		}
 		const formattedAadhaar = cleanAadhaar ? formatAadhaarInput(cleanAadhaar) : void 0;
 		const record = {
@@ -19066,13 +19348,13 @@ var RegistrationModal = ({ isOpen, existingCustomers, editingCustomer, onClose, 
 			phone: phone.trim(),
 			aadhaarNumber: formattedAadhaar,
 			village: village.trim(),
-			district: district.trim(),
+			district: isLegacyMode ? district.trim() : district.trim(),
 			photoDataUrl: photoDataUrl || void 0,
 			guarantorName: guarantorName.trim(),
 			guarantorPhone: guarantorPhone.trim(),
-			guarantorRelation: guarantorRelation.trim(),
+			guarantorRelation: isLegacyMode ? guarantorName.trim() ? guarantorRelation.trim() : "" : guarantorRelation.trim(),
 			guarantorAddress: guarantorAddress.trim(),
-			productName: productName.trim(),
+			productName: isLegacyMode ? productName.trim() || "Legacy Loan Item" : productName.trim(),
 			basePrice: calc.basePrice,
 			interestRatePercent: calc.interestRatePercent,
 			interestAmount: calc.interestAmount,
@@ -19085,6 +19367,7 @@ var RegistrationModal = ({ isOpen, existingCustomers, editingCustomer, onClose, 
 			installmentsCount: calc.installmentsCount,
 			installments: finalInstallments,
 			historicalPayments: editingCustomer?.historicalPayments,
+			isLegacyLoan: isLegacyMode || void 0,
 			createdBy: editingCustomer?.createdBy,
 			collectedDownPaymentBy: editingCustomer?.collectedDownPaymentBy,
 			createdAt: editingCustomer ? editingCustomer.createdAt : nowIso,
@@ -19130,6 +19413,26 @@ var RegistrationModal = ({ isOpen, existingCustomers, editingCustomer, onClose, 
 				onSubmit: handleSubmit,
 				className: "overflow-y-auto p-3.5 sm:p-5 space-y-4 sm:space-y-6",
 				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "rounded-xl border border-indigo-200 bg-indigo-50/60 p-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "grid grid-cols-2 gap-1.5 w-full sm:w-auto",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => handleSwitchMode(false),
+								className: `rounded-lg px-3.5 py-2 text-xs font-bold transition-colors cursor-pointer ${!isLegacyMode ? "bg-indigo-950 text-white shadow-xs" : "bg-white text-slate-700 border border-slate-200 hover:bg-slate-50"}`,
+								children: "New Loan (Standard)"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => handleSwitchMode(true),
+								className: `rounded-lg px-3.5 py-2 text-xs font-bold transition-colors cursor-pointer ${isLegacyMode ? "bg-amber-500 text-indigo-950 shadow-xs" : "bg-white text-slate-700 border border-slate-200 hover:bg-slate-50"}`,
+								children: "Old / Previous Loan Entry (পুরনো লোন)"
+							})]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "text-[11px] font-medium text-indigo-900 px-1",
+							children: isLegacyMode ? "Quick mode: Only Name, EMI Amount & Total EMIs are required." : "Standard mode: Auto 25% down payment (or toggle 0%)."
+						})]
+					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "grid grid-cols-1 md:grid-cols-3 gap-5",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -19295,10 +19598,10 @@ var RegistrationModal = ({ isOpen, existingCustomers, editingCustomer, onClose, 
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 									className: "block text-xs font-semibold text-slate-700 mb-1",
-									children: "Mobile Number *"
+									children: isLegacyMode ? "Mobile Number (Optional)" : "Mobile Number *"
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 									type: "tel",
-									required: true,
+									required: !isLegacyMode,
 									value: phone,
 									onChange: (e) => setPhone(e.target.value),
 									placeholder: "10-digit mobile",
@@ -19306,7 +19609,7 @@ var RegistrationModal = ({ isOpen, existingCustomers, editingCustomer, onClose, 
 								})] }),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 									className: "block text-xs font-semibold text-slate-700 mb-1",
-									children: "Aadhaar Number"
+									children: "Aadhaar Number (Optional)"
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 									type: "text",
 									inputMode: "numeric",
@@ -19318,10 +19621,10 @@ var RegistrationModal = ({ isOpen, existingCustomers, editingCustomer, onClose, 
 								})] }),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 									className: "block text-xs font-semibold text-slate-700 mb-1",
-									children: "Village / Town *"
+									children: isLegacyMode ? "Village / Town (Optional)" : "Village / Town *"
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 									type: "text",
-									required: true,
+									required: !isLegacyMode,
 									value: village,
 									onChange: (e) => setVillage(e.target.value),
 									placeholder: "e.g., Kaldoba-III, Agomani",
@@ -19329,10 +19632,10 @@ var RegistrationModal = ({ isOpen, existingCustomers, editingCustomer, onClose, 
 								})] }),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 									className: "block text-xs font-semibold text-slate-700 mb-1",
-									children: "District *"
+									children: isLegacyMode ? "District (Optional)" : "District *"
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 									type: "text",
-									required: true,
+									required: !isLegacyMode,
 									value: district,
 									onChange: (e) => setDistrict(e.target.value),
 									className: "w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-700 focus:outline-none"
@@ -19344,7 +19647,7 @@ var RegistrationModal = ({ isOpen, existingCustomers, editingCustomer, onClose, 
 						className: "border-t border-slate-200 pt-5",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
 							className: "text-sm font-bold text-slate-900 mb-3",
-							children: "Mandatory Guarantor Details"
+							children: isLegacyMode ? "Guarantor Details (Optional)" : "Mandatory Guarantor Details"
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "grid grid-cols-1 sm:grid-cols-4 gap-3.5",
 							children: [
@@ -19352,10 +19655,10 @@ var RegistrationModal = ({ isOpen, existingCustomers, editingCustomer, onClose, 
 									className: "sm:col-span-2",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 										className: "block text-xs font-semibold text-slate-700 mb-1",
-										children: "Guarantor Full Name *"
+										children: isLegacyMode ? "Guarantor Full Name (Optional)" : "Guarantor Full Name *"
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 										type: "text",
-										required: true,
+										required: !isLegacyMode,
 										value: guarantorName,
 										onChange: (e) => setGuarantorName(e.target.value),
 										placeholder: "Guarantor name",
@@ -19364,10 +19667,10 @@ var RegistrationModal = ({ isOpen, existingCustomers, editingCustomer, onClose, 
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 									className: "block text-xs font-semibold text-slate-700 mb-1",
-									children: "Guarantor Phone *"
+									children: isLegacyMode ? "Guarantor Phone (Optional)" : "Guarantor Phone *"
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 									type: "tel",
-									required: true,
+									required: !isLegacyMode,
 									value: guarantorPhone,
 									onChange: (e) => setGuarantorPhone(e.target.value),
 									placeholder: "10-digit mobile",
@@ -19375,7 +19678,7 @@ var RegistrationModal = ({ isOpen, existingCustomers, editingCustomer, onClose, 
 								})] }),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 									className: "block text-xs font-semibold text-slate-700 mb-1",
-									children: "Relation *"
+									children: isLegacyMode ? "Relation (Optional)" : "Relation *"
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
 									value: guarantorRelation,
 									onChange: (e) => setGuarantorRelation(e.target.value),
@@ -19419,10 +19722,10 @@ var RegistrationModal = ({ isOpen, existingCustomers, editingCustomer, onClose, 
 									className: "sm:col-span-4",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 										className: "block text-xs font-semibold text-slate-700 mb-1",
-										children: "Guarantor Full Address *"
+										children: isLegacyMode ? "Guarantor Full Address (Optional)" : "Guarantor Full Address *"
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 										type: "text",
-										required: true,
+										required: !isLegacyMode,
 										value: guarantorAddress,
 										onChange: (e) => setGuarantorAddress(e.target.value),
 										placeholder: "Village, Post Office, Agomani, Dhubri",
@@ -19437,7 +19740,7 @@ var RegistrationModal = ({ isOpen, existingCustomers, editingCustomer, onClose, 
 						children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
 								className: "text-sm font-bold text-slate-900 mb-3",
-								children: "Product & Package Loan Calculator"
+								children: isLegacyMode ? "Old / Legacy Loan Quick Calculator (Reverse from EMI)" : "Product & Package Loan Calculator"
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5",
@@ -19446,17 +19749,94 @@ var RegistrationModal = ({ isOpen, existingCustomers, editingCustomer, onClose, 
 										className: "sm:col-span-2",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 											className: "block text-xs font-semibold text-slate-700 mb-1",
-											children: "Product / Household Item Name *"
+											children: isLegacyMode ? "Product / Household Item Name (Optional)" : "Product / Household Item Name *"
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 											type: "text",
-											required: true,
+											required: !isLegacyMode,
 											value: productName,
 											onChange: (e) => setProductName(e.target.value),
-											placeholder: "e.g., LG 185L Refrigerator / Wooden Bed",
+											placeholder: isLegacyMode ? "Defaults to \"Legacy Loan Item\" if blank" : "e.g., LG 185L Refrigerator / Wooden Bed",
 											className: "w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-700 focus:outline-none"
 										})]
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+									isLegacyMode ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+											className: "block text-xs font-semibold text-slate-700 mb-1",
+											children: "EMI Amount (₹) *"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+											type: "number",
+											min: 1,
+											required: true,
+											value: legacyEmiStr,
+											onChange: (e) => setLegacyEmiStr(e.target.value),
+											placeholder: "e.g., 560",
+											className: "w-full rounded-lg border border-amber-400 bg-amber-50/40 px-3 py-2 text-sm font-mono-num font-bold focus:border-indigo-700 focus:outline-none"
+										})] }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+											className: "block text-xs font-semibold text-slate-700 mb-1",
+											children: "Total Number of EMIs *"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+											type: "number",
+											min: 1,
+											max: 120,
+											required: true,
+											value: legacyTotalEmisStr,
+											onChange: (e) => setLegacyTotalEmisStr(e.target.value),
+											placeholder: "e.g., 12",
+											className: "w-full rounded-lg border border-amber-400 bg-amber-50/40 px-3 py-2 text-sm font-mono-num font-bold focus:border-indigo-700 focus:outline-none"
+										})] }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "flex items-center justify-between mb-1",
+												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+													className: "block text-xs font-semibold text-slate-700",
+													children: "Down Payment (₹) (Optional)"
+												})
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+												type: "number",
+												min: 0,
+												disabled: noDownPayment,
+												value: noDownPayment ? "0" : downPaymentStr,
+												onChange: (e) => handleDownPaymentChange(e.target.value),
+												className: "w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono-num disabled:bg-slate-100 disabled:text-slate-500 focus:border-indigo-700 focus:outline-none"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+												className: "mt-1.5 inline-flex items-center gap-1.5 text-[11px] font-medium text-indigo-950 cursor-pointer",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+													type: "checkbox",
+													checked: noDownPayment,
+													onChange: (e) => handleToggleNoDownPayment(e.target.checked),
+													className: "h-3.5 w-3.5 accent-indigo-900 rounded"
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "No Down Payment (0%) / ডাউন পেমেন্ট ছাড়া" })]
+											})
+										] }),
+										!isEdit && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+												className: "block text-xs font-semibold text-slate-700 mb-1",
+												children: "Already Paid EMIs (Optional)"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+												type: "number",
+												min: 0,
+												max: legacyTotalEmis,
+												value: legacyPaidEmisStr,
+												onChange: (e) => setLegacyPaidEmisStr(e.target.value),
+												placeholder: "0",
+												className: "w-full rounded-lg border border-indigo-300 bg-indigo-50/50 px-3 py-2 text-sm font-mono-num font-bold text-indigo-950 focus:border-indigo-700 focus:outline-none"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+												className: "mt-0.5 block text-[10px] text-slate-500",
+												children: [
+													"Marks first ",
+													legacyPaidEmisCount,
+													" EMI",
+													legacyPaidEmisCount === 1 ? "" : "s",
+													" as PAID on save"
+												]
+											})
+										] })
+									] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 										className: "block text-xs font-semibold text-slate-700 mb-1",
 										children: "Base Amount (₹) *"
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
@@ -19466,29 +19846,41 @@ var RegistrationModal = ({ isOpen, existingCustomers, editingCustomer, onClose, 
 										value: basePriceStr,
 										onChange: (e) => handleBasePriceChange(e.target.value),
 										className: "w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono-num focus:border-indigo-700 focus:outline-none"
-									})] }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex items-center justify-between mb-1",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-											className: "block text-xs font-semibold text-slate-700",
-											children: "Down Payment (₹)"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-											type: "button",
-											onClick: handleResetDefault25,
-											className: "text-[11px] font-semibold text-indigo-800 hover:underline cursor-pointer",
-											children: [
-												"Set 25% (",
-												formatINR(calc.defaultDownPayment),
-												")"
-											]
-										})]
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-										type: "number",
-										min: 0,
-										value: isDownPaymentManual ? downPaymentStr : String(calc.defaultDownPayment),
-										onChange: (e) => handleDownPaymentChange(e.target.value),
-										className: "w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono-num focus:border-indigo-700 focus:outline-none"
-									})] }),
+									})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center justify-between mb-1",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+												className: "block text-xs font-semibold text-slate-700",
+												children: "Down Payment (₹)"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+												type: "button",
+												onClick: handleResetDefault25,
+												className: "text-[11px] font-semibold text-indigo-800 hover:underline cursor-pointer",
+												children: [
+													"Set 25% (",
+													formatINR(calc.defaultDownPayment),
+													")"
+												]
+											})]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+											type: "number",
+											min: 0,
+											disabled: noDownPayment,
+											value: noDownPayment ? "0" : isDownPaymentManual ? downPaymentStr : String(calc.defaultDownPayment),
+											onChange: (e) => handleDownPaymentChange(e.target.value),
+											className: "w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono-num disabled:bg-slate-100 disabled:text-slate-500 focus:border-indigo-700 focus:outline-none"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+											className: "mt-1.5 inline-flex items-center gap-1.5 text-[11px] font-medium text-indigo-950 cursor-pointer",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+												type: "checkbox",
+												checked: noDownPayment,
+												onChange: (e) => handleToggleNoDownPayment(e.target.checked),
+												className: "h-3.5 w-3.5 accent-indigo-900 rounded"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "No Down Payment (0%) / ডাউন পেমেন্ট ছাড়া" })]
+										})
+									] })] }),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 										className: "sm:col-span-2",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
@@ -19504,7 +19896,7 @@ var RegistrationModal = ({ isOpen, existingCustomers, editingCustomer, onClose, 
 												type: "button",
 												onClick: () => setFrequency(freq),
 												className: `rounded-md px-2 py-2 text-xs font-semibold transition-colors cursor-pointer ${frequency === freq ? "bg-indigo-950 text-white shadow-xs" : "text-slate-600 hover:text-slate-900"}`,
-												children: FREQUENCY_LABELS[freq]
+												children: isLegacyMode ? freq === "WEEKLY" ? "Weekly" : freq === "BIWEEKLY" ? "15 Days" : "Monthly" : FREQUENCY_LABELS[freq]
 											}, freq))
 										})]
 									}),
@@ -19537,13 +19929,20 @@ var RegistrationModal = ({ isOpen, existingCustomers, editingCustomer, onClose, 
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 										className: "grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 text-xs",
 										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "text-[11px] sm:text-xs text-slate-500 block",
-												children: "Package Value"
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-												className: "text-sm sm:text-base font-extrabold font-mono-num text-indigo-950",
-												children: formatINR(calc.packageTotal)
-											})] }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "text-[11px] sm:text-xs text-slate-500 block",
+													children: "Package Value"
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+													className: "text-sm sm:text-base font-extrabold font-mono-num text-indigo-950",
+													children: formatINR(calc.packageTotal)
+												}),
+												isLegacyMode && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+													className: "block text-[10px] text-slate-500",
+													children: ["Base est: ", formatINR(calc.basePrice)]
+												})
+											] }),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 													className: "text-[11px] sm:text-xs text-slate-500 block",
@@ -19555,16 +19954,29 @@ var RegistrationModal = ({ isOpen, existingCustomers, editingCustomer, onClose, 
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 													className: "block text-[10px] text-slate-500",
-													children: "Default 25% (editable)"
+													children: noDownPayment ? "0% — 100% into EMIs" : isLegacyMode ? "Legacy editable (default 0)" : "Default 25% (editable)"
 												})
 											] }),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "text-[11px] sm:text-xs text-slate-500 block",
-												children: "Loan Amount"
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-												className: "text-sm sm:text-base font-extrabold font-mono-num text-indigo-950",
-												children: formatINR(calc.netLoanPrincipal)
-											})] }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "text-[11px] sm:text-xs text-slate-500 block",
+													children: "Loan Amount"
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+													className: "text-sm sm:text-base font-extrabold font-mono-num text-indigo-950",
+													children: formatINR(calc.netLoanPrincipal)
+												}),
+												isLegacyMode && legacyPaidEmisCount > 0 && !isEdit && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+													className: "block text-[10px] text-indigo-900 font-semibold",
+													children: [
+														"Paid: ",
+														formatINR(legacyPaidEmisCount * calc.regularInstallment),
+														" (",
+														legacyPaidEmisCount,
+														")"
+													]
+												})
+											] }),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
 												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 													className: "text-[11px] sm:text-xs text-slate-500 block",
@@ -19574,15 +19986,11 @@ var RegistrationModal = ({ isOpen, existingCustomers, editingCustomer, onClose, 
 														")"
 													]
 												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", {
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
 													className: "text-xs sm:text-sm font-extrabold font-mono-num text-indigo-900",
-													children: [
-														calc.installmentsCount - 1,
-														" × ",
-														formatINR(calc.regularInstallment)
-													]
+													children: isLegacyMode ? `${calc.installmentsCount} × ${formatINR(calc.regularInstallment)}` : `${calc.installmentsCount - 1} × ${formatINR(calc.regularInstallment)}`
 												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+												!isLegacyMode && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 													className: "block text-[10px] sm:text-[11px] font-mono-num text-slate-700",
 													children: [
 														"Final #",
@@ -20292,7 +20700,7 @@ var CibilStatementModal = ({ isOpen, customer, onClose, onPrintStatement }) => {
 	}), document.body)] });
 };
 // src/components/CustomerLedgerModal.tsx
-var CustomerLedgerModal = ({ customer, isOwnerUnlocked, canManageLoans = true, onClose, onEditCustomer, onCollectInstallment, onOpenRecordPayment, onDeleteHistoricalPayment, onReversePayment, onDeleteCustomer, onOpenPrintDoc, onOpenReceipt, onOpenOwnerPin }) => {
+var CustomerLedgerModal = ({ customer, isOwnerUnlocked, canManageLoans = true, isAdmin = false, onClose, onEditCustomer, onCollectInstallment, onOpenRecordPayment, onDeleteHistoricalPayment, onReversePayment, onDeleteCustomer, onOpenPrintDoc, onOpenReceipt, onOpenOwnerPin }) => {
 	const [showDeleteModal, setShowDeleteModal] = (0, import_react.useState)(false);
 	const [copiedReminder, setCopiedReminder] = (0, import_react.useState)(false);
 	const [reverseTarget, setReverseTarget] = (0, import_react.useState)(null);
@@ -20931,17 +21339,18 @@ var CustomerLedgerModal = ({ customer, isOwnerUnlocked, canManageLoans = true, o
 																onClick: () => onOpenReceipt(customer, inst.index),
 																className: "inline-flex items-center gap-1 rounded-md border border-amber-300 bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-950 hover:bg-amber-100 cursor-pointer whitespace-nowrap",
 																children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FileText, { className: "w-3 h-3" }), "Receipt"]
-															}), canManageLoans && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+															}), (isAdmin || canManageLoans) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 																type: "button",
 																onClick: () => onCollectInstallment(inst, (inst.penaltyWaived || 0) > 0),
 																className: "inline-flex items-center gap-1 rounded-md border border-slate-200 px-2 py-1 text-[11px] font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 cursor-pointer",
-																title: "Edit recorded payment date, time, or mode",
+																title: "Edit recorded payment date, time, amount, fine, or mode",
 																children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PenLine, { className: "w-3 h-3" }), "Edit"]
 															}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 																type: "button",
 																onClick: () => setReverseTarget(inst.index),
-																className: "inline-flex items-center gap-1 rounded-md border border-slate-200 px-2 py-1 text-[11px] text-slate-500 hover:bg-slate-100 hover:text-slate-800 cursor-pointer",
-																children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RotateCcw, { className: "w-3 h-3" }), "Undo"]
+																className: "inline-flex items-center gap-1 rounded-md border border-rose-200 bg-rose-50 px-2 py-1 text-[11px] font-semibold text-rose-700 hover:bg-rose-100 cursor-pointer",
+																title: "Cancel/Delete EMI payment and recalculate totals & CIBIL",
+																children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RotateCcw, { className: "w-3 h-3" }), "Cancel"]
 															})] })]
 														})
 													})
@@ -21046,12 +21455,30 @@ var CustomerLedgerModal = ({ customer, isOwnerUnlocked, canManageLoans = true, o
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
 													className: "py-2 px-3 text-right",
-													children: item.kind === "INSTALLMENT" && item.installmentIndex ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-														type: "button",
-														onClick: () => onOpenReceipt(customer, item.installmentIndex),
-														className: "inline-flex items-center gap-1 rounded-md border border-amber-300 bg-amber-50 px-2 py-1 text-[11px] font-semibold text-amber-950 hover:bg-amber-100 cursor-pointer",
-														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FileText, { className: "w-3 h-3" }), "Receipt"]
-													}) : item.kind === "HISTORICAL" && canManageLoans ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+													children: item.kind === "INSTALLMENT" && item.installmentIndex ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+														className: "inline-flex items-center justify-end gap-1.5",
+														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+															type: "button",
+															onClick: () => onOpenReceipt(customer, item.installmentIndex),
+															className: "inline-flex items-center gap-1 rounded-md border border-amber-300 bg-amber-50 px-2 py-1 text-[11px] font-semibold text-amber-950 hover:bg-amber-100 cursor-pointer",
+															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FileText, { className: "w-3 h-3" }), "Receipt"]
+														}), (isAdmin || canManageLoans) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+															type: "button",
+															onClick: () => {
+																const inst = customer.installments.find((i) => i.index === item.installmentIndex);
+																if (inst) onCollectInstallment(inst, (inst.penaltyWaived || 0) > 0);
+															},
+															className: "inline-flex items-center gap-1 rounded-md border border-slate-200 px-2 py-1 text-[11px] font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 cursor-pointer",
+															title: "Edit EMI payment",
+															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PenLine, { className: "w-3 h-3" }), "Edit"]
+														}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+															type: "button",
+															onClick: () => setReverseTarget(item.installmentIndex),
+															className: "inline-flex items-center gap-1 rounded-md border border-rose-200 bg-rose-50 px-2 py-1 text-[11px] font-semibold text-rose-700 hover:bg-rose-100 cursor-pointer",
+															title: "Cancel/Delete EMI payment",
+															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "w-3 h-3" }), "Cancel"]
+														})] })]
+													}) : item.kind === "HISTORICAL" && (isAdmin || canManageLoans) ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 														type: "button",
 														onClick: () => setDeleteHistTarget(item.id),
 														className: "inline-flex items-center gap-1 rounded-md border border-rose-200 bg-rose-50 px-2 py-1 text-[11px] font-semibold text-rose-700 hover:bg-rose-100 cursor-pointer",
@@ -21119,9 +21546,9 @@ var CustomerLedgerModal = ({ customer, isOwnerUnlocked, canManageLoans = true, o
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ConfirmActionModal, {
 			isOpen: reverseTarget !== null,
 			variant: "delete",
-			title: "Revert Paid Installment",
-			message: reverseTarget !== null ? `Mark EMI #${reverseTarget} for ${customer.fullName} back to pending?` : "",
-			confirmLabel: "Delete",
+			title: "Cancel / Delete EMI Payment",
+			message: reverseTarget !== null ? `Cancel EMI #${reverseTarget} payment for ${customer.fullName} and revert it to Pending? Paid Amount, Balance Due, Total Collected, Next Due Date, and CIBIL Score will recalculate automatically and sync to all devices.` : "",
+			confirmLabel: "Cancel Payment",
 			cancelLabel: "Cancel",
 			onCancel: () => setReverseTarget(null),
 			onConfirm: () => {
@@ -21154,8 +21581,10 @@ var CustomerLedgerModal = ({ customer, isOwnerUnlocked, canManageLoans = true, o
 	] });
 };
 // src/components/CollectPaymentModal.tsx
-var CollectPaymentModal = ({ isOpen, customer, installment, initialWaived = false, collectorName = "Staff", collectorMobile = "", onClose, onConfirmPayment }) => {
+var CollectPaymentModal = ({ isOpen, customer, installment, initialWaived = false, collectorName = "Staff", collectorMobile = "", isAdmin = false, onClose, onConfirmPayment }) => {
 	const [waivePenalty, setWaivePenalty] = (0, import_react.useState)(initialWaived);
+	const [customPenaltyStr, setCustomPenaltyStr] = (0, import_react.useState)("");
+	const [isPenaltyManuallyEdited, setIsPenaltyManuallyEdited] = (0, import_react.useState)(false);
 	const [paymentMode, setPaymentMode] = (0, import_react.useState)("CASH");
 	const [paidDate, setPaidDate] = (0, import_react.useState)(getTodayISO());
 	const [paidTime, setPaidTime] = (0, import_react.useState)(getCurrentTimeHHMM());
@@ -21167,6 +21596,13 @@ var CollectPaymentModal = ({ isOpen, customer, installment, initialWaived = fals
 		if (isOpen && installment) {
 			const isEditingPaid = installment.status === "PAID";
 			setWaivePenalty(isEditingPaid ? (installment.penaltyWaived || 0) > 0 : initialWaived);
+			if (isEditingPaid) {
+				setCustomPenaltyStr(String(installment.penaltyApplied || 0));
+				setIsPenaltyManuallyEdited(true);
+			} else {
+				setCustomPenaltyStr("");
+				setIsPenaltyManuallyEdited(false);
+			}
 			setPaymentMode(isEditingPaid && installment.paymentMode ? installment.paymentMode : "CASH");
 			setPaidDate(isEditingPaid && installment.paidDate ? installment.paidDate : getTodayISO());
 			setPaidTime(isEditingPaid ? extractTimeHHMM(installment) : getCurrentTimeHHMM());
@@ -21183,8 +21619,9 @@ var CollectPaymentModal = ({ isOpen, customer, installment, initialWaived = fals
 	const effectiveDate = paidDate || getTodayISO();
 	const effectiveTime = paidTime || getCurrentTimeHHMM();
 	const autoPenalty = getAutoPenaltyForInstallment(installment, customer.frequency, effectiveDate);
-	const penaltyApplied = waivePenalty ? 0 : autoPenalty;
-	const penaltyWaived = waivePenalty ? autoPenalty : 0;
+	const manualPenaltyVal = Math.max(0, Math.round(Number(customPenaltyStr) || 0));
+	const penaltyApplied = waivePenalty ? 0 : isPenaltyManuallyEdited ? manualPenaltyVal : autoPenalty;
+	const penaltyWaived = waivePenalty ? Math.max(autoPenalty, isPenaltyManuallyEdited ? manualPenaltyVal : 0) : 0;
 	const effectiveBaseAmt = Math.max(0, Number(amountStr) || 0);
 	const totalPayable = effectiveBaseAmt + penaltyApplied;
 	const formattedTimestamp = formatDateTimeDisplayFromInputs(effectiveDate, effectiveTime);
@@ -21336,22 +21773,36 @@ var CollectPaymentModal = ({ isOpen, customer, installment, initialWaived = fals
 									className: "w-32 rounded-lg border border-slate-300 px-2.5 py-1 text-right font-mono-num font-bold text-slate-900 focus:border-indigo-700 focus:outline-none"
 								})]
 							}),
-							autoPenalty > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex items-center justify-between gap-2 px-4 py-2.5 text-sm",
+							(autoPenalty > 0 || isAdmin || (installment.penaltyApplied || 0) > 0) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-center justify-between gap-3 px-4 py-2.5 text-sm",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 									className: "text-slate-600 block",
-									children: "Overdue Penalty"
+									children: isAdmin ? "Penalty / Fine Applied (₹)" : "Overdue Penalty"
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
 									className: "mt-0.5 inline-flex items-center gap-1.5 text-[11px] text-amber-900 cursor-pointer",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 										type: "checkbox",
 										checked: waivePenalty,
-										onChange: (e) => setWaivePenalty(e.target.checked),
+										onChange: (e) => {
+											setWaivePenalty(e.target.checked);
+											if (!e.target.checked && isAdmin && customPenaltyStr === "") setCustomPenaltyStr(String(autoPenalty));
+										},
 										className: "h-3.5 w-3.5 accent-indigo-900"
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Waive late fine" })]
-								})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+								})] }), isAdmin ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									type: "number",
+									min: 0,
+									disabled: waivePenalty,
+									value: waivePenalty ? "0" : isPenaltyManuallyEdited ? customPenaltyStr : String(autoPenalty),
+									onChange: (e) => {
+										setWaivePenalty(false);
+										setIsPenaltyManuallyEdited(true);
+										setCustomPenaltyStr(e.target.value);
+									},
+									className: "w-28 rounded-lg border border-slate-300 px-2.5 py-1 text-right font-mono-num font-bold text-rose-700 disabled:bg-slate-100 disabled:text-slate-400 focus:border-indigo-700 focus:outline-none"
+								}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
 									className: `font-mono-num ${waivePenalty ? "text-slate-400 line-through" : "text-rose-600"}`,
-									children: formatINR(autoPenalty)
+									children: formatINR(penaltyApplied)
 								})]
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -21474,6 +21925,10 @@ var CollectPaymentModal = ({ isOpen, customer, installment, initialWaived = fals
 				value: pendingPayment.collectedBy
 			},
 			{
+				label: "Fine Applied",
+				value: formatINR(pendingPayment.penaltyApplied)
+			},
+			{
 				label: "Total Amount",
 				value: formatINR(totalPayable)
 			}
@@ -21485,10 +21940,11 @@ var CollectPaymentModal = ({ isOpen, customer, installment, initialWaived = fals
 	})] });
 };
 // src/components/RecordPaymentModal.tsx
-var RecordPaymentModal = ({ isOpen, customer, collectorName, collectorMobile, onClose, onSubmitRecordPayment }) => {
+var RecordPaymentModal = ({ isOpen, customer, collectorName, collectorMobile, onClose, onSubmitRecordPayment, onSubmitBulkPastEmis }) => {
 	const pendingInstallments = (customer?.installments || []).filter((i) => i.status !== "PAID");
 	const [entryType, setEntryType] = (0, import_react.useState)("INSTALLMENT");
 	const [selectedInstIndex, setSelectedInstIndex] = (0, import_react.useState)(1);
+	const [bulkCountStr, setBulkCountStr] = (0, import_react.useState)("1");
 	const [paidDate, setPaidDate] = (0, import_react.useState)(getTodayISO());
 	const [paidTime, setPaidTime] = (0, import_react.useState)(getCurrentTimeHHMM());
 	const [amountStr, setAmountStr] = (0, import_react.useState)("");
@@ -21496,6 +21952,7 @@ var RecordPaymentModal = ({ isOpen, customer, collectorName, collectorMobile, on
 	const [waivePenalty, setWaivePenalty] = (0, import_react.useState)(false);
 	const [note, setNote] = (0, import_react.useState)("");
 	const [pendingConfirm, setPendingConfirm] = (0, import_react.useState)(null);
+	const [pendingBulkConfirm, setPendingBulkConfirm] = (0, import_react.useState)(null);
 	const { modalStyle, handleHeaderPointerDown, dragHandleClassName } = useDraggable(isOpen);
 	(0, import_react.useEffect)(() => {
 		if (isOpen && customer) {
@@ -21508,12 +21965,14 @@ var RecordPaymentModal = ({ isOpen, customer, collectorName, collectorMobile, on
 				setEntryType("HISTORICAL");
 				setAmountStr("");
 			}
+			setBulkCountStr("1");
 			setPaidDate(getTodayISO());
 			setPaidTime(getCurrentTimeHHMM());
 			setPaymentMode("CASH");
 			setWaivePenalty(false);
 			setNote("");
 			setPendingConfirm(null);
+			setPendingBulkConfirm(null);
 		}
 	}, [isOpen, customer]);
 	if (!isOpen || !customer) return null;
@@ -21526,6 +21985,8 @@ var RecordPaymentModal = ({ isOpen, customer, collectorName, collectorMobile, on
 	const baseAmt = Math.max(0, Number(amountStr) || 0);
 	const totalPayable = baseAmt + penaltyApplied;
 	const formattedTs = formatDateTimeDisplayFromInputs(effectiveDate, effectiveTime);
+	const safeBulkCount = Math.min(pendingInstallments.length, Math.max(1, Math.round(Number(bulkCountStr) || 0)));
+	const bulkTotalAmount = pendingInstallments.slice(0, safeBulkCount).reduce((sum, inst) => sum + inst.amount, 0);
 	const handleInstSelect = (idx) => {
 		setSelectedInstIndex(idx);
 		const match = pendingInstallments.find((i) => i.index === idx);
@@ -21533,6 +21994,20 @@ var RecordPaymentModal = ({ isOpen, customer, collectorName, collectorMobile, on
 	};
 	const handleSubmit = (e) => {
 		e.preventDefault();
+		if (entryType === "BULK_PAST") {
+			if (pendingInstallments.length === 0 || safeBulkCount <= 0) return;
+			setPendingBulkConfirm({
+				customerId: customer.id,
+				count: safeBulkCount,
+				paidDate: effectiveDate,
+				paidTime: effectiveTime,
+				paymentMode,
+				note: note.trim() || "Past paid EMI (Bulk entry)",
+				collectedBy: collectorName,
+				collectedByMobile: collectorMobile
+			});
+			return;
+		}
 		if (baseAmt <= 0) return;
 		setPendingConfirm({
 			customerId: customer.id,
@@ -21551,244 +22026,326 @@ var RecordPaymentModal = ({ isOpen, customer, collectorName, collectorMobile, on
 			collectedByMobile: collectorMobile
 		});
 	};
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		className: "fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/65 p-3 sm:p-4 backdrop-blur-xs no-print modal-backdrop",
-		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			style: modalStyle,
-			className: "flex max-h-[94vh] w-full max-w-md flex-col rounded-2xl border border-slate-200 bg-white shadow-2xl overflow-hidden",
-			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				onPointerDown: handleHeaderPointerDown,
-				className: `flex items-center justify-between border-b border-indigo-900 bg-indigo-950 px-5 py-4 text-white shrink-0 ${dragHandleClassName}`,
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			className: "fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/65 p-3 sm:p-4 backdrop-blur-xs no-print modal-backdrop",
+			children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				style: modalStyle,
+				className: "flex max-h-[94vh] w-full max-w-md flex-col rounded-2xl border border-slate-200 bg-white shadow-2xl overflow-hidden",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex items-center gap-2.5",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(History, { className: "w-5 h-5 text-amber-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-						className: "text-base font-bold",
-						children: "+ Record Payment / Historical Entry"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-						className: "text-xs text-indigo-200 font-mono-num",
-						children: [
-							customer.fullName,
-							" · ",
-							customer.customerCode
-						]
-					})] })]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-					type: "button",
-					onClick: onClose,
-					className: "rounded-lg p-1.5 text-indigo-200 hover:bg-indigo-900 hover:text-white cursor-pointer",
-					"aria-label": "Close record payment modal",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "w-4 h-4" })
-				})]
-			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-				onSubmit: handleSubmit,
-				className: "overflow-y-auto p-4 sm:p-5 space-y-4",
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "grid grid-cols-2 gap-1 rounded-lg bg-slate-100 p-1 text-xs font-semibold",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							disabled: pendingInstallments.length === 0,
-							onClick: () => {
-								setEntryType("INSTALLMENT");
-								if (pendingInstallments[0]) {
-									setSelectedInstIndex(pendingInstallments[0].index);
-									setAmountStr(String(pendingInstallments[0].amount));
-								}
-							},
-							className: `rounded-md py-2 cursor-pointer disabled:opacity-40 ${entryType === "INSTALLMENT" ? "bg-white text-indigo-950 shadow-xs" : "text-slate-600"}`,
-							children: "Scheduled EMI"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							onClick: () => setEntryType("HISTORICAL"),
-							className: `rounded-md py-2 cursor-pointer ${entryType === "HISTORICAL" ? "bg-white text-indigo-950 shadow-xs" : "text-slate-600"}`,
-							children: "Past / Custom Entry"
-						})]
-					}),
-					entryType === "INSTALLMENT" && pendingInstallments.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-						className: "block text-xs font-semibold text-slate-700 mb-1",
-						children: "Select Pending Installment *"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
-						value: selectedInst?.index || "",
-						onChange: (e) => handleInstSelect(Number(e.target.value)),
-						className: "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-mono-num focus:border-indigo-700 focus:outline-none",
-						children: pendingInstallments.map((inst) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
-							value: inst.index,
+					onPointerDown: handleHeaderPointerDown,
+					className: `flex items-center justify-between border-b border-indigo-900 bg-indigo-950 px-5 py-4 text-white shrink-0 ${dragHandleClassName}`,
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-center gap-2.5",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(History, { className: "w-5 h-5 text-amber-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+							className: "text-base font-bold",
+							children: "+ Record Payment / Historical Entry"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+							className: "text-xs text-indigo-200 font-mono-num",
 							children: [
-								"EMI #",
-								inst.index,
-								" · Due ",
-								formatDateDDMMYYYY(inst.dueDate),
-								" ·",
-								" ",
-								formatINR(inst.amount)
+								customer.fullName,
+								" · ",
+								customer.customerCode
 							]
-						}, inst.index))
-					})] }),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "grid grid-cols-2 gap-3",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-							className: "block text-xs font-semibold text-slate-700 mb-1",
-							children: "Payment Date *"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-							type: "date",
-							required: true,
-							value: paidDate,
-							onChange: (e) => setPaidDate(e.target.value),
-							className: "w-full rounded-lg border border-slate-300 px-3 py-2 text-xs sm:text-sm font-mono-num focus:border-indigo-700 focus:outline-none"
-						})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-							className: "block text-xs font-semibold text-slate-700 mb-1",
-							children: "Payment Time *"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-							type: "time",
-							required: true,
-							value: paidTime,
-							onChange: (e) => setPaidTime(e.target.value),
-							className: "w-full rounded-lg border border-slate-300 px-3 py-2 text-xs sm:text-sm font-mono-num focus:border-indigo-700 focus:outline-none"
 						})] })]
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "grid grid-cols-2 gap-3",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-							className: "block text-xs font-semibold text-slate-700 mb-1",
-							children: "Amount (₹) *"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-							type: "number",
-							min: 1,
-							required: true,
-							value: amountStr,
-							onChange: (e) => setAmountStr(e.target.value),
-							placeholder: "Enter amount",
-							className: "w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono-num font-bold text-indigo-950 focus:border-indigo-700 focus:outline-none"
-						})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-							className: "block text-xs font-semibold text-slate-700 mb-1",
-							children: "Payment Mode *"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-							value: paymentMode,
-							onChange: (e) => setPaymentMode(e.target.value),
-							className: "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-700 focus:outline-none",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-								value: "CASH",
-								children: "Cash"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-								value: "ONLINE",
-								children: "Online"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						onClick: onClose,
+						className: "rounded-lg p-1.5 text-indigo-200 hover:bg-indigo-900 hover:text-white cursor-pointer",
+						"aria-label": "Close record payment modal",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "w-4 h-4" })
+					})]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+					onSubmit: handleSubmit,
+					className: "overflow-y-auto p-4 sm:p-5 space-y-4",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "grid grid-cols-3 gap-1 rounded-lg bg-slate-100 p-1 text-[11px] font-semibold",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									disabled: pendingInstallments.length === 0,
+									onClick: () => {
+										setEntryType("INSTALLMENT");
+										if (pendingInstallments[0]) {
+											setSelectedInstIndex(pendingInstallments[0].index);
+											setAmountStr(String(pendingInstallments[0].amount));
+										}
+									},
+									className: `rounded-md py-2 px-1 cursor-pointer disabled:opacity-40 ${entryType === "INSTALLMENT" ? "bg-white text-indigo-950 shadow-xs" : "text-slate-600"}`,
+									children: "Single EMI"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									disabled: pendingInstallments.length === 0,
+									onClick: () => setEntryType("BULK_PAST"),
+									className: `rounded-md py-2 px-1 cursor-pointer disabled:opacity-40 ${entryType === "BULK_PAST" ? "bg-white text-indigo-950 shadow-xs" : "text-slate-600"}`,
+									children: "+ Past Paid EMIs"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: () => setEntryType("HISTORICAL"),
+									className: `rounded-md py-2 px-1 cursor-pointer ${entryType === "HISTORICAL" ? "bg-white text-indigo-950 shadow-xs" : "text-slate-600"}`,
+									children: "Custom Entry"
+								})
+							]
+						}),
+						entryType === "BULK_PAST" && pendingInstallments.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "rounded-xl border border-indigo-200 bg-indigo-50/70 p-3 space-y-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+								className: "block text-xs font-bold text-indigo-950",
+								children: [
+									"Number of Past Pending EMIs to Mark PAID (Max ",
+									pendingInstallments.length,
+									") *"
+								]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-center gap-3",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									type: "number",
+									min: 1,
+									max: pendingInstallments.length,
+									required: true,
+									value: bulkCountStr,
+									onChange: (e) => setBulkCountStr(e.target.value),
+									className: "w-28 rounded-lg border border-indigo-300 bg-white px-3 py-2 text-sm font-mono-num font-bold text-indigo-950 focus:border-indigo-700 focus:outline-none"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "text-xs text-indigo-900",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										className: "block font-semibold",
+										children: [
+											"Will mark EMI #",
+											pendingInstallments[0].index,
+											safeBulkCount > 1 ? ` to #${pendingInstallments[safeBulkCount - 1].index}` : "",
+											" ",
+											"PAID"
+										]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										className: "font-mono-num font-bold",
+										children: ["Total: ", formatINR(bulkTotalAmount)]
+									})]
+								})]
 							})]
-						})] })]
-					}),
-					autoPenalty > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex items-center justify-between rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							className: "font-semibold text-amber-950 block",
-							children: "Overdue Penalty"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-							className: "mt-0.5 inline-flex items-center gap-1.5 text-[11px] text-amber-900 cursor-pointer",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-								type: "checkbox",
-								checked: waivePenalty,
-								onChange: (e) => setWaivePenalty(e.target.checked),
-								className: "h-3.5 w-3.5 accent-indigo-900"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Waive late fine" })]
-						})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-							className: `font-mono-num text-sm ${waivePenalty ? "text-slate-400 line-through" : "text-rose-700"}`,
-							children: formatINR(autoPenalty)
-						})]
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-						className: "block text-xs font-semibold text-slate-700 mb-1",
-						children: "Note / Past Reference (Optional)"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-						type: "text",
-						value: note,
-						onChange: (e) => setNote(e.target.value),
-						placeholder: "e.g., Old book entry / Counter payment",
-						className: "w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-700 focus:outline-none"
-					})] }),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs space-y-1",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex justify-between",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "text-slate-500",
-									children: "Collected By (Auto)"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-									className: "text-indigo-950",
-									children: collectorName
+						}),
+						entryType === "INSTALLMENT" && pendingInstallments.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+							className: "block text-xs font-semibold text-slate-700 mb-1",
+							children: "Select Pending Installment *"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
+							value: selectedInst?.index || "",
+							onChange: (e) => handleInstSelect(Number(e.target.value)),
+							className: "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-mono-num focus:border-indigo-700 focus:outline-none",
+							children: pendingInstallments.map((inst) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
+								value: inst.index,
+								children: [
+									"EMI #",
+									inst.index,
+									" · Due ",
+									formatDateDDMMYYYY(inst.dueDate),
+									" ·",
+									" ",
+									formatINR(inst.amount)
+								]
+							}, inst.index))
+						})] }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "grid grid-cols-2 gap-3",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+								className: "block text-xs font-semibold text-slate-700 mb-1",
+								children: "Payment Date *"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								type: "date",
+								required: true,
+								value: paidDate,
+								onChange: (e) => setPaidDate(e.target.value),
+								className: "w-full rounded-lg border border-slate-300 px-3 py-2 text-xs sm:text-sm font-mono-num focus:border-indigo-700 focus:outline-none"
+							})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+								className: "block text-xs font-semibold text-slate-700 mb-1",
+								children: "Payment Time *"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								type: "time",
+								required: true,
+								value: paidTime,
+								onChange: (e) => setPaidTime(e.target.value),
+								className: "w-full rounded-lg border border-slate-300 px-3 py-2 text-xs sm:text-sm font-mono-num focus:border-indigo-700 focus:outline-none"
+							})] })]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: `grid gap-3 ${entryType === "BULK_PAST" ? "grid-cols-1" : "grid-cols-2"}`,
+							children: [entryType !== "BULK_PAST" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+								className: "block text-xs font-semibold text-slate-700 mb-1",
+								children: "Amount (₹) *"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								type: "number",
+								min: 1,
+								required: true,
+								value: amountStr,
+								onChange: (e) => setAmountStr(e.target.value),
+								placeholder: "Enter amount",
+								className: "w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono-num font-bold text-indigo-950 focus:border-indigo-700 focus:outline-none"
+							})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+								className: "block text-xs font-semibold text-slate-700 mb-1",
+								children: "Payment Mode *"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+								value: paymentMode,
+								onChange: (e) => setPaymentMode(e.target.value),
+								className: "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-700 focus:outline-none",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+									value: "CASH",
+									children: "Cash"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+									value: "ONLINE",
+									children: "Online"
 								})]
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex justify-between",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "text-slate-500",
-									children: "Serial Date & Time"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-									className: "font-mono-num text-slate-900",
-									children: formattedTs
-								})]
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex justify-between border-t border-slate-200 pt-1.5 text-sm",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "font-bold text-slate-900",
-									children: "Total Recorded"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-									className: "font-extrabold font-mono-num text-indigo-950",
-									children: formatINR(totalPayable)
-								})]
-							})
-						]
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex items-center justify-end gap-2.5 pt-1",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							onClick: onClose,
-							className: "rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 cursor-pointer",
-							children: "Cancel"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-							type: "submit",
-							disabled: baseAmt <= 0,
-							className: "inline-flex items-center gap-2 rounded-lg bg-amber-500 px-5 py-2.5 text-sm font-bold text-indigo-950 hover:bg-amber-400 disabled:opacity-50 cursor-pointer",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Banknote, { className: "w-4 h-4" }), "Save Payment"]
-						})]
-					})
-				]
-			})]
-		})
-	}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ConfirmActionModal, {
-		isOpen: Boolean(pendingConfirm),
-		variant: "confirm",
-		title: "Confirm Record Payment",
-		message: pendingConfirm ? `Record ${pendingConfirm.targetType === "INSTALLMENT" ? `EMI #${pendingConfirm.installmentIndex}` : "historical payment"} for ${customer.fullName}?` : "",
-		details: pendingConfirm ? [
-			{
-				label: "Date & Time",
-				value: pendingConfirm.paidDateTimeDisplay
-			},
-			{
-				label: "Mode",
-				value: pendingConfirm.paymentMode === "CASH" ? "Cash" : "Online"
-			},
-			{
-				label: "Collected By",
-				value: pendingConfirm.collectedBy
-			},
-			{
-				label: "Total Amount",
-				value: formatINR(pendingConfirm.amount + pendingConfirm.penaltyApplied)
+							})] })]
+						}),
+						autoPenalty > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center justify-between rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "font-semibold text-amber-950 block",
+								children: "Overdue Penalty"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+								className: "mt-0.5 inline-flex items-center gap-1.5 text-[11px] text-amber-900 cursor-pointer",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									type: "checkbox",
+									checked: waivePenalty,
+									onChange: (e) => setWaivePenalty(e.target.checked),
+									className: "h-3.5 w-3.5 accent-indigo-900"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Waive late fine" })]
+							})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+								className: `font-mono-num text-sm ${waivePenalty ? "text-slate-400 line-through" : "text-rose-700"}`,
+								children: formatINR(autoPenalty)
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+							className: "block text-xs font-semibold text-slate-700 mb-1",
+							children: "Note / Past Reference (Optional)"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							type: "text",
+							value: note,
+							onChange: (e) => setNote(e.target.value),
+							placeholder: "e.g., Old book entry / Counter payment",
+							className: "w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-700 focus:outline-none"
+						})] }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs space-y-1",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex justify-between",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-slate-500",
+										children: "Collected By (Auto)"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+										className: "text-indigo-950",
+										children: collectorName
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex justify-between",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-slate-500",
+										children: "Serial Date & Time"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+										className: "font-mono-num text-slate-900",
+										children: formattedTs
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex justify-between border-t border-slate-200 pt-1.5 text-sm",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "font-bold text-slate-900",
+										children: "Total Recorded"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+										className: "font-extrabold font-mono-num text-indigo-950",
+										children: formatINR(entryType === "BULK_PAST" ? bulkTotalAmount : totalPayable)
+									})]
+								})
+							]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center justify-end gap-2.5 pt-1",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: onClose,
+								className: "rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 cursor-pointer",
+								children: "Cancel"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "submit",
+								disabled: entryType === "BULK_PAST" ? pendingInstallments.length === 0 : baseAmt <= 0,
+								className: "inline-flex items-center gap-2 rounded-lg bg-amber-500 px-5 py-2.5 text-sm font-bold text-indigo-950 hover:bg-amber-400 disabled:opacity-50 cursor-pointer",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Banknote, { className: "w-4 h-4" }), entryType === "BULK_PAST" ? `Mark ${safeBulkCount} Paid` : "Save Payment"]
+							})]
+						})
+					]
+				})]
+			})
+		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ConfirmActionModal, {
+			isOpen: Boolean(pendingConfirm),
+			variant: "confirm",
+			title: "Confirm Record Payment",
+			message: pendingConfirm ? `Record ${pendingConfirm.targetType === "INSTALLMENT" ? `EMI #${pendingConfirm.installmentIndex}` : "historical payment"} for ${customer.fullName}?` : "",
+			details: pendingConfirm ? [
+				{
+					label: "Date & Time",
+					value: pendingConfirm.paidDateTimeDisplay
+				},
+				{
+					label: "Mode",
+					value: pendingConfirm.paymentMode === "CASH" ? "Cash" : "Online"
+				},
+				{
+					label: "Collected By",
+					value: pendingConfirm.collectedBy
+				},
+				{
+					label: "Total Amount",
+					value: formatINR(pendingConfirm.amount + pendingConfirm.penaltyApplied)
+				}
+			] : void 0,
+			confirmLabel: "Confirm",
+			cancelLabel: "Cancel",
+			onCancel: () => setPendingConfirm(null),
+			onConfirm: () => {
+				if (pendingConfirm) {
+					onSubmitRecordPayment(pendingConfirm);
+					setPendingConfirm(null);
+					onClose();
+				}
 			}
-		] : void 0,
-		confirmLabel: "Confirm",
-		cancelLabel: "Cancel",
-		onCancel: () => setPendingConfirm(null),
-		onConfirm: () => {
-			if (pendingConfirm) {
-				onSubmitRecordPayment(pendingConfirm);
-				setPendingConfirm(null);
+		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ConfirmActionModal, {
+			isOpen: Boolean(pendingBulkConfirm),
+			variant: "confirm",
+			title: "Confirm Past Paid EMIs",
+			message: pendingBulkConfirm ? `Mark ${pendingBulkConfirm.count} pending EMI${pendingBulkConfirm.count > 1 ? "s" : ""} as PAID for ${customer.fullName}?` : "",
+			details: pendingBulkConfirm ? [
+				{
+					label: "EMIs Marked Paid",
+					value: `${pendingBulkConfirm.count}`
+				},
+				{
+					label: "Paid Date",
+					value: formatDateDDMMYYYY(pendingBulkConfirm.paidDate)
+				},
+				{
+					label: "Mode",
+					value: pendingBulkConfirm.paymentMode === "CASH" ? "Cash" : "Online"
+				},
+				{
+					label: "Total Amount",
+					value: formatINR(bulkTotalAmount)
+				}
+			] : void 0,
+			confirmLabel: "Confirm",
+			cancelLabel: "Cancel",
+			onCancel: () => setPendingBulkConfirm(null),
+			onConfirm: () => {
+				if (pendingBulkConfirm && onSubmitBulkPastEmis) onSubmitBulkPastEmis(pendingBulkConfirm);
+				setPendingBulkConfirm(null);
 				onClose();
 			}
-		}
-	})] });
+		})
+	] });
 };
 // src/components/OwnerPinModal.tsx
 var OwnerPinModal = ({ isOpen, isUnlocked, currentPin, onClose, onUnlock, onLock, onSetInitialPin, onUpdatePin }) => {
@@ -23348,393 +23905,703 @@ var PrintDocumentsModal = ({ isOpen, docType, customer, receiptInstallmentIndex,
 			const summary = getCustomerSummary(customer, today);
 			const regularEmi = customer.installments[0]?.amount ?? 0;
 			const finalEmi = customer.installments[customer.installments.length - 1]?.amount ?? 0;
-			return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "text-[11.5px] leading-snug text-slate-900",
-				children: [
-					renderBrandHeader("Customer Loan Agreement", customer.customerCode),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "grid grid-cols-12 gap-3 mb-3",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "col-span-9 grid grid-cols-2 gap-3",
+			return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "text-[11.5px] leading-snug text-slate-900",
+					children: [
+						renderBrandHeader("Customer Loan Agreement", customer.customerCode),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "grid grid-cols-12 gap-3 mb-3",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "rounded-lg border border-slate-300 p-2.5",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-										className: "text-[11px] font-bold uppercase tracking-wide text-indigo-900 border-b border-slate-200 pb-1 mb-1.5",
-										children: "1. Customer Details"
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Name:" }),
-										" ",
-										customer.fullName
-									] }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-										className: "font-mono-num",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Mobile:" }),
+								className: "col-span-9 grid grid-cols-2 gap-3",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "rounded-lg border border-slate-300 p-2.5",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+											className: "text-[11px] font-bold uppercase tracking-wide text-indigo-900 border-b border-slate-200 pb-1 mb-1.5",
+											children: "1. Customer Details"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Name:" }),
 											" ",
-											customer.phone
-										]
-									}),
-									customer.aadhaarNumber && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-										className: "font-mono-num",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Aadhaar:" }),
-											" ",
-											customer.aadhaarNumber
-										]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Village:" }),
-										" ",
-										customer.village
-									] }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "District:" }),
-										" ",
-										customer.district
-									] }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-										className: "font-mono-num",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Reg. Date:" }),
-											" ",
-											formatDateDDMMYYYY(customer.registrationDate)
-										]
-									})
-								]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "rounded-lg border border-slate-300 p-2.5",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-										className: "text-[11px] font-bold uppercase tracking-wide text-indigo-900 border-b border-slate-200 pb-1 mb-1.5",
-										children: "2. Guarantor Details"
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Name:" }),
-										" ",
-										customer.guarantorName
-									] }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Relation:" }),
-										" ",
-										customer.guarantorRelation
-									] }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-										className: "font-mono-num",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Mobile:" }),
-											" ",
-											customer.guarantorPhone
-										]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Address:" }),
-										" ",
-										customer.guarantorAddress
-									] })
-								]
-							})]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "col-span-3 flex flex-col items-center justify-center rounded-lg border border-slate-300 p-2 bg-slate-50",
-							children: [customer.photoDataUrl ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-								src: customer.photoDataUrl,
-								alt: customer.fullName,
-								className: "h-24 w-24 rounded object-cover border border-slate-300"
-							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "h-24 w-24 rounded border border-dashed border-slate-300 flex items-center justify-center text-[10px] text-slate-400",
-								children: "Customer Photo"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "mt-1 text-[10px] font-mono-num font-bold text-slate-700",
-								children: customer.customerCode
-							})]
-						})]
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "rounded-lg border border-slate-300 overflow-hidden mb-3",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "bg-slate-100 px-3 py-1.5 border-b border-slate-300 font-bold text-[11px] uppercase tracking-wide text-slate-800 flex justify-between",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "3. Product & Loan Financial Summary" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-									className: "font-mono-num",
-									children: ["Proc. Fee + Doc. Charge: ", formatINR(summary.chargesTotal)]
-								})]
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "grid grid-cols-4 divide-x divide-y divide-slate-200 text-[11px]",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "p-2 col-span-2",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "text-slate-500 block text-[10px]",
-											children: "Product / Item Name"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-											className: "text-slate-900",
-											children: customer.productName
-										})]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "p-2",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "text-slate-500 block text-[10px]",
-											children: "Schedule Frequency"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: FREQUENCY_LABELS[customer.frequency] })]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "p-2",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "text-slate-500 block text-[10px]",
-											children: "Interest & Charges"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "2%/Mo (6M) + 1.5% Fees" })]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "p-2",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "text-slate-500 block text-[10px]",
-											children: "Total Package Value"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-											className: "font-mono-num text-xs",
-											children: formatINR(customer.packageTotal)
-										})]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "p-2",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "text-slate-500 block text-[10px]",
-											children: "Down Payment Paid"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-											className: "font-mono-num text-xs",
-											children: formatINR(customer.downPayment)
-										})]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "p-2",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "text-slate-500 block text-[10px]",
-											children: "Net Loan Amount"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-											className: "font-mono-num text-xs text-indigo-900",
-											children: formatINR(customer.netLoanPrincipal)
-										})]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "p-2",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "text-slate-500 block text-[10px]",
-											children: "Regular / Final EMI"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", {
-											className: "font-mono-num text-xs",
+											customer.fullName
+										] }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+											className: "font-mono-num",
 											children: [
-												formatINR(regularEmi),
-												" / ",
-												formatINR(finalEmi)
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Mobile:" }),
+												" ",
+												customer.phone
 											]
-										})]
-									})
-								]
-							}),
-							isOwnerUnlocked && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "bg-amber-50 border-t border-amber-200 px-3 py-1.5 flex items-center justify-between text-[10.5px] font-mono-num text-slate-900",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["Owner Record — Base: ", formatINR(summary.basePrice)] }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["Int: ", formatINR(summary.interestAmount)] }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["Proc(1%): ", formatINR(summary.processingFee)] }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["Doc(0.5%): ", formatINR(summary.documentationCharge)] }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["Margin: ", formatINR(summary.marginAmount)] })
-								]
-							})
-						]
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "grid grid-cols-2 gap-3 mb-4",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "rounded-lg border border-slate-300 p-2.5",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h4", {
-								className: "text-[11px] font-bold uppercase text-slate-900 border-b border-slate-200 pb-1 mb-1.5",
-								children: "4. Terms & Conditions (English)"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("ol", {
-								className: "list-decimal list-inside space-y-1 text-[10.5px] text-slate-700",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { children: [
-										"The customer agrees to pay all ",
-										customer.installmentsCount,
-										" installments on or before the due dates printed on Page 2."
-									] }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: "Late payment attracts Overdue Penalty: Weekly ₹160, Bi-Weekly ₹250, Monthly ₹400 per pending installment." }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: "Ownership of the product remains with AKAND ENTERPRISE until full clearance of all installments and applicable dues." }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: "The Guarantor is jointly and severally liable for timely repayment in case of default by the customer." }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { children: [
-										"On full repayment, a signed NOC / Clearance Certificate will be issued against Loan No. ",
-										customer.customerCode,
-										". Subject to Dhubri jurisdiction."
-									] })
-								]
+										}),
+										customer.aadhaarNumber && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+											className: "font-mono-num",
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Aadhaar:" }),
+												" ",
+												customer.aadhaarNumber
+											]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Village:" }),
+											" ",
+											customer.village
+										] }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "District:" }),
+											" ",
+											customer.district
+										] }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+											className: "font-mono-num",
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Reg. Date:" }),
+												" ",
+												formatDateDDMMYYYY(customer.registrationDate)
+											]
+										})
+									]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "rounded-lg border border-slate-300 p-2.5",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+											className: "text-[11px] font-bold uppercase tracking-wide text-indigo-900 border-b border-slate-200 pb-1 mb-1.5",
+											children: "2. Guarantor Details"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Name:" }),
+											" ",
+											customer.guarantorName
+										] }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Relation:" }),
+											" ",
+											customer.guarantorRelation
+										] }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+											className: "font-mono-num",
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Mobile:" }),
+												" ",
+												customer.guarantorPhone
+											]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Address:" }),
+											" ",
+											customer.guarantorAddress
+										] })
+									]
+								})]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "col-span-3 flex flex-col items-center justify-center rounded-lg border border-slate-300 p-2 bg-slate-50",
+								children: [customer.photoDataUrl ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+									src: customer.photoDataUrl,
+									alt: customer.fullName,
+									className: "h-24 w-24 rounded object-cover border border-slate-300"
+								}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "h-24 w-24 rounded border border-dashed border-slate-300 flex items-center justify-center text-[10px] text-slate-400",
+									children: "Customer Photo"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "mt-1 text-[10px] font-mono-num font-bold text-slate-700",
+									children: customer.customerCode
+								})]
 							})]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "rounded-lg border border-slate-300 p-2.5",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h4", {
-								className: "text-[11px] font-bold text-slate-900 border-b border-slate-200 pb-1 mb-1.5",
-								children: "৫. চৰ্তসমূহ (অসমীয়া / Assamese)"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("ol", {
-								className: "list-decimal list-inside space-y-1 text-[10.5px] text-slate-700",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { children: [
-										"গ্ৰাহকে পৃষ্ঠা নং ২ ত উল্লেখ থকা নিৰ্ধাৰিত তাৰিখৰ ভিতৰত সকলো",
-										" ",
-										customer.installmentsCount,
-										" টা কিস্তি পৰিশোধ কৰিব লাগিব।"
-									] }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: "সময়মতে কিস্তি নিদিলে অতিৰিক্ত জৰিমনা প্ৰযোজ্য হ’ব: সাপ্তাহিক ₹১৬০, পষেকীয়া ₹২৫০, মাহেকীয়া ₹৪০০।" }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: "সম্পূৰ্ণ ধন পৰিশোধ নোহোৱালৈকে সামগ্ৰীৰ মালিকীস্বত্ব AKAND ENTERPRISE ৰ হাতত থাকিব।" }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: "গ্ৰাহকে কিস্তি দিব নোৱাৰিলে জামিনদাৰে সম্পূৰ্ণ ধন পৰিশোধ কৰিবলৈ বাধ্য থাকিব।" }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { children: [
-										"সকলো কিস্তি পৰিশোধৰ পিছত লোন নং ",
-										customer.customerCode,
-										" ৰ বিপৰীতে ক্লিয়াৰেন্স চাৰ্টিফিকেট প্ৰদান কৰা হ’ব।"
-									] })
-								]
-							})]
-						})]
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "grid grid-cols-3 gap-4 pt-6 text-center text-[10.5px]",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "border-t border-slate-800 pt-1.5 font-semibold",
-								children: "Customer Signature"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								className: "text-slate-500",
-								children: customer.fullName
-							})] }),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "border-t border-slate-800 pt-1.5 font-semibold",
-								children: "Guarantor Signature"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								className: "text-slate-500",
-								children: customer.guarantorName
-							})] }),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "border-t border-slate-800 pt-1.5 font-semibold",
-								children: "Authorized Signatory & Seal"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								className: "text-slate-500",
-								children: BRAND_INFO.companyName
-							})] })
-						]
-					})
-				]
-			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "print-page-break pt-2",
-				children: [
-					renderBrandHeader("Page 2 · Installment Schedule", customer.customerCode),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-[11px]",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Customer:" }),
-							" ",
-							customer.fullName,
-							" (",
-							customer.phone,
-							") ·",
-							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Product:" }),
-							" ",
-							customer.productName
-						] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "font-mono-num",
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "rounded-lg border border-slate-300 overflow-hidden mb-3",
 							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Loan:" }),
-								" ",
-								formatINR(customer.netLoanPrincipal),
-								" ·",
-								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Schedule:" }),
-								" ",
-								FREQUENCY_LABELS[customer.frequency]
-							]
-						})]
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
-						className: "w-full border-collapse border border-slate-300 text-[10.5px]",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
-							className: "bg-indigo-950 text-white",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-									className: "border border-indigo-800 py-1.5 px-2 text-left",
-									children: "EMI #"
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "bg-slate-100 px-3 py-1.5 border-b border-slate-300 font-bold text-[11px] uppercase tracking-wide text-slate-800 flex justify-between",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "3. Product & Loan Financial Summary" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										className: "font-mono-num",
+										children: ["Proc. Fee + Doc. Charge: ", formatINR(summary.chargesTotal)]
+									})]
 								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-									className: "border border-indigo-800 py-1.5 px-2 text-left",
-									children: "Due Date"
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "grid grid-cols-4 divide-x divide-y divide-slate-200 text-[11px]",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "p-2 col-span-2",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-slate-500 block text-[10px]",
+												children: "Product / Item Name"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+												className: "text-slate-900",
+												children: customer.productName
+											})]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "p-2",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-slate-500 block text-[10px]",
+												children: "Schedule Frequency"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: FREQUENCY_LABELS[customer.frequency] })]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "p-2",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-slate-500 block text-[10px]",
+												children: "Interest & Charges"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "2%/Mo (6M) + 1.5% Fees" })]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "p-2",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-slate-500 block text-[10px]",
+												children: "Total Package Value"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+												className: "font-mono-num text-xs",
+												children: formatINR(customer.packageTotal)
+											})]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "p-2",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-slate-500 block text-[10px]",
+												children: "Down Payment Paid"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+												className: "font-mono-num text-xs",
+												children: formatINR(customer.downPayment)
+											})]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "p-2",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-slate-500 block text-[10px]",
+												children: "Net Loan Amount"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+												className: "font-mono-num text-xs text-indigo-900",
+												children: formatINR(customer.netLoanPrincipal)
+											})]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "p-2",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-slate-500 block text-[10px]",
+												children: "Regular / Final EMI"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", {
+												className: "font-mono-num text-xs",
+												children: [
+													formatINR(regularEmi),
+													" / ",
+													formatINR(finalEmi)
+												]
+											})]
+										})
+									]
 								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-									className: "border border-indigo-800 py-1.5 px-2 text-right",
-									children: "EMI Amount"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-									className: "border border-indigo-800 py-1.5 px-2 text-center",
-									children: "Status"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-									className: "border border-indigo-800 py-1.5 px-2 text-right",
-									children: "Overdue Penalty"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-									className: "border border-indigo-800 py-1.5 px-2 text-right",
-									children: "Paid Amount"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-									className: "border border-indigo-800 py-1.5 px-2 text-left",
-									children: "Paid Date & Time / Collector Sign"
+								isOwnerUnlocked && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "bg-amber-50 border-t border-amber-200 px-3 py-1.5 flex items-center justify-between text-[10.5px] font-mono-num text-slate-900",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["Owner Record — Base: ", formatINR(summary.basePrice)] }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["Int: ", formatINR(summary.interestAmount)] }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["Proc(1%): ", formatINR(summary.processingFee)] }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["Doc(0.5%): ", formatINR(summary.documentationCharge)] }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["Margin: ", formatINR(summary.marginAmount)] })
+									]
 								})
 							]
-						}) }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", { children: customer.installments.map((inst) => {
-							const st = getInstallmentComputedStatus(inst, today, customer.frequency);
-							return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
-								className: "even:bg-slate-50",
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "grid grid-cols-2 gap-3 mb-4",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "rounded-lg border border-slate-300 p-2.5",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h4", {
+									className: "text-[11px] font-bold uppercase text-slate-900 border-b border-slate-200 pb-1 mb-1.5",
+									children: "4. Terms & Conditions (English)"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("ol", {
+									className: "list-decimal list-inside space-y-1 text-[10.5px] text-slate-700",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { children: [
+											"The customer agrees to pay all ",
+											customer.installmentsCount,
+											" installments on or before the due dates printed on Page 2."
+										] }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: "Late payment attracts Overdue Penalty: Weekly ₹160, Bi-Weekly ₹250, Monthly ₹400 per pending installment." }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: "Ownership of the product remains with AKAND ENTERPRISE until full clearance of all installments and applicable dues." }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: "The Guarantor is jointly and severally liable for timely repayment in case of default by the customer." }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { children: [
+											"On full repayment, a signed NOC / Clearance Certificate will be issued against Loan No. ",
+											customer.customerCode,
+											". Subject to Dhubri jurisdiction."
+										] })
+									]
+								})]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "rounded-lg border border-slate-300 p-2.5",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h4", {
+									className: "text-[11px] font-bold text-slate-900 border-b border-slate-200 pb-1 mb-1.5",
+									children: "৫. চৰ্তসমূহ (অসমীয়া / Assamese)"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("ol", {
+									className: "list-decimal list-inside space-y-1 text-[10.5px] text-slate-700",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { children: [
+											"গ্ৰাহকে পৃষ্ঠা নং ২ ত উল্লেখ থকা নিৰ্ধাৰিত তাৰিখৰ ভিতৰত সকলো",
+											" ",
+											customer.installmentsCount,
+											" টা কিস্তি পৰিশোধ কৰিব লাগিব।"
+										] }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: "সময়মতে কিস্তি নিদিলে অতিৰিক্ত জৰিমনা প্ৰযোজ্য হ’ব: সাপ্তাহিক ₹১৬০, পষেকীয়া ₹২৫০, মাহেকীয়া ₹৪০০।" }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: "সম্পূৰ্ণ ধন পৰিশোধ নোহোৱালৈকে সামগ্ৰীৰ মালিকীস্বত্ব AKAND ENTERPRISE ৰ হাতত থাকিব।" }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: "গ্ৰাহকে কিস্তি দিব নোৱাৰিলে জামিনদাৰে সম্পূৰ্ণ ধন পৰিশোধ কৰিবলৈ বাধ্য থাকিব।" }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { children: [
+											"সকলো কিস্তি পৰিশোধৰ পিছত লোন নং ",
+											customer.customerCode,
+											" ৰ বিপৰীতে ক্লিয়াৰেন্স চাৰ্টিফিকেট প্ৰদান কৰা হ’ব।"
+										] })
+									]
+								})]
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "grid grid-cols-3 gap-4 pt-6 text-center text-[10.5px]",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "border-t border-slate-800 pt-1.5 font-semibold",
+									children: "Customer Signature"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									className: "text-slate-500",
+									children: customer.fullName
+								})] }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "border-t border-slate-800 pt-1.5 font-semibold",
+									children: "Guarantor Signature"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									className: "text-slate-500",
+									children: customer.guarantorName
+								})] }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "border-t border-slate-800 pt-1.5 font-semibold",
+									children: "Authorized Signatory & Seal"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									className: "text-slate-500",
+									children: BRAND_INFO.companyName
+								})] })
+							]
+						})
+					]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "print-page-break pt-2",
+					children: [
+						renderBrandHeader("Page 2 · Installment Schedule", customer.customerCode),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-[11px]",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Customer:" }),
+								" ",
+								customer.fullName,
+								" (",
+								customer.phone,
+								") ·",
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Product:" }),
+								" ",
+								customer.productName
+							] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "font-mono-num",
 								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-										className: "border border-slate-300 py-1 px-2 font-mono-num font-bold",
-										children: inst.index
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Loan:" }),
+									" ",
+									formatINR(customer.netLoanPrincipal),
+									" ·",
+									" ",
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Schedule:" }),
+									" ",
+									FREQUENCY_LABELS[customer.frequency]
+								]
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
+							className: "w-full border-collapse border border-slate-300 text-[10.5px]",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
+								className: "bg-indigo-950 text-white",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+										className: "border border-indigo-800 py-1.5 px-2 text-left",
+										children: "EMI #"
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-										className: "border border-slate-300 py-1 px-2 font-mono-num",
-										children: formatDateDDMMYYYY(inst.dueDate)
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+										className: "border border-indigo-800 py-1.5 px-2 text-left",
+										children: "Due Date"
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-										className: "border border-slate-300 py-1 px-2 text-right font-mono-num font-semibold",
-										children: formatINR(inst.amount)
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+										className: "border border-indigo-800 py-1.5 px-2 text-right",
+										children: "EMI Amount"
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-										className: "border border-slate-300 py-1 px-2 text-center font-bold",
-										children: inst.status === "PAID" ? "PAID" : st === "OVERDUE" ? "OVERDUE" : "PENDING"
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+										className: "border border-indigo-800 py-1.5 px-2 text-center",
+										children: "Status"
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-										className: "border border-slate-300 py-1 px-2 text-right font-mono-num",
-										children: inst.penaltyApplied > 0 ? formatINR(inst.penaltyApplied) : "—"
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+										className: "border border-indigo-800 py-1.5 px-2 text-right",
+										children: "Overdue Penalty"
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-										className: "border border-slate-300 py-1 px-2 text-right font-mono-num",
-										children: inst.status === "PAID" ? formatINR(inst.totalPaid) : ""
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+										className: "border border-indigo-800 py-1.5 px-2 text-right",
+										children: "Paid Amount"
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-										className: "border border-slate-300 py-1 px-2 font-mono-num text-[10px]",
-										children: inst.status === "PAID" ? `${inst.paidDateTimeDisplay || formatDateDDMMYYYY(inst.paidDate)}${inst.collectedBy ? ` · By ${inst.collectedBy}` : ""}` : ""
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+										className: "border border-indigo-800 py-1.5 px-2 text-left",
+										children: "Paid Date & Time / Collector Sign"
 									})
 								]
-							}, inst.index);
-						}) })]
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "mt-4 flex justify-between text-[10px] text-slate-600",
+							}) }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", { children: customer.installments.map((inst) => {
+								const st = getInstallmentComputedStatus(inst, today, customer.frequency);
+								return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
+									className: "even:bg-slate-50",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+											className: "border border-slate-300 py-1 px-2 font-mono-num font-bold",
+											children: inst.index
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+											className: "border border-slate-300 py-1 px-2 font-mono-num",
+											children: formatDateDDMMYYYY(inst.dueDate)
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+											className: "border border-slate-300 py-1 px-2 text-right font-mono-num font-semibold",
+											children: formatINR(inst.amount)
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+											className: "border border-slate-300 py-1 px-2 text-center font-bold",
+											children: inst.status === "PAID" ? "PAID" : st === "OVERDUE" ? "OVERDUE" : "PENDING"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+											className: "border border-slate-300 py-1 px-2 text-right font-mono-num",
+											children: inst.penaltyApplied > 0 ? formatINR(inst.penaltyApplied) : "—"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+											className: "border border-slate-300 py-1 px-2 text-right font-mono-num",
+											children: inst.status === "PAID" ? formatINR(inst.totalPaid) : ""
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+											className: "border border-slate-300 py-1 px-2 font-mono-num text-[10px]",
+											children: inst.status === "PAID" ? `${inst.paidDateTimeDisplay || formatDateDDMMYYYY(inst.paidDate)}${inst.collectedBy ? ` · By ${inst.collectedBy}` : ""}` : ""
+										})
+									]
+								}, inst.index);
+							}) })]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "mt-4 flex justify-between text-[10px] text-slate-600",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["Loan Reference: ", customer.customerCode] }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Customer Sign: ____________________" }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Collector Sign: ____________________" })
+							]
+						})
+					]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "print-page-break pt-2 font-['Noto_Sans_Bengali',sans-serif] text-[12px] leading-relaxed text-slate-900",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "border-2 border-indigo-950 rounded-xl p-6 space-y-5 bg-white print-avoid-break",
 						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["Loan Reference: ", customer.customerCode] }),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Customer Sign: ____________________" }),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Collector Sign: ____________________" })
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "text-center border-b-2 border-indigo-950 pb-4 space-y-1.5",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h2", {
+										className: "text-[22px] font-extrabold text-indigo-950 tracking-tight",
+										children: ["আমাৰ ঘৰ সংসাৰ ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-[16px] font-bold text-slate-800",
+											children: "(Akand Enterprise)"
+										})]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "text-[12px] font-medium text-slate-700 leading-snug",
+										children: "সোনাখুলি নতুন বজাৰ। গাওঁ:- কালডোবা ৩য় খন্ড। পো:- আগমনি। থানা:- আগমনি। জিলা:- ধুবুৰী। অসম। পিন- 783335।"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+										className: "text-[10.5px] font-mono-num text-slate-600",
+										children: ["GSTIN: 18BBFPA2728G2ZY \xA0|\xA0 Contact: 6000026802 \xA0|\xA0 Loan Code: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: customer.customerCode })]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "pt-2",
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "inline-block border-2 border-indigo-950 bg-indigo-50 px-6 py-1 rounded-md text-[15px] font-extrabold text-indigo-950 tracking-wide",
+											children: "আবেদন পত্র"
+										})
+									})
+								]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex justify-between items-center text-[12px]",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "text-slate-700",
+									children: "প্ৰতি, স্বত্বাধিকাৰী, আমাৰ ঘৰ সংসাৰ (Akand Enterprise)"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+									className: "font-semibold",
+									children: [
+										"তাৰিখ:",
+										" ",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "inline-block border-b border-dotted border-slate-700 px-2 font-mono-num font-bold min-w-[96px] text-center",
+											children: formatDateDDMMYYYY(customer.registrationDate)
+										})
+									]
+								})]
+							}),
+							(() => {
+								const freqAssamese = customer.frequency === "WEEKLY" ? "সাপ্তাহিক" : customer.frequency === "BIWEEKLY" ? "পষেকীয়া (১৫ দিনীয়া)" : "মাহিলী";
+								const productDisplay = customer.productName?.trim() || "________________";
+								const guardianDisplay = customer.guarantorName?.trim() || "____________________";
+								const villageDisplay = customer.village?.trim() || "________________";
+								const districtDisplay = customer.district?.trim() || "________________";
+								const phoneDisplay = customer.phone?.trim() || "________________";
+								const guarantorPhoneDisplay = customer.guarantorPhone?.trim() || "________________";
+								const installmentAmount = customer.installments && customer.installments.length > 0 ? customer.installments[0].amount : customer.installmentsCount > 0 ? Math.round(customer.netLoanPrincipal / customer.installmentsCount) : 0;
+								return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "space-y-4 text-[12.5px] leading-[2.05] text-justify",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "মহাশয়," }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { children: [
+												"বিনীত নিবেদন এই যে, মই শ্ৰীমতি/শ্ৰী",
+												" ",
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "inline-block border-b border-dotted border-slate-800 px-2 font-bold text-indigo-950 min-w-[160px] text-center",
+													children: customer.fullName
+												}),
+												", স্বামী/পিতা",
+												" ",
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "inline-block border-b border-dotted border-slate-800 px-2 font-bold text-indigo-950 min-w-[140px] text-center",
+													children: guardianDisplay
+												}),
+												", গাওঁ:",
+												" ",
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "inline-block border-b border-dotted border-slate-800 px-2 font-semibold min-w-[115px] text-center",
+													children: villageDisplay
+												}),
+												", পোঃ:-",
+												" ",
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "inline-block border-b border-dotted border-slate-800 px-2 font-semibold min-w-[85px] text-center",
+													children: "আগমনি"
+												}),
+												", থানা:-",
+												" ",
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "inline-block border-b border-dotted border-slate-800 px-2 font-semibold min-w-[85px] text-center",
+													children: "আগমনি"
+												}),
+												", জিলা:-",
+												" ",
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "inline-block border-b border-dotted border-slate-800 px-2 font-semibold min-w-[90px] text-center",
+													children: districtDisplay
+												}),
+												", পিন:-",
+												" ",
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "inline-block border-b border-dotted border-slate-800 px-2 font-mono-num font-semibold min-w-[70px] text-center",
+													children: "783335"
+												}),
+												"।"
+											] }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { children: [
+												"মই আপোনাৰ প্ৰতিষ্ঠান ",
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "আমাৰ ঘৰ সংসাৰ (Akand Enterprise)" }),
+												"-ৰ পৰা এখনি",
+												" ",
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "inline-block border-b border-dotted border-slate-800 px-2 font-bold text-indigo-950 min-w-[140px] text-center",
+													children: productDisplay
+												}),
+												" ",
+												"কিস্তি (Loan) হিচাপে ল’বলৈ আগ্ৰহী। মই উক্ত",
+												" ",
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "inline-block border-b border-dotted border-slate-800 px-2 font-bold text-indigo-950 min-w-[140px] text-center",
+													children: productDisplay
+												}),
+												" ",
+												"বস্তুটোৰ মুঠ",
+												" ",
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "inline-block border-b border-dotted border-slate-800 px-2 font-mono-num font-bold text-indigo-950 min-w-[42px] text-center",
+													children: customer.installmentsCount
+												}),
+												" ",
+												"টা",
+												" ",
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "inline-block border-b border-dotted border-slate-800 px-2 font-bold text-indigo-950 min-w-[82px] text-center",
+													children: freqAssamese
+												}),
+												" ",
+												"কিস্তিত (প্ৰতি কিস্তি আনুমানিক",
+												" ",
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "inline-block border-b border-dotted border-slate-800 px-2 font-mono-num font-bold text-indigo-950 min-w-[68px] text-center",
+													children: formatINR(installmentAmount)
+												}),
+												") নিয়মিতভাৱে পৰিশোধ কৰিম বুলি অঙ্গীকাৰবদ্ধ হ’লো।"
+											] }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "যদি মই কোনো কাৰণবশতঃ নিৰ্ধাৰিত সময়ৰ ভিতৰত কিস্তি পৰিশোধ কৰাত ব্যৰ্থ হওঁ, তেন্তে প্ৰতিষ্ঠানৰ নিয়ম অনুসৰি বিলম্ব জৰিমনা (Late Fine) ভৰিবলৈ বাধ্য থাকিম। লগতে সম্পূৰ্ণ কিস্তি পৰিশোধ নোহোৱালৈকে উক্ত বস্তুটো আন ক’তো বিক্ৰী বা হস্তান্তৰ কৰিব নোৱাৰিম।" }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "অতএব মহাশয়ৰ ওচৰত মোৰ বিনীত প্ৰাৰ্থনা এই যে, মোৰ আবেদনখন মঞ্জুৰ কৰি উক্ত বস্তুটো কিস্তিৰ জৰিয়তে প্ৰদান কৰিবলৈ যেন কৃপা কৰে।" })
+										]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "grid grid-cols-4 gap-2 rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-[11px] font-mono-num",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-slate-500 block font-sans",
+												children: "মুঠ মূল্য (Package)"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: formatINR(customer.packageTotal) })] }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-slate-500 block font-sans",
+												children: "ডাউন পেমেন্ট"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: formatINR(customer.downPayment) })] }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-slate-500 block font-sans",
+												children: "বাকী কিস্তিৰ ঋণ"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: formatINR(customer.netLoanPrincipal) })] }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-slate-500 block font-sans",
+												children: "কিস্তিৰ সংখ্যা"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", { children: [
+												customer.installmentsCount,
+												" (",
+												freqAssamese,
+												")"
+											] })] })
+										]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "pt-4 flex justify-between items-end",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "space-y-1 text-[12px]",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "মোবাইল নং:" }),
+												" ",
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "inline-block border-b border-dotted border-slate-700 px-2 font-mono-num min-w-[125px]",
+													children: phoneDisplay
+												})
+											] }), customer.aadhaarNumber && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+												className: "text-[11px] text-slate-600 font-mono-num",
+												children: ["আধাৰ নং: ", customer.aadhaarNumber]
+											})]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "text-center min-w-[200px]",
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+													className: "text-[11px] text-slate-600 mb-6",
+													children: "ইতি,"
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+													className: "border-t border-slate-800 pt-1 text-[12px] font-bold",
+													children: "আবেদনকাৰীৰ চহী (Applicant Sign)"
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+													className: "text-[11px] text-slate-600",
+													children: customer.fullName
+												})
+											]
+										})]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "border-t-2 border-dashed border-slate-400 pt-4 mt-4 space-y-3",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "flex items-center justify-between",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+													className: "text-[13.5px] font-extrabold text-indigo-950",
+													children: "সহমত / গ্যারান্টৰৰ স্বীকৃতিপত্ৰ (Guardian / Guarantor Consent)"
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+													className: "text-[10.5px] text-slate-500 font-mono-num",
+													children: ["Ref: ", customer.customerCode]
+												})]
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+												className: "text-[12px] leading-[1.95] text-justify",
+												children: [
+													"মই শ্ৰী",
+													" ",
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "inline-block border-b border-dotted border-slate-800 px-2 font-bold text-indigo-950 min-w-[155px] text-center",
+														children: guardianDisplay
+													}),
+													" ",
+													"(আবেদনকাৰীৰ",
+													" ",
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "inline-block border-b border-dotted border-slate-800 px-2 font-semibold min-w-[70px] text-center",
+														children: customer.guarantorRelation || "অভিভাৱক"
+													}),
+													") স্বেচ্ছাই সহমত প্ৰদান কৰিছোঁ যে, আবেদনকাৰীয়ে ওপৰত উল্লেখ কৰা",
+													" ",
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: productDisplay }),
+													" বস্তুটোৰ সমুদায়",
+													" ",
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+														className: "font-mono-num",
+														children: customer.installmentsCount
+													}),
+													" টা কিস্তি নিৰ্ধাৰিত সময়মতে পৰিশোধ কৰিব। কোনো কাৰণত আবেদনকাৰীয়ে কিস্তি পৰিশোধ কৰাত ব্যৰ্থ হ’লে মই জিম্মাদাৰ হিচাপে উক্ত বাকী ধন পৰিশোধ কৰিবলৈ বাধ্য থাকিম।"
+												]
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "pt-4 grid grid-cols-2 gap-6 items-end",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "text-[11.5px] space-y-1",
+													children: [
+														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { children: [
+															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "গ্যারান্টৰৰ নাম:" }),
+															" ",
+															guardianDisplay
+														] }),
+														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { children: [
+															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "মোবাইল নং:" }),
+															" ",
+															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																className: "font-mono-num",
+																children: guarantorPhoneDisplay
+															})
+														] }),
+														customer.guarantorAddress && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+															className: "text-[11px] text-slate-600",
+															children: [
+																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "ঠিকনা:" }),
+																" ",
+																customer.guarantorAddress
+															]
+														})
+													]
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "text-center",
+													children: [
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-8" }),
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+															className: "border-t border-slate-800 pt-1 text-[12px] font-bold",
+															children: "স্বামী/অভিভাৱক বা গ্যারান্টৰৰ চহী"
+														}),
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+															className: "text-[10.5px] text-slate-500",
+															children: "(Guardian / Guarantor Signature)"
+														})
+													]
+												})]
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "pt-5 flex justify-between items-end border-t border-slate-200 text-[10.5px] text-slate-600",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "অফিচ ব্যৱহাৰৰ বাবে (For Office Use)" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "border-t border-slate-600 px-6 pt-1 font-semibold text-slate-800",
+													children: "প্ৰতিষ্ঠানৰ অনুমোদিত চহী (Authorized Signatory)"
+												})]
+											})
+										]
+									})
+								] });
+							})()
 						]
 					})
-				]
-			})] });
+				})
+			] });
 		}
 		if (docType === "SETTLEMENT" && customer) {
 			const summary = getCustomerSummary(customer, today);
@@ -27667,6 +28534,7 @@ var AdminPanelView = ({ users, currentUserId, queuedOfflineCount, isCloudConnect
 	const [formError, setFormError] = (0, import_react.useState)("");
 	const [pendingUserSave, setPendingUserSave] = (0, import_react.useState)(null);
 	const [deleteTargetUser, setDeleteTargetUser] = (0, import_react.useState)(null);
+	const [lockTargetUser, setLockTargetUser] = (0, import_react.useState)(null);
 	const activeCount = users.filter((u) => !u.isLocked).length;
 	const lockedCount = users.filter((u) => u.isLocked).length;
 	const activeAdminCount = users.filter((u) => !u.isLocked && (u.role === "ADMIN" || u.permissions.canAdminPanel)).length;
@@ -28063,7 +28931,7 @@ var AdminPanelView = ({ users, currentUserId, queuedOfflineCount, isCloudConnect
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PenLine, { className: "w-3.5 h-3.5" }), "Edit"]
 									}), !isSelf && !isLastAdmin && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 										type: "button",
-										onClick: () => onToggleLockUser(u),
+										onClick: () => setLockTargetUser(u),
 										className: `inline-flex items-center gap-1 rounded-lg px-3 py-2 text-xs font-bold cursor-pointer ${u.isLocked ? "bg-indigo-950 text-amber-300 hover:bg-indigo-900" : "border border-rose-300 bg-rose-50 text-rose-700 hover:bg-rose-100"}`,
 										children: u.isLocked ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LockOpen, { className: "w-3.5 h-3.5" }), "Unlock"] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, { className: "w-3.5 h-3.5" }), "Lock Collector"] })
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
@@ -28114,6 +28982,19 @@ var AdminPanelView = ({ users, currentUserId, queuedOfflineCount, isCloudConnect
 			onConfirm: () => {
 				if (deleteTargetUser) onDeleteUser(deleteTargetUser.id);
 				setDeleteTargetUser(null);
+			}
+		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ConfirmActionModal, {
+			isOpen: Boolean(lockTargetUser),
+			variant: lockTargetUser?.isLocked ? "confirm" : "delete",
+			title: lockTargetUser?.isLocked ? "Unlock Collector Account" : "Lock Collector Account",
+			message: lockTargetUser ? lockTargetUser.isLocked ? `Restore login and collection access for ${lockTargetUser.name} (${lockTargetUser.mobile})?` : `Immediately lock ${lockTargetUser.name} (${lockTargetUser.mobile}) and block login across all synced devices?` : "",
+			confirmLabel: lockTargetUser?.isLocked ? "Unlock" : "Lock Account",
+			cancelLabel: "Cancel",
+			onCancel: () => setLockTargetUser(null),
+			onConfirm: () => {
+				if (lockTargetUser) onToggleLockUser(lockTargetUser);
+				setLockTargetUser(null);
 			}
 		})
 	] });
@@ -28191,6 +29072,7 @@ function App() {
 	const canPurchaseSales = Boolean(effectivePermissions?.canPurchaseSales);
 	const canMarginSheet = Boolean(effectivePermissions?.canMarginSheet);
 	const canAdminPanel = Boolean(effectivePermissions?.canAdminPanel);
+	const isAdmin = Boolean(activeSession?.role === "ADMIN" || canAdminPanel);
 	const effectiveOwnerUnlocked = Boolean(canMarginSheet && isOwnerUnlocked);
 	const showToast = (0, import_react.useCallback)((msg) => {
 		setToastMsg(msg);
@@ -28617,7 +29499,7 @@ function App() {
 		showToast(isEdit ? `Updated ${stampedRecord.fullName} (${stampedRecord.customerCode})` : `Registered ${stampedRecord.fullName} (${stampedRecord.customerCode})`);
 	};
 	const handleConfirmPayment = (params) => {
-		if (!canManageLoans) return;
+		if (!canManageLoans && !isAdmin) return;
 		const nowIso = (/* @__PURE__ */ new Date()).toISOString();
 		let updatedCustomerForReceipt = null;
 		const next = customersRef.current.map((c) => {
@@ -28666,7 +29548,7 @@ function App() {
 		}
 	};
 	const handleSubmitRecordPayment = (payload) => {
-		if (!canManageLoans) return;
+		if (!canManageLoans && !isAdmin) return;
 		const nowIso = (/* @__PURE__ */ new Date()).toISOString();
 		if (payload.targetType === "INSTALLMENT" && payload.installmentIndex) {
 			handleConfirmPayment({
@@ -28716,8 +29598,57 @@ function App() {
 		pushMutationNow();
 		showToast(`Recorded payment of ${formatINR(payload.amount)} on ${payload.paidDateTimeDisplay}.`);
 	};
+	const handleSubmitBulkPastEmis = (payload) => {
+		if (!canManageLoans && !isAdmin) return;
+		const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+		const paidDisplay = formatDateTimeDisplayFromInputs(payload.paidDate, payload.paidTime);
+		const paidIso = buildLocalPaidAtISO(payload.paidDate, payload.paidTime);
+		let markedCount = 0;
+		const next = customersRef.current.map((c) => {
+			if (c.id !== payload.customerId) return c;
+			let remainingToMark = payload.count;
+			const updatedInstallments = c.installments.map((inst) => {
+				if (inst.status !== "PAID" && remainingToMark > 0) {
+					remainingToMark -= 1;
+					markedCount += 1;
+					return {
+						...inst,
+						status: "PAID",
+						paidDate: payload.paidDate,
+						paidTime: payload.paidTime,
+						paidDateTimeDisplay: paidDisplay,
+						paidAtISO: paidIso,
+						paidBaseAmount: inst.amount,
+						penaltyApplied: 0,
+						penaltyWaived: 0,
+						totalPaid: inst.amount,
+						paymentMode: payload.paymentMode,
+						receiptNo: `RCPT-${c.customerCode}-${String(inst.index).padStart(2, "0")}`,
+						note: payload.note || "Past paid EMI (Bulk entry)",
+						collectedBy: payload.collectedBy || activeSession?.name || "Staff",
+						collectedByMobile: payload.collectedByMobile || activeSession?.mobile || ""
+					};
+				}
+				return inst;
+			});
+			return {
+				...c,
+				installments: updatedInstallments,
+				updatedAt: nowIso
+			};
+		});
+		if (markedCount > 0) {
+			setAndPersistCustomers(next);
+			updateDirtyQueue((prev) => ({
+				...prev,
+				dirtyCustomerIds: addUniqueId(prev.dirtyCustomerIds, payload.customerId)
+			}));
+			pushMutationNow();
+			showToast(`Marked ${markedCount} past EMI${markedCount > 1 ? "s" : ""} as PAID.`);
+		}
+	};
 	const handleDeleteHistoricalPayment = (customerId, historicalId) => {
-		if (!canManageLoans) return;
+		if (!canManageLoans && !isAdmin) return;
 		const nowIso = (/* @__PURE__ */ new Date()).toISOString();
 		const next = customersRef.current.map((c) => {
 			if (c.id !== customerId) return c;
@@ -28733,10 +29664,10 @@ function App() {
 			dirtyCustomerIds: addUniqueId(prev.dirtyCustomerIds, customerId)
 		}));
 		pushMutationNow();
-		showToast("Recorded payment entry deleted.");
+		showToast("Recorded payment entry deleted & synced.");
 	};
 	const handleReversePayment = (customerId, installmentIndex) => {
-		if (!canManageLoans) return;
+		if (!canManageLoans && !isAdmin) return;
 		const nowIso = (/* @__PURE__ */ new Date()).toISOString();
 		const next = customersRef.current.map((c) => {
 			if (c.id !== customerId) return c;
@@ -28764,7 +29695,7 @@ function App() {
 			dirtyCustomerIds: addUniqueId(prev.dirtyCustomerIds, customerId)
 		}));
 		pushMutationNow();
-		showToast(`Reverted EMI #${installmentIndex} to pending.`);
+		showToast(`Canceled EMI #${installmentIndex} payment — totals & CIBIL recalculated.`);
 	};
 	const handleDeleteCustomer = (customerId) => {
 		if (!canManageLoans) return;
@@ -30149,6 +31080,7 @@ function App() {
 			customer: selectedCustomer,
 			isOwnerUnlocked: effectiveOwnerUnlocked,
 			canManageLoans,
+			isAdmin,
 			onClose: () => setSelectedCustomerId(null),
 			onEditCustomer: (cust) => openEditCustomer(cust),
 			onCollectInstallment: (inst, waivedInLedger) => setCollectingPayment({
@@ -30173,6 +31105,7 @@ function App() {
 			initialWaived: Boolean(collectingPayment?.waivedInLedger),
 			collectorName: activeSession.name,
 			collectorMobile: activeSession.mobile,
+			isAdmin,
 			onClose: () => setCollectingPayment(null),
 			onConfirmPayment: handleConfirmPayment
 		}),
@@ -30182,7 +31115,8 @@ function App() {
 			collectorName: activeSession.name,
 			collectorMobile: activeSession.mobile,
 			onClose: () => setRecordPaymentCustomer(null),
-			onSubmitRecordPayment: handleSubmitRecordPayment
+			onSubmitRecordPayment: handleSubmitRecordPayment,
+			onSubmitBulkPastEmis: handleSubmitBulkPastEmis
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DueListModal, {
 			mode: dueModalMode,
