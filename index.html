@@ -513,6 +513,10 @@
     right: calc(var(--spacing) * -2);
   }
 
+  .right-2 {
+    right: calc(var(--spacing) * 2);
+  }
+
   .right-4 {
     right: calc(var(--spacing) * 4);
   }
@@ -637,6 +641,10 @@
     margin-top: calc(var(--spacing) * 14);
   }
 
+  .mr-1 {
+    margin-right: var(--spacing);
+  }
+
   .mb-1 {
     margin-bottom: var(--spacing);
   }
@@ -719,6 +727,10 @@
 
   .h-6 {
     height: calc(var(--spacing) * 6);
+  }
+
+  .h-7 {
+    height: calc(var(--spacing) * 7);
   }
 
   .h-8 {
@@ -1198,6 +1210,10 @@
     --tw-space-y-reverse: 0;
     margin-block-start: calc(calc(var(--spacing) * 5) * var(--tw-space-y-reverse));
     margin-block-end: calc(calc(var(--spacing) * 5) * calc(1 - var(--tw-space-y-reverse)));
+  }
+
+  .gap-x-2 {
+    column-gap: calc(var(--spacing) * 2);
   }
 
   .gap-x-3 {
@@ -1930,6 +1946,10 @@
     padding-block: calc(var(--spacing) * 4);
   }
 
+  .py-5 {
+    padding-block: calc(var(--spacing) * 5);
+  }
+
   .py-8 {
     padding-block: calc(var(--spacing) * 8);
   }
@@ -1974,6 +1994,10 @@
     padding-right: calc(var(--spacing) * 3);
   }
 
+  .pr-9 {
+    padding-right: calc(var(--spacing) * 9);
+  }
+
   .pb-1 {
     padding-bottom: var(--spacing);
   }
@@ -1992,6 +2016,10 @@
 
   .pb-8 {
     padding-bottom: calc(var(--spacing) * 8);
+  }
+
+  .pl-3 {
+    padding-left: calc(var(--spacing) * 3);
   }
 
   .pl-9 {
@@ -2228,12 +2256,26 @@
     }
   }
 
+  .text-indigo-300 {
+    color: var(--color-indigo-300);
+  }
+
   .text-indigo-400 {
     color: var(--color-indigo-400);
   }
 
   .text-indigo-700 {
     color: var(--color-indigo-700);
+  }
+
+  .text-indigo-700\/80 {
+    color: #432dd7cc;
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .text-indigo-700\/80 {
+      color: color-mix(in oklab, var(--color-indigo-700) 80%, transparent);
+    }
   }
 
   .text-indigo-800 {
@@ -2577,6 +2619,10 @@
 
     .hover\:text-indigo-800:hover {
       color: var(--color-indigo-800);
+    }
+
+    .hover\:text-indigo-900:hover {
+      color: var(--color-indigo-900);
     }
 
     .hover\:text-rose-700:hover {
@@ -15318,6 +15364,45 @@ var ExternalLink = createLucideIcon("external-link", [
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var EyeOff = createLucideIcon("eye-off", [
+	["path", {
+		d: "M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49",
+		key: "ct8e1f"
+	}],
+	["path", {
+		d: "M14.084 14.158a3 3 0 0 1-4.242-4.242",
+		key: "151rxh"
+	}],
+	["path", {
+		d: "M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143",
+		key: "13bj9a"
+	}],
+	["path", {
+		d: "m2 2 20 20",
+		key: "1ooewy"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Eye = createLucideIcon("eye", [["path", {
+	d: "M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0",
+	key: "1nclc0"
+}], ["circle", {
+	cx: "12",
+	cy: "12",
+	r: "3",
+	key: "1v7zrd"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var FileCheck2 = createLucideIcon("file-check-2", [
 	["path", {
 		d: "M4 22h14a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v4",
@@ -16213,6 +16298,61 @@ function buildLocalPaidAtISO(isoDate, hhmm) {
 	const [hh, mm] = (hhmm && /^\d{1,2}:\d{2}$/.test(hhmm) ? hhmm : "12:00").split(":").map(Number);
 	return new Date(y || 2026, (m || 1) - 1, d || 1, hh || 0, mm || 0, 0, 0).toISOString();
 }
+function generateUniquePaymentId() {
+	let rand = "";
+	try {
+		if (typeof window !== "undefined" && window.crypto?.getRandomValues) {
+			const buf = /* @__PURE__ */ new Uint8Array(6);
+			window.crypto.getRandomValues(buf);
+			rand = Array.from(buf).map((b) => b.toString(36).padStart(2, "0")).join("").slice(0, 8).toUpperCase();
+		}
+	} catch {}
+	if (!rand) rand = Math.random().toString(36).slice(2, 10).toUpperCase();
+	return `PAY_${Date.now()}_${rand}`;
+}
+function makeScopedId(prefix) {
+	let rand = "";
+	try {
+		if (typeof window !== "undefined" && window.crypto?.getRandomValues) {
+			const buf = /* @__PURE__ */ new Uint8Array(5);
+			window.crypto.getRandomValues(buf);
+			rand = Array.from(buf).map((b) => b.toString(36).padStart(2, "0")).join("").slice(0, 7).toUpperCase();
+		}
+	} catch {}
+	if (!rand) rand = Math.random().toString(36).slice(2, 9).toUpperCase();
+	return `${prefix}_${Date.now()}_${rand}`;
+}
+function generateUniqueCustomerId() {
+	return makeScopedId("CUST");
+}
+function generateUniqueLoanId() {
+	return makeScopedId("LOAN");
+}
+/**
+* Resolves a stable person-level identifier shared across multiple loans taken by the same customer.
+* Prefers explicit `customerId`, then falls back to normalized 10-digit phone number for legacy records.
+*/
+function getPersonCustomerId(record) {
+	const explicit = String(record.customerId || "").trim();
+	if (explicit) return explicit;
+	const digits = String(record.phone || "").replace(/\D/g, "");
+	const norm = digits.length > 10 && digits.startsWith("91") ? digits.slice(-10) : digits;
+	if (norm.length >= 10) return `CUST_PH_${norm}`;
+	return `CUST_ID_${record.id}`;
+}
+/**
+* Returns all loans belonging to the same person, sorted newest first.
+*/
+function getCustomerLoans(allRecords, target) {
+	const targetKey = getPersonCustomerId(target);
+	return allRecords.filter((r) => getPersonCustomerId(r) === targetKey || r.id === target.id).sort((a, b) => {
+		const seqDiff = (b.loanSequence || 1) - (a.loanSequence || 1);
+		if (seqDiff !== 0) return seqDiff;
+		const dateCmp = (b.registrationDate || "").localeCompare(a.registrationDate || "");
+		if (dateCmp !== 0) return dateCmp;
+		return (Date.parse(b.createdAt || "") || 0) - (Date.parse(a.createdAt || "") || 0);
+	});
+}
 function parseLocalDate(isoDate) {
 	const [y, m, d] = isoDate.split("-").map(Number);
 	return new Date(y, (m || 1) - 1, d || 1);
@@ -16297,14 +16437,69 @@ function sortInstallmentsChronologically(installments) {
 	});
 	return [...paid, ...pending];
 }
+function parsePaymentTimestampMs(iso) {
+	if (!iso) return 0;
+	const parsed = Date.parse(iso);
+	return Number.isNaN(parsed) ? 0 : parsed;
+}
+function getPaymentFallbackKey(entry) {
+	return `FB_${String(entry.installmentNo ?? entry.index ?? "").trim()}|${String(entry.paymentDate || entry.date || entry.paidDate || "").trim()}|${String(Math.round((Number(entry.amount) || 0) * 100) / 100)}|${String(entry.collectedBy || "").trim().toLowerCase()}`;
+}
+function getPaymentIdentityKey(entry) {
+	const explicitId = String(entry.paymentId || entry.id || "").trim();
+	if (explicitId) return explicitId;
+	return getPaymentFallbackKey(entry);
+}
+function getDeduplicatedInstallments(installments = []) {
+	const byIdx = /* @__PURE__ */ new Map();
+	for (const inst of installments) {
+		if (!inst || typeof inst.index !== "number") continue;
+		const existing = byIdx.get(inst.index);
+		if (!existing) {
+			byIdx.set(inst.index, inst);
+			continue;
+		}
+		const curTs = parsePaymentTimestampMs(existing.updatedAt || existing.paidAtISO);
+		const nextTs = parsePaymentTimestampMs(inst.updatedAt || inst.paidAtISO);
+		if (nextTs > curTs) byIdx.set(inst.index, inst);
+		else if (nextTs === curTs && existing.status !== "PAID" && inst.status === "PAID") byIdx.set(inst.index, inst);
+	}
+	return Array.from(byIdx.values()).sort((a, b) => a.index - b.index);
+}
+function getDeduplicatedHistoricalPayments(payments = []) {
+	const byKey = /* @__PURE__ */ new Map();
+	for (const hp of payments || []) {
+		if (!hp) continue;
+		const key = getPaymentIdentityKey(hp);
+		const existing = byKey.get(key);
+		const normalized = {
+			...hp,
+			id: hp.id || key,
+			paymentId: String(hp.paymentId || hp.id || key).trim()
+		};
+		if (!existing) {
+			byKey.set(key, normalized);
+			continue;
+		}
+		const curTs = parsePaymentTimestampMs(existing.updatedAt || existing.createdAt || existing.paidAtISO);
+		const nextTs = parsePaymentTimestampMs(normalized.updatedAt || normalized.createdAt || normalized.paidAtISO);
+		if (nextTs > curTs) byKey.set(key, normalized);
+		else if (nextTs === curTs && normalized.deleted === true && existing.deleted !== true) byKey.set(key, normalized);
+	}
+	return Array.from(byKey.values()).sort((a, b) => {
+		return parsePaymentTimestampMs(a.paidAtISO || a.createdAt || a.date) - parsePaymentTimestampMs(b.paidAtISO || b.createdAt || b.date);
+	});
+}
 function getCombinedPaymentHistory(customer) {
 	const items = [];
-	for (const inst of customer.installments || []) {
+	const dedupInstallments = getDeduplicatedInstallments(customer.installments || []);
+	const activeHistorical = getDeduplicatedHistoricalPayments(customer.historicalPayments).filter((hp) => !hp.deleted);
+	for (const inst of dedupInstallments) {
 		if (inst.status !== "PAID") continue;
 		const pDate = inst.paidDate || inst.dueDate;
 		const pTime = extractTimeHHMM(inst);
 		items.push({
-			id: `inst-${inst.index}`,
+			id: inst.paymentId || `inst-${inst.index}`,
 			kind: "INSTALLMENT",
 			label: `EMI #${inst.index}`,
 			installmentIndex: inst.index,
@@ -16320,10 +16515,10 @@ function getCombinedPaymentHistory(customer) {
 			note: inst.note
 		});
 	}
-	for (const hp of customer.historicalPayments || []) {
+	for (const hp of activeHistorical) {
 		const sortTs = Date.parse(buildLocalPaidAtISO(hp.date, hp.time)) || Date.parse(hp.paidAtISO || "") || parseLocalDate(hp.date).getTime();
 		items.push({
-			id: hp.id,
+			id: hp.paymentId || hp.id,
 			kind: "HISTORICAL",
 			label: "Recorded Payment",
 			date: hp.date,
@@ -16471,44 +16666,48 @@ function getCustomerSummary(customer, todayStr = getTodayISO()) {
 	let emiPaidTotal = 0;
 	let penaltyPaidTotal = 0;
 	let penaltyWaivedTotal = 0;
-	let pendingScheduledTotal = 0;
 	let pendingPenaltyTotal = 0;
 	let overdueCount = 0;
 	let paidCount = 0;
 	let nextPendingInstallment = null;
 	let upcomingInstallment = null;
-	const sortedByDue = [...customer.installments].sort((a, b) => a.index - b.index);
+	const sortedByDue = getDeduplicatedInstallments(customer.installments || []);
 	for (const inst of sortedByDue) if (inst.status === "PAID") {
 		paidCount += 1;
-		emiPaidTotal += inst.paidBaseAmount ?? inst.amount;
-		penaltyPaidTotal += inst.penaltyApplied || 0;
-		penaltyWaivedTotal += inst.penaltyWaived || 0;
+		emiPaidTotal += Number(inst.paidBaseAmount ?? inst.amount) || 0;
+		penaltyPaidTotal += Number(inst.penaltyApplied) || 0;
+		penaltyWaivedTotal += Number(inst.penaltyWaived) || 0;
 	} else {
-		pendingScheduledTotal += inst.amount;
 		if (!nextPendingInstallment) nextPendingInstallment = inst;
 		if (inst.dueDate < todayStr) {
 			overdueCount += 1;
 			pendingPenaltyTotal += PENALTY_RATES[customer.frequency];
 		} else if (!upcomingInstallment && isInstallmentUpcomingDue(inst, customer.frequency, todayStr)) upcomingInstallment = inst;
 	}
-	const historicalPaidTotal = (customer.historicalPayments || []).reduce((acc, hp) => acc + (Number(hp.amount) || 0), 0);
-	const remainingBalanceDue = historicalPaidTotal > 0 || sortedByDue.some((i) => i.status === "PAID" && i.paidBaseAmount !== void 0 && i.paidBaseAmount !== i.amount) ? Math.max(0, customer.netLoanPrincipal - (emiPaidTotal + historicalPaidTotal)) : Math.max(0, pendingScheduledTotal);
+	const activeHistorical = getDeduplicatedHistoricalPayments(customer.historicalPayments).filter((hp) => !hp.deleted);
+	const historicalPaidTotal = activeHistorical.reduce((acc, hp) => acc + (Number(hp.amount) || 0), 0);
+	const packageTotal = Number(customer.packageTotal) || 0;
+	const downPayment = Number(customer.downPayment) || 0;
+	const netLoanPrincipal = typeof customer.netLoanPrincipal === "number" && !Number.isNaN(customer.netLoanPrincipal) ? Math.max(0, customer.netLoanPrincipal) : Math.max(0, packageTotal - downPayment);
+	const totalLoanPayments = emiPaidTotal + historicalPaidTotal;
+	const remainingBalanceDue = Math.max(0, netLoanPrincipal - totalLoanPayments);
+	const activePaymentsCount = paidCount + activeHistorical.length;
 	const processingFee = customer.processingFee ?? Math.round(customer.basePrice * .01);
 	const documentationCharge = customer.documentationCharge ?? Math.round(customer.basePrice * .005);
 	const interestAmount = customer.interestAmount ?? Math.round(customer.basePrice * .12);
 	const chargesTotal = processingFee + documentationCharge;
-	const totalPaidTillDate = customer.downPayment + emiPaidTotal + historicalPaidTotal + penaltyPaidTotal;
+	const totalPaidTillDate = downPayment + totalLoanPayments + penaltyPaidTotal;
 	const isCleared = remainingBalanceDue <= 0;
-	const marginAmount = customer.packageTotal - customer.basePrice;
+	const marginAmount = packageTotal - (Number(customer.basePrice) || 0);
 	return {
-		basePrice: customer.basePrice,
+		basePrice: Number(customer.basePrice) || 0,
 		interestAmount,
 		processingFee,
 		documentationCharge,
 		chargesTotal,
-		totalPackage: customer.packageTotal,
-		downPayment: customer.downPayment,
-		netLoanPrincipal: customer.netLoanPrincipal,
+		totalPackage: packageTotal,
+		downPayment,
+		netLoanPrincipal,
 		emiPaidTotal,
 		historicalPaidTotal,
 		penaltyPaidTotal,
@@ -16518,12 +16717,34 @@ function getCustomerSummary(customer, todayStr = getTodayISO()) {
 		pendingPenaltyTotal,
 		overdueCount,
 		paidCount,
-		totalCount: customer.installments.length,
+		activePaymentsCount,
+		totalCount: sortedByDue.length,
 		nextPendingInstallment,
 		upcomingInstallment,
 		isUpcomingDue: Boolean(upcomingInstallment),
 		isCleared,
 		marginAmount
+	};
+}
+function reconcileCustomerRecord(customer, actorName, todayStr = getTodayISO()) {
+	const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+	const dedupInstallments = getDeduplicatedInstallments(customer.installments || []);
+	const dedupHistory = getDeduplicatedHistoricalPayments(customer.historicalPayments);
+	const normalized = {
+		...customer,
+		installments: dedupInstallments,
+		historicalPayments: dedupHistory
+	};
+	const summary = getCustomerSummary(normalized, todayStr);
+	const cibil = calculateCibilScore(normalized, todayStr);
+	return {
+		...normalized,
+		totalPaid: summary.emiPaidTotal + summary.historicalPaidTotal,
+		balanceDue: summary.remainingBalanceDue,
+		cibilScore: cibil.score,
+		lastReconciledAt: nowIso,
+		updatedAt: nowIso,
+		lastModifiedBy: actorName || customer.lastModifiedBy || "Admin"
 	};
 }
 function calculateCibilScore(customer, todayStr = getTodayISO()) {
@@ -16720,6 +16941,272 @@ function generateNextCustomerCode(customers) {
 		}
 	}
 	return `AGS-${year}-${String(maxNum + 1).padStart(3, "0")}`;
+}
+// src/utils/auth.ts
+var K = new Uint32Array([
+	0x428a2f98,
+	0x71374491,
+	0xb5c0fbcf,
+	0xe9b5dba5,
+	961987163,
+	0x59f111f1,
+	0x923f82a4,
+	0xab1c5ed5,
+	0xd807aa98,
+	310598401,
+	607225278,
+	0x550c7dc3,
+	0x72be5d74,
+	0x80deb1fe,
+	0x9bdc06a7,
+	0xc19bf174,
+	0xe49b69c1,
+	0xefbe4786,
+	0xfc19dc6,
+	604807628,
+	770255983,
+	0x4a7484aa,
+	0x5cb0a9dc,
+	0x76f988da,
+	0x983e5152,
+	0xa831c66d,
+	0xb00327c8,
+	0xbf597fc7,
+	0xc6e00bf3,
+	0xd5a79147,
+	0x6ca6351,
+	338241895,
+	666307205,
+	773529912,
+	0x4d2c6dfc,
+	0x53380d13,
+	0x650a7354,
+	0x766a0abb,
+	0x81c2c92e,
+	0x92722c85,
+	0xa2bfe8a1,
+	0xa81a664b,
+	0xc24b8b70,
+	0xc76c51a3,
+	0xd192e819,
+	0xd6990624,
+	0xf40e3585,
+	275423344,
+	430227734,
+	506948616,
+	659060556,
+	883997877,
+	958139571,
+	0x4ed8aa4a,
+	0x5b9cca4f,
+	0x682e6ff3,
+	0x748f82ee,
+	0x78a5636f,
+	0x84c87814,
+	0x8cc70208,
+	0x90befffa,
+	0xa4506ceb,
+	0xbef9a3f7,
+	0xc67178f2
+]);
+function rotr(x, n) {
+	return x >>> n | x << 32 - n;
+}
+/**
+* Pure TypeScript SHA-256 implementation so password hashing works deterministically
+* in both HTTPS origins and standalone file:// Desktop exports.
+*/
+function sha256Hex(message) {
+	const bytes = new TextEncoder().encode(message);
+	const bitLen = bytes.length * 8;
+	const paddedLen = Math.ceil((bytes.length + 9) / 64) * 64;
+	const padded = new Uint8Array(paddedLen);
+	padded.set(bytes);
+	padded[bytes.length] = 128;
+	const view = new DataView(padded.buffer);
+	const highBits = Math.floor(bitLen / 4294967296);
+	const lowBits = bitLen >>> 0;
+	view.setUint32(paddedLen - 8, highBits, false);
+	view.setUint32(paddedLen - 4, lowBits, false);
+	let h0 = 0x6a09e667;
+	let h1 = 0xbb67ae85;
+	let h2 = 0x3c6ef372;
+	let h3 = 0xa54ff53a;
+	let h4 = 0x510e527f;
+	let h5 = 0x9b05688c;
+	let h6 = 528734635;
+	let h7 = 0x5be0cd19;
+	const w = /* @__PURE__ */ new Uint32Array(64);
+	for (let offset = 0; offset < paddedLen; offset += 64) {
+		for (let i = 0; i < 16; i++) w[i] = view.getUint32(offset + i * 4, false);
+		for (let i = 16; i < 64; i++) {
+			const s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ w[i - 15] >>> 3;
+			const s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ w[i - 2] >>> 10;
+			w[i] = w[i - 16] + s0 + w[i - 7] + s1 >>> 0;
+		}
+		let a = h0;
+		let b = h1;
+		let c = h2;
+		let d = h3;
+		let e = h4;
+		let f = h5;
+		let g = h6;
+		let h = h7;
+		for (let i = 0; i < 64; i++) {
+			const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+			const ch = e & f ^ ~e & g;
+			const temp1 = h + S1 + ch + K[i] + w[i] >>> 0;
+			const temp2 = (rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)) + (a & b ^ a & c ^ b & c) >>> 0;
+			h = g;
+			g = f;
+			f = e;
+			e = d + temp1 >>> 0;
+			d = c;
+			c = b;
+			b = a;
+			a = temp1 + temp2 >>> 0;
+		}
+		h0 = h0 + a >>> 0;
+		h1 = h1 + b >>> 0;
+		h2 = h2 + c >>> 0;
+		h3 = h3 + d >>> 0;
+		h4 = h4 + e >>> 0;
+		h5 = h5 + f >>> 0;
+		h6 = h6 + g >>> 0;
+		h7 = h7 + h >>> 0;
+	}
+	return [
+		h0,
+		h1,
+		h2,
+		h3,
+		h4,
+		h5,
+		h6,
+		h7
+	].map((val) => val.toString(16).padStart(8, "0")).join("");
+}
+function generateSalt() {
+	try {
+		if (typeof window !== "undefined" && window.crypto?.getRandomValues) {
+			const buf = /* @__PURE__ */ new Uint8Array(16);
+			window.crypto.getRandomValues(buf);
+			return Array.from(buf).map((b) => b.toString(16).padStart(2, "0")).join("");
+		}
+	} catch {}
+	return `${Date.now().toString(16)}${Math.random().toString(16).slice(2)}`;
+}
+function hashPasswordWithSalt(password, salt) {
+	return sha256Hex(`akand_ags_v1:${salt}:${password}`);
+}
+function constantTimeEqual(a, b) {
+	if (a.length !== b.length) return false;
+	let diff = 0;
+	for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+	return diff === 0;
+}
+function verifyUserPassword(user, candidatePassword) {
+	if (!user.passwordHash || !user.passwordSalt) return false;
+	return constantTimeEqual(hashPasswordWithSalt(candidatePassword, user.passwordSalt), user.passwordHash);
+}
+function normalizeMobile(raw) {
+	const digits = String(raw || "").replace(/\D/g, "");
+	if (digits.length > 10 && digits.startsWith("91")) return digits.slice(-10);
+	return digits;
+}
+function getDefaultPermissionsForRole(role) {
+	if (role === "ADMIN") return {
+		canAdminPanel: true,
+		canMarginSheet: true,
+		canPurchaseSales: true,
+		canManageLoans: true
+	};
+	if (role === "VIEWER") return {
+		canAdminPanel: false,
+		canMarginSheet: true,
+		canPurchaseSales: true,
+		canManageLoans: false
+	};
+	return {
+		canAdminPanel: false,
+		canMarginSheet: false,
+		canPurchaseSales: false,
+		canManageLoans: true
+	};
+}
+function isUserAccountLocked(user) {
+	if (!user) return false;
+	return Boolean(user.isLocked || String(user.status || "").toLowerCase() === "locked");
+}
+function normalizeUserStatusFields(user) {
+	const locked = isUserAccountLocked(user);
+	return {
+		...user,
+		mobile: normalizeMobile(user.mobile),
+		isLocked: locked,
+		status: locked ? "locked" : "active"
+	};
+}
+/**
+* Deduplicates staff users by normalized mobile number so repeated cloud syncs
+* or setup clicks never create duplicate admin/collector accounts.
+*/
+function deduplicateUsersByMobile(list) {
+	const byMobile = /* @__PURE__ */ new Map();
+	const noMobile = [];
+	for (const raw of list || []) {
+		if (!raw || !raw.id) continue;
+		const u = normalizeUserStatusFields(raw);
+		const key = normalizeMobile(u.mobile);
+		if (!key) {
+			noMobile.push(u);
+			continue;
+		}
+		const existing = byMobile.get(key);
+		if (!existing) {
+			byMobile.set(key, u);
+			continue;
+		}
+		const curTs = Date.parse(existing.updatedAt || existing.createdAt || "") || 0;
+		const nextTs = Date.parse(u.updatedAt || u.createdAt || "") || 0;
+		if (nextTs > curTs) byMobile.set(key, {
+			...u,
+			displayPassword: u.displayPassword || existing.displayPassword
+		});
+		else if (nextTs === curTs) {
+			const pickLocked = isUserAccountLocked(u) || isUserAccountLocked(existing);
+			const preferred = isUserAccountLocked(u) && !isUserAccountLocked(existing) ? u : u.role === "ADMIN" && existing.role !== "ADMIN" ? u : existing;
+			byMobile.set(key, {
+				...preferred,
+				isLocked: pickLocked,
+				status: pickLocked ? "locked" : "active",
+				displayPassword: preferred.displayPassword || u.displayPassword || existing.displayPassword
+			});
+		} else if (!existing.displayPassword && u.displayPassword) byMobile.set(key, {
+			...existing,
+			displayPassword: u.displayPassword
+		});
+	}
+	return [...byMobile.values(), ...noMobile].sort((a, b) => (Date.parse(b.updatedAt || b.createdAt || "") || 0) - (Date.parse(a.updatedAt || a.createdAt || "") || 0));
+}
+function createStaffUserRecord(params) {
+	const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+	const salt = generateSalt();
+	const locked = Boolean(params.isLocked);
+	return {
+		id: params.id || `USR-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+		name: params.name.trim(),
+		mobile: normalizeMobile(params.mobile),
+		passwordHash: hashPasswordWithSalt(params.password, salt),
+		passwordSalt: salt,
+		displayPassword: params.password,
+		role: params.role,
+		permissions: params.permissions || getDefaultPermissionsForRole(params.role),
+		isLocked: locked,
+		status: locked ? "locked" : "active",
+		createdAt: params.createdAt || nowIso,
+		updatedAt: nowIso
+	};
 }
 // src/utils/imageCompression.ts
 var DEFAULT_MAX_DIMENSION = 900;
@@ -17091,6 +17578,181 @@ function normalizeMobileStr(val) {
   return d;
 }
 
+function isUserLockedFlag(u) {
+  if (!u) return false;
+  return u.isLocked === true || String(u.status || '').toLowerCase() === 'locked';
+}
+
+function getPaymentFallbackKeyServer(item) {
+  var instNo = String(item.installmentNo !== undefined && item.installmentNo !== null ? item.installmentNo : (item.index !== undefined && item.index !== null ? item.index : '')).trim();
+  var datePart = String(item.paymentDate || item.date || item.paidDate || '').trim();
+  var amtPart = String(Math.round((Number(item.amount) || 0) * 100) / 100);
+  var collectorPart = String(item.collectedBy || '').trim().toLowerCase();
+  return 'FB_' + instNo + '|' + datePart + '|' + amtPart + '|' + collectorPart;
+}
+
+function mergePaymentArrays(listA, listB) {
+  var byPid = {};
+  var order = [];
+
+  function upsertPay(item, preferOnTie) {
+    if (!item) return;
+    var explicitPid = String(item.paymentId || item.id || '').trim();
+    var pid = explicitPid || getPaymentFallbackKeyServer(item);
+    var normalized = {};
+    Object.keys(item).forEach(function(k) { normalized[k] = item[k]; });
+    normalized.id = normalized.id || pid;
+    normalized.paymentId = pid;
+
+    if (!byPid[pid]) {
+      byPid[pid] = normalized;
+      order.push(pid);
+      return;
+    }
+    var cur = byPid[pid];
+    var curTs = parseIsoTime(cur.updatedAt || cur.createdAt || cur.paidAtISO);
+    var nextTs = parseIsoTime(normalized.updatedAt || normalized.createdAt || normalized.paidAtISO);
+    if (nextTs > curTs) {
+      byPid[pid] = normalized;
+    } else if (nextTs === curTs) {
+      // On timestamp tie, prefer deleted tombstone so deletions stick across devices
+      if (normalized.deleted === true && cur.deleted !== true) {
+        byPid[pid] = normalized;
+      } else if (preferOnTie && cur.deleted !== true) {
+        byPid[pid] = normalized;
+      }
+    }
+  }
+
+  (listA || []).forEach(function(p) { upsertPay(p, false); });
+  (listB || []).forEach(function(p) { upsertPay(p, true); });
+
+  return order.map(function(k) { return byPid[k]; }).sort(function(a, b) {
+    var tA = parseIsoTime(a.paidAtISO || a.createdAt || a.date);
+    var tB = parseIsoTime(b.paidAtISO || b.createdAt || b.date);
+    return tA - tB;
+  });
+}
+
+function mergeInstallmentArrays(preferredList, otherList) {
+  var byIdx = {};
+  var order = [];
+  function upsertInst(inst, isPreferred) {
+    if (!inst || inst.index === undefined || inst.index === null) return;
+    var key = String(inst.index);
+    if (!byIdx[key]) {
+      byIdx[key] = inst;
+      order.push(Number(inst.index));
+      return;
+    }
+    var cur = byIdx[key];
+    var curTs = parseIsoTime(cur.updatedAt || cur.paidAtISO);
+    var nextTs = parseIsoTime(inst.updatedAt || inst.paidAtISO);
+    if (nextTs > curTs) {
+      byIdx[key] = inst;
+    } else if (nextTs === curTs) {
+      if (cur.status !== 'PAID' && inst.status === 'PAID') {
+        byIdx[key] = inst;
+      } else if (isPreferred && cur.status === inst.status) {
+        byIdx[key] = inst;
+      }
+    }
+  }
+  (otherList || []).forEach(function(i) { upsertInst(i, false); });
+  (preferredList || []).forEach(function(i) { upsertInst(i, true); });
+  order.sort(function(a, b) { return a - b; });
+  return order.map(function(idx) { return byIdx[String(idx)]; });
+}
+
+function mergeCustomersForServer(existingList, incomingList, deletedIds) {
+  var deletedMap = {};
+  (deletedIds || []).forEach(function(id) {
+    if (id) deletedMap[String(id)] = true;
+  });
+
+  var byId = {};
+  var order = [];
+
+  function upsertCustomer(item) {
+    if (!item || !item.id || deletedMap[String(item.id)]) return;
+    var key = String(item.id);
+    if (!byId[key]) {
+      byId[key] = item;
+      order.push(key);
+      return;
+    }
+    var cur = byId[key];
+    var curTs = parseIsoTime(cur.updatedAt || cur.createdAt);
+    var nextTs = parseIsoTime(item.updatedAt || item.createdAt);
+    var mergedHistory = mergePaymentArrays(cur.historicalPayments, item.historicalPayments);
+    if (nextTs >= curTs) {
+      var merged = {};
+      Object.keys(item).forEach(function(k) { merged[k] = item[k]; });
+      merged.installments = mergeInstallmentArrays(item.installments, cur.installments);
+      merged.historicalPayments = mergedHistory;
+      byId[key] = merged;
+    } else {
+      var kept = {};
+      Object.keys(cur).forEach(function(k) { kept[k] = cur[k]; });
+      kept.installments = mergeInstallmentArrays(cur.installments, item.installments);
+      kept.historicalPayments = mergedHistory;
+      byId[key] = kept;
+    }
+  }
+
+  (existingList || []).forEach(upsertCustomer);
+  (incomingList || []).forEach(upsertCustomer);
+
+  return order.map(function(k) { return byId[k]; }).filter(Boolean);
+}
+
+function mergeUsersForServer(existingList, incomingList, deletedIds) {
+  var rawMerged = mergeRecordsById(existingList, incomingList, deletedIds);
+  var byMobile = {};
+  var noMobile = [];
+
+  rawMerged.forEach(function(u) {
+    if (!u || !u.id) return;
+    var locked = isUserLockedFlag(u);
+    var normalized = {};
+    Object.keys(u).forEach(function(k) { normalized[k] = u[k]; });
+    normalized.isLocked = locked;
+    normalized.status = locked ? 'locked' : 'active';
+    var mob = normalizeMobileStr(u.mobile);
+    if (!mob) {
+      noMobile.push(normalized);
+      return;
+    }
+    normalized.mobile = mob;
+    if (!byMobile[mob]) {
+      byMobile[mob] = normalized;
+      return;
+    }
+    var cur = byMobile[mob];
+    var curTs = parseIsoTime(cur.updatedAt || cur.createdAt);
+    var nextTs = parseIsoTime(normalized.updatedAt || normalized.createdAt);
+    if (nextTs > curTs) {
+      if (!normalized.displayPassword && cur.displayPassword) normalized.displayPassword = cur.displayPassword;
+      byMobile[mob] = normalized;
+    } else if (nextTs === curTs) {
+      var pickLocked = isUserLockedFlag(normalized) || isUserLockedFlag(cur);
+      var pref = (isUserLockedFlag(normalized) && !isUserLockedFlag(cur))
+        ? normalized
+        : (normalized.role === 'ADMIN' && cur.role !== 'ADMIN' ? normalized : cur);
+      pref.isLocked = pickLocked;
+      pref.status = pickLocked ? 'locked' : 'active';
+      if (!pref.displayPassword) pref.displayPassword = normalized.displayPassword || cur.displayPassword || '';
+      byMobile[mob] = pref;
+    } else if (!cur.displayPassword && normalized.displayPassword) {
+      cur.displayPassword = normalized.displayPassword;
+    }
+  });
+
+  var out = [];
+  Object.keys(byMobile).forEach(function(m) { out.push(byMobile[m]); });
+  return out.concat(noMobile);
+}
+
 function checkActorBlocked(users, devices, actorMobile, actorDeviceId) {
   var cleanDev = String(actorDeviceId || '').trim();
   if (cleanDev) {
@@ -17105,8 +17767,8 @@ function checkActorBlocked(users, devices, actorMobile, actorDeviceId) {
   if (cleanMob) {
     for (var j = 0; j < (users || []).length; j++) {
       var u = users[j];
-      if (u && normalizeMobileStr(u.mobile) === cleanMob && u.isLocked) {
-        return { blocked: true, reason: 'Account "' + (u.name || cleanMob) + '" has been locked by Admin.' };
+      if (u && normalizeMobileStr(u.mobile) === cleanMob && isUserLockedFlag(u)) {
+        return { blocked: true, reason: 'Account locked by Admin (' + (u.name || cleanMob) + ').' };
       }
     }
   }
@@ -17271,10 +17933,10 @@ function doPost(e) {
       ownerPin: body.ownerPin || ''
     };
 
-    // 1. Customers Store & Summary
+    // 1. Customers Store & Summary (union-merge payments by paymentId)
     var dataSheet = ensureStoreSheet(ss, DATA_SHEET, ['JSON_PAYLOAD', 'META']);
     var existingCustomers = readJsonPayload(dataSheet);
-    var customers = mergeRecordsById(existingCustomers, incomingCustomers, deletedCustomerIds);
+    var customers = mergeCustomersForServer(existingCustomers, incomingCustomers, deletedCustomerIds);
     writeJsonPayload(dataSheet, customers, meta);
 
     var sumSheet = ss.getSheetByName(SUMMARY_SHEET) || ss.insertSheet(SUMMARY_SHEET);
@@ -17282,18 +17944,27 @@ function doPost(e) {
     var cRows = [[
       'Loan Code', 'Customer Name', 'Phone', 'Aadhaar Number', 'Village', 'Product',
       'Loan Start Date', 'Frequency', 'Package Total', 'Down Payment',
-      'Paid EMIs', 'Remaining Due', 'Updated By Device'
+      'Paid EMIs', 'Remaining Due', 'Updated By Device',
+      'Total Paid (Excl Down)', 'Payments Count', 'CIBIL Score', 'Last Reconciled'
     ]];
     customers.forEach(function(c) {
-      var paidEmiCount = (c.installments || []).filter(function(i) { return i.status === 'PAID'; }).length;
-      var emiPaid = (c.installments || []).reduce(function(acc, i) {
+      var dedupInst = mergeInstallmentArrays(c.installments || [], []);
+      var dedupHist = mergePaymentArrays(c.historicalPayments || [], []).filter(function(h) {
+        return h && !h.deleted;
+      });
+      var paidEmiCount = dedupInst.filter(function(i) { return i.status === 'PAID'; }).length;
+      var emiPaid = dedupInst.reduce(function(acc, i) {
         return i.status === 'PAID' ? acc + (Number(i.paidBaseAmount !== undefined ? i.paidBaseAmount : i.amount) || 0) : acc;
       }, 0);
-      var histPaid = (c.historicalPayments || []).reduce(function(acc, h) {
+      var histPaid = dedupHist.reduce(function(acc, h) {
         return acc + (Number(h.amount) || 0);
       }, 0);
-      var netLoan = Number(c.netLoanPrincipal) || Math.max(0, (Number(c.packageTotal) || 0) - (Number(c.downPayment) || 0));
-      var remaining = Math.max(0, netLoan - emiPaid - histPaid);
+      var totalLoanPaid = emiPaid + histPaid;
+      var netLoan = (typeof c.netLoanPrincipal === 'number' && !isNaN(c.netLoanPrincipal))
+        ? Math.max(0, c.netLoanPrincipal)
+        : Math.max(0, (Number(c.packageTotal) || 0) - (Number(c.downPayment) || 0));
+      var remaining = Math.max(0, netLoan - totalLoanPaid);
+      var activePayCount = paidEmiCount + dedupHist.length;
       cRows.push([
         String(c.customerCode || ''),
         String(c.fullName || ''),
@@ -17305,9 +17976,13 @@ function doPost(e) {
         String(c.frequency || ''),
         Number(c.packageTotal) || 0,
         Number(c.downPayment) || 0,
-        paidEmiCount + '/' + (c.installments || []).length,
+        paidEmiCount + '/' + dedupInst.length,
         remaining,
-        String(meta.deviceLabel || '')
+        String(meta.deviceLabel || ''),
+        totalLoanPaid,
+        activePayCount,
+        c.cibilScore !== undefined ? Number(c.cibilScore) : '',
+        String(c.lastReconciledAt || '')
       ]);
     });
     if (cRows.length > 1) {
@@ -17315,11 +17990,11 @@ function doPost(e) {
     }
     sumSheet.getRange(1, 1, cRows.length, cRows[0].length).setValues(cRows);
 
-    // 2. Staff Users Store & Readable Summary (never stores passwords/hashes in Staff_Users)
+    // 2. Staff Users Store & Readable Summary (deduplicated by mobile, never writes passwords to Staff_Users tab)
     var usersSheet = ensureStoreSheet(ss, USERS_STORE_SHEET, ['USERS_JSON', 'META']);
     var existingUsers = readJsonPayload(usersSheet);
     var users = hasUsersField || deletedUserIds.length > 0
-      ? mergeRecordsById(existingUsers, incomingUsers, deletedUserIds)
+      ? mergeUsersForServer(existingUsers, incomingUsers, deletedUserIds)
       : existingUsers;
     if (hasUsersField || deletedUserIds.length > 0) {
       writeJsonPayload(usersSheet, users, meta);
@@ -17332,7 +18007,7 @@ function doPost(e) {
           String(u.name || ''),
           String(u.mobile || ''),
           String(u.role || 'COLLECTOR'),
-          u.isLocked ? 'LOCKED' : 'ACTIVE',
+          isUserLockedFlag(u) ? 'LOCKED' : 'ACTIVE',
           p.canAdminPanel ? 'YES' : 'NO',
           p.canMarginSheet ? 'YES' : 'NO',
           p.canPurchaseSales ? 'YES' : 'NO',
@@ -17464,33 +18139,65 @@ function parseTimestampMs(iso) {
 	const parsed = Date.parse(iso);
 	return Number.isNaN(parsed) ? 0 : parsed;
 }
-function mergeHistoricalPayments(aList = [], bList = []) {
-	const byId = /* @__PURE__ */ new Map();
-	for (const item of [...aList, ...bList]) {
-		if (!item || !item.id) continue;
-		byId.set(item.id, item);
-	}
-	return Array.from(byId.values()).sort((a, b) => {
-		return (Date.parse(a.paidAtISO || "") || 0) - (Date.parse(b.paidAtISO || "") || 0);
+function mergeHistoricalPayments(aList = [], bList = [], preferAOnTie = true) {
+	const byPaymentId = /* @__PURE__ */ new Map();
+	const upsert = (item, isPreferred) => {
+		if (!item) return;
+		const pid = getPaymentIdentityKey(item);
+		if (!pid) return;
+		const normalized = {
+			...item,
+			id: item.id || pid,
+			paymentId: String(item.paymentId || item.id || pid).trim()
+		};
+		const existing = byPaymentId.get(pid);
+		if (!existing) {
+			byPaymentId.set(pid, normalized);
+			return;
+		}
+		const curTs = parseTimestampMs(existing.updatedAt || existing.createdAt || existing.paidAtISO);
+		const nextTs = parseTimestampMs(normalized.updatedAt || normalized.createdAt || normalized.paidAtISO);
+		if (nextTs > curTs) byPaymentId.set(pid, normalized);
+		else if (nextTs === curTs) {
+			if (normalized.deleted === true && existing.deleted !== true) byPaymentId.set(pid, normalized);
+			else if (isPreferred && existing.deleted !== true) byPaymentId.set(pid, normalized);
+		}
+	};
+	for (const item of bList) upsert(item, false);
+	for (const item of aList) upsert(item, preferAOnTie);
+	return Array.from(byPaymentId.values()).sort((a, b) => {
+		return parseTimestampMs(a.paidAtISO || a.createdAt || a.date) - parseTimestampMs(b.paidAtISO || b.createdAt || b.date);
 	});
 }
-function mergeCustomerInstallments(preferred, other, preferredIsDirtyLocal) {
-	if (preferredIsDirtyLocal) return preferred.installments;
-	const otherMap = /* @__PURE__ */ new Map();
-	for (const inst of other.installments || []) otherMap.set(inst.index, inst);
-	return (preferred.installments || []).map((inst) => {
-		const alt = otherMap.get(inst.index);
-		if (!alt) return inst;
-		if (inst.status !== "PAID" && alt.status === "PAID") return alt;
-		return inst;
-	});
+function mergeCustomerInstallments(preferred, other) {
+	const byIdx = /* @__PURE__ */ new Map();
+	const upsert = (inst, isPreferred) => {
+		if (!inst || typeof inst.index !== "number") return;
+		const existing = byIdx.get(inst.index);
+		if (!existing) {
+			byIdx.set(inst.index, inst);
+			return;
+		}
+		const curTs = parseTimestampMs(existing.updatedAt || existing.paidAtISO);
+		const nextTs = parseTimestampMs(inst.updatedAt || inst.paidAtISO);
+		if (nextTs > curTs) byIdx.set(inst.index, inst);
+		else if (nextTs === curTs) {
+			if (existing.status !== "PAID" && inst.status === "PAID") byIdx.set(inst.index, inst);
+			else if (isPreferred && existing.status === inst.status) byIdx.set(inst.index, inst);
+		}
+	};
+	for (const inst of other.installments || []) upsert(inst, false);
+	for (const inst of preferred.installments || []) upsert(inst, true);
+	return Array.from(byIdx.values()).sort((a, b) => a.index - b.index);
 }
 /**
 * Merges local and Google Sheet customer records by unique customer ID so that:
 * - Newly added local customers (not yet in Sheet) are NEVER wiped.
 * - Newly added Sheet customers (from other devices) are NEVER lost.
-* - Edited local records marked as dirty or having newer updatedAt win cleanly.
-* - Explicitly deleted customer IDs (pendingDeleteIds) remain removed.
+* - Each customer's historicalPayments array is ALWAYS union-merged by unique paymentId
+*   with latest updatedAt and deleted tombstones respected across all devices.
+* - Each installment slot merges by latest updatedAt so concurrent payments on different
+*   EMIs never overwrite each other.
 */
 function mergeCustomersById(localCustomers, remoteCustomers, dirtyIds = /* @__PURE__ */ new Set(), deletedIds = /* @__PURE__ */ new Set()) {
 	const mergedMap = /* @__PURE__ */ new Map();
@@ -17508,15 +18215,12 @@ function mergeCustomersById(localCustomers, remoteCustomers, dirtyIds = /* @__PU
 		const isDirty = dirtyIds.has(local.id);
 		const localTs = parseTimestampMs(local.updatedAt || local.createdAt);
 		const remoteTs = parseTimestampMs(remote.updatedAt || remote.createdAt);
-		const mergedHistory = mergeHistoricalPayments(local.historicalPayments, remote.historicalPayments);
-		if (isDirty || localTs >= remoteTs) mergedMap.set(local.id, {
-			...local,
-			installments: mergeCustomerInstallments(local, remote, isDirty),
-			historicalPayments: isDirty ? local.historicalPayments || [] : mergedHistory
-		});
-		else mergedMap.set(local.id, {
-			...remote,
-			installments: mergeCustomerInstallments(remote, local, false),
+		const mergedHistory = mergeHistoricalPayments(local.historicalPayments, remote.historicalPayments, isDirty || localTs >= remoteTs);
+		const mergedInstallments = isDirty || localTs >= remoteTs ? mergeCustomerInstallments(local, remote) : mergeCustomerInstallments(remote, local);
+		const baseCustomer = isDirty || localTs >= remoteTs ? local : remote;
+		mergedMap.set(local.id, {
+			...baseCustomer,
+			installments: mergedInstallments,
 			historicalPayments: mergedHistory
 		});
 	}
@@ -17525,6 +18229,49 @@ function mergeCustomersById(localCustomers, remoteCustomers, dirtyIds = /* @__PU
 		if (tsDiff !== 0) return tsDiff;
 		return a.customerCode.localeCompare(b.customerCode);
 	});
+}
+/**
+* Merges staff users across devices by ID AND deduplicates by normalized mobile number.
+* Ensures remote `locked` status always beats stale local `active` status on ties.
+*/
+function mergeUsersById(localUsers, remoteUsers, dirtyIds = /* @__PURE__ */ new Set(), deletedIds = /* @__PURE__ */ new Set()) {
+	const merged = mergeEntitiesById(localUsers, remoteUsers, dirtyIds, deletedIds);
+	const remoteByMobile = /* @__PURE__ */ new Map();
+	for (const r of remoteUsers || []) {
+		if (!r || deletedIds.has(r.id)) continue;
+		const m = normalizeMobile(r.mobile);
+		if (m) remoteByMobile.set(m, r);
+	}
+	return deduplicateUsersByMobile(merged.map((u) => {
+		const locked = isUserAccountLocked(u);
+		const base = {
+			...u,
+			isLocked: locked,
+			status: locked ? "locked" : "active"
+		};
+		if (dirtyIds.has(u.id)) return base;
+		const m = normalizeMobile(u.mobile);
+		const remoteMatch = m ? remoteByMobile.get(m) : void 0;
+		if (!remoteMatch) return base;
+		const rTs = parseTimestampMs(remoteMatch.updatedAt || remoteMatch.createdAt);
+		const lTs = parseTimestampMs(base.updatedAt || base.createdAt);
+		const rLocked = isUserAccountLocked(remoteMatch);
+		if (rTs > lTs) return {
+			...remoteMatch,
+			isLocked: rLocked,
+			status: rLocked ? "locked" : "active",
+			displayPassword: remoteMatch.displayPassword || base.displayPassword
+		};
+		if (rTs === lTs && rLocked && !locked) return {
+			...base,
+			isLocked: true,
+			status: "locked"
+		};
+		return {
+			...base,
+			displayPassword: base.displayPassword || remoteMatch.displayPassword
+		};
+	}));
 }
 function mergeEntitiesById(localList, remoteList, dirtyIds = /* @__PURE__ */ new Set(), deletedIds = /* @__PURE__ */ new Set()) {
 	const mergedMap = /* @__PURE__ */ new Map();
@@ -18162,7 +18909,7 @@ function saveCachedSales(list) {
 }
 function loadCachedUsers() {
 	const res = safeReadJson(DB_KEYS.USERS, []);
-	return Array.isArray(res) ? res : [];
+	return Array.isArray(res) ? deduplicateUsersByMobile(res) : [];
 }
 function saveCachedUsers(list) {
 	safeWriteJson(DB_KEYS.USERS, list);
@@ -18292,214 +19039,6 @@ function wipeDeviceBusinessDataOnLock(reason) {
 		} catch {}
 	}
 	writeLockedNotice(reason || "Access blocked: Your account or device was blocked by Admin. Cached data on this device has been wiped.");
-}
-// src/utils/auth.ts
-var K = new Uint32Array([
-	0x428a2f98,
-	0x71374491,
-	0xb5c0fbcf,
-	0xe9b5dba5,
-	961987163,
-	0x59f111f1,
-	0x923f82a4,
-	0xab1c5ed5,
-	0xd807aa98,
-	310598401,
-	607225278,
-	0x550c7dc3,
-	0x72be5d74,
-	0x80deb1fe,
-	0x9bdc06a7,
-	0xc19bf174,
-	0xe49b69c1,
-	0xefbe4786,
-	0xfc19dc6,
-	604807628,
-	770255983,
-	0x4a7484aa,
-	0x5cb0a9dc,
-	0x76f988da,
-	0x983e5152,
-	0xa831c66d,
-	0xb00327c8,
-	0xbf597fc7,
-	0xc6e00bf3,
-	0xd5a79147,
-	0x6ca6351,
-	338241895,
-	666307205,
-	773529912,
-	0x4d2c6dfc,
-	0x53380d13,
-	0x650a7354,
-	0x766a0abb,
-	0x81c2c92e,
-	0x92722c85,
-	0xa2bfe8a1,
-	0xa81a664b,
-	0xc24b8b70,
-	0xc76c51a3,
-	0xd192e819,
-	0xd6990624,
-	0xf40e3585,
-	275423344,
-	430227734,
-	506948616,
-	659060556,
-	883997877,
-	958139571,
-	0x4ed8aa4a,
-	0x5b9cca4f,
-	0x682e6ff3,
-	0x748f82ee,
-	0x78a5636f,
-	0x84c87814,
-	0x8cc70208,
-	0x90befffa,
-	0xa4506ceb,
-	0xbef9a3f7,
-	0xc67178f2
-]);
-function rotr(x, n) {
-	return x >>> n | x << 32 - n;
-}
-/**
-* Pure TypeScript SHA-256 implementation so password hashing works deterministically
-* in both HTTPS origins and standalone file:// Desktop exports.
-*/
-function sha256Hex(message) {
-	const bytes = new TextEncoder().encode(message);
-	const bitLen = bytes.length * 8;
-	const paddedLen = Math.ceil((bytes.length + 9) / 64) * 64;
-	const padded = new Uint8Array(paddedLen);
-	padded.set(bytes);
-	padded[bytes.length] = 128;
-	const view = new DataView(padded.buffer);
-	const highBits = Math.floor(bitLen / 4294967296);
-	const lowBits = bitLen >>> 0;
-	view.setUint32(paddedLen - 8, highBits, false);
-	view.setUint32(paddedLen - 4, lowBits, false);
-	let h0 = 0x6a09e667;
-	let h1 = 0xbb67ae85;
-	let h2 = 0x3c6ef372;
-	let h3 = 0xa54ff53a;
-	let h4 = 0x510e527f;
-	let h5 = 0x9b05688c;
-	let h6 = 528734635;
-	let h7 = 0x5be0cd19;
-	const w = /* @__PURE__ */ new Uint32Array(64);
-	for (let offset = 0; offset < paddedLen; offset += 64) {
-		for (let i = 0; i < 16; i++) w[i] = view.getUint32(offset + i * 4, false);
-		for (let i = 16; i < 64; i++) {
-			const s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ w[i - 15] >>> 3;
-			const s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ w[i - 2] >>> 10;
-			w[i] = w[i - 16] + s0 + w[i - 7] + s1 >>> 0;
-		}
-		let a = h0;
-		let b = h1;
-		let c = h2;
-		let d = h3;
-		let e = h4;
-		let f = h5;
-		let g = h6;
-		let h = h7;
-		for (let i = 0; i < 64; i++) {
-			const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
-			const ch = e & f ^ ~e & g;
-			const temp1 = h + S1 + ch + K[i] + w[i] >>> 0;
-			const temp2 = (rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)) + (a & b ^ a & c ^ b & c) >>> 0;
-			h = g;
-			g = f;
-			f = e;
-			e = d + temp1 >>> 0;
-			d = c;
-			c = b;
-			b = a;
-			a = temp1 + temp2 >>> 0;
-		}
-		h0 = h0 + a >>> 0;
-		h1 = h1 + b >>> 0;
-		h2 = h2 + c >>> 0;
-		h3 = h3 + d >>> 0;
-		h4 = h4 + e >>> 0;
-		h5 = h5 + f >>> 0;
-		h6 = h6 + g >>> 0;
-		h7 = h7 + h >>> 0;
-	}
-	return [
-		h0,
-		h1,
-		h2,
-		h3,
-		h4,
-		h5,
-		h6,
-		h7
-	].map((val) => val.toString(16).padStart(8, "0")).join("");
-}
-function generateSalt() {
-	try {
-		if (typeof window !== "undefined" && window.crypto?.getRandomValues) {
-			const buf = /* @__PURE__ */ new Uint8Array(16);
-			window.crypto.getRandomValues(buf);
-			return Array.from(buf).map((b) => b.toString(16).padStart(2, "0")).join("");
-		}
-	} catch {}
-	return `${Date.now().toString(16)}${Math.random().toString(16).slice(2)}`;
-}
-function hashPasswordWithSalt(password, salt) {
-	return sha256Hex(`akand_ags_v1:${salt}:${password}`);
-}
-function constantTimeEqual(a, b) {
-	if (a.length !== b.length) return false;
-	let diff = 0;
-	for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
-	return diff === 0;
-}
-function verifyUserPassword(user, candidatePassword) {
-	if (!user.passwordHash || !user.passwordSalt) return false;
-	return constantTimeEqual(hashPasswordWithSalt(candidatePassword, user.passwordSalt), user.passwordHash);
-}
-function normalizeMobile(raw) {
-	const digits = String(raw || "").replace(/\D/g, "");
-	if (digits.length > 10 && digits.startsWith("91")) return digits.slice(-10);
-	return digits;
-}
-function getDefaultPermissionsForRole(role) {
-	if (role === "ADMIN") return {
-		canAdminPanel: true,
-		canMarginSheet: true,
-		canPurchaseSales: true,
-		canManageLoans: true
-	};
-	if (role === "VIEWER") return {
-		canAdminPanel: false,
-		canMarginSheet: true,
-		canPurchaseSales: true,
-		canManageLoans: false
-	};
-	return {
-		canAdminPanel: false,
-		canMarginSheet: false,
-		canPurchaseSales: false,
-		canManageLoans: true
-	};
-}
-function createStaffUserRecord(params) {
-	const nowIso = (/* @__PURE__ */ new Date()).toISOString();
-	const salt = generateSalt();
-	return {
-		id: params.id || `USR-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-		name: params.name.trim(),
-		mobile: normalizeMobile(params.mobile),
-		passwordHash: hashPasswordWithSalt(params.password, salt),
-		passwordSalt: salt,
-		role: params.role,
-		permissions: params.permissions || getDefaultPermissionsForRole(params.role),
-		isLocked: Boolean(params.isLocked),
-		createdAt: params.createdAt || nowIso,
-		updatedAt: nowIso
-	};
 }
 // src/utils/saveToDesktop.ts
 var EXPORT_FILE_NAME = "index.html";
@@ -19406,12 +19945,14 @@ var ConfirmActionModal = ({ isOpen, variant, title, message, details, confirmLab
 function formatAadhaarInput(raw) {
 	return raw.replace(/\D/g, "").slice(0, 12).replace(/(\d{4})(?=\d)/g, "$1 ");
 }
-var RegistrationModal = ({ isOpen, existingCustomers, editingCustomer, onClose, onSaveCustomer }) => {
+var RegistrationModal = ({ isOpen, existingCustomers, editingCustomer, reLoanSourceCustomer, onClose, onSaveCustomer }) => {
 	const isEdit = Boolean(editingCustomer);
+	const isReLoan = !isEdit && Boolean(reLoanSourceCustomer);
 	const [customerCode, setCustomerCode] = (0, import_react.useState)("");
 	const [registrationDate, setRegistrationDate] = (0, import_react.useState)(getTodayISO());
 	const [firstEmiDate, setFirstEmiDate] = (0, import_react.useState)("");
 	const [fullName, setFullName] = (0, import_react.useState)("");
+	const [guardianName, setGuardianName] = (0, import_react.useState)("");
 	const [phone, setPhone] = (0, import_react.useState)("");
 	const [aadhaarNumber, setAadhaarNumber] = (0, import_react.useState)("");
 	const [village, setVillage] = (0, import_react.useState)("");
@@ -19456,6 +19997,7 @@ var RegistrationModal = ({ isOpen, existingCustomers, editingCustomer, onClose, 
 				setRegistrationDate(editingCustomer.registrationDate);
 				setFirstEmiDate(editingCustomer.firstEmiDate || "");
 				setFullName(editingCustomer.fullName);
+				setGuardianName(editingCustomer.guardianName || "");
 				setPhone(editingCustomer.phone);
 				setAadhaarNumber(formatAadhaarInput(editingCustomer.aadhaarNumber || ""));
 				setVillage(editingCustomer.village);
@@ -19486,12 +20028,40 @@ var RegistrationModal = ({ isOpen, existingCustomers, editingCustomer, onClose, 
 				}
 				setFrequency(editingCustomer.frequency);
 				setPreservePaidOnEdit(true);
+			} else if (reLoanSourceCustomer) {
+				setCustomerCode(generateNextCustomerCode(existingCustomers));
+				setRegistrationDate(getTodayISO());
+				setFirstEmiDate("");
+				setFullName(reLoanSourceCustomer.fullName);
+				setGuardianName(reLoanSourceCustomer.guardianName || (reLoanSourceCustomer.guarantorRelation === "Father" || reLoanSourceCustomer.guarantorRelation === "Mother" || reLoanSourceCustomer.guarantorRelation === "Spouse" ? reLoanSourceCustomer.guarantorName : ""));
+				setPhone(reLoanSourceCustomer.phone);
+				setAadhaarNumber(formatAadhaarInput(reLoanSourceCustomer.aadhaarNumber || ""));
+				setVillage(reLoanSourceCustomer.village);
+				setDistrict(reLoanSourceCustomer.district || "Dhubri");
+				const savedPhoto = reLoanSourceCustomer.photoDataUrl || "";
+				setPhotoDataUrl(savedPhoto);
+				setPhotoStatusText(savedPhoto ? `Carried over photo: ${formatKbLabel(estimateDataUrlBytes(savedPhoto))}` : "");
+				setGuarantorName(reLoanSourceCustomer.guarantorName);
+				setGuarantorPhone(reLoanSourceCustomer.guarantorPhone);
+				setGuarantorRelation(reLoanSourceCustomer.guarantorRelation || "Father");
+				setGuarantorAddress(reLoanSourceCustomer.guarantorAddress);
+				setProductName("");
+				setBasePriceStr("");
+				setDownPaymentStr("");
+				setIsDownPaymentManual(false);
+				setNoDownPayment(false);
+				setIsLegacyMode(false);
+				setLegacyEmiStr("");
+				setLegacyTotalEmisStr("12");
+				setLegacyPaidEmisStr("0");
+				setFrequency(reLoanSourceCustomer.frequency || "MONTHLY");
 			} else {
 				const initCalc = calculateLoanTerms(15e3, null, "MONTHLY");
 				setCustomerCode(generateNextCustomerCode(existingCustomers));
 				setRegistrationDate(getTodayISO());
 				setFirstEmiDate("");
 				setFullName("");
+				setGuardianName("");
 				setPhone("");
 				setAadhaarNumber("");
 				setVillage("");
@@ -19525,7 +20095,11 @@ var RegistrationModal = ({ isOpen, existingCustomers, editingCustomer, onClose, 
 		return () => {
 			stopCamera();
 		};
-	}, [isOpen, editingCustomer?.id]);
+	}, [
+		isOpen,
+		editingCustomer?.id,
+		reLoanSourceCustomer?.id
+	]);
 	if (!isOpen) return null;
 	const basePrice = Math.max(0, Number(basePriceStr) || 0);
 	const manualDownNum = downPaymentStr.trim() === "" ? null : Math.max(0, Number(downPaymentStr) || 0);
@@ -19731,16 +20305,25 @@ var RegistrationModal = ({ isOpen, existingCustomers, editingCustomer, onClose, 
 			});
 		}
 		const formattedAadhaar = cleanAadhaar ? formatAadhaarInput(cleanAadhaar) : void 0;
+		const resolvedCustomerId = editingCustomer ? getPersonCustomerId(editingCustomer) : reLoanSourceCustomer ? getPersonCustomerId(reLoanSourceCustomer) : generateUniqueCustomerId();
+		const resolvedLoanId = editingCustomer ? editingCustomer.loanId || editingCustomer.id : generateUniqueLoanId();
+		const linkedLoans = reLoanSourceCustomer ? getCustomerLoans(existingCustomers, reLoanSourceCustomer) : [];
+		const nextSequence = editingCustomer ? editingCustomer.loanSequence || 1 : reLoanSourceCustomer ? Math.max(1, ...linkedLoans.map((l) => l.loanSequence || 1), linkedLoans.length) + 1 : 1;
 		const record = {
-			id: editingCustomer ? editingCustomer.id : `cust-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+			id: editingCustomer ? editingCustomer.id : resolvedLoanId,
+			customerId: resolvedCustomerId,
+			loanId: resolvedLoanId,
+			previousLoanId: editingCustomer ? editingCustomer.previousLoanId : reLoanSourceCustomer ? reLoanSourceCustomer.loanId || reLoanSourceCustomer.id : void 0,
+			loanSequence: nextSequence,
 			customerCode: customerCode.trim() || generateNextCustomerCode(existingCustomers),
 			registrationDate: registrationDate || getTodayISO(),
 			firstEmiDate: firstEmiDate ? firstEmiDate : void 0,
 			fullName: fullName.trim(),
+			guardianName: guardianName.trim() || void 0,
 			phone: phone.trim(),
 			aadhaarNumber: formattedAadhaar,
 			village: village.trim(),
-			district: isLegacyMode ? district.trim() : district.trim(),
+			district: district.trim(),
 			photoDataUrl: photoDataUrl || void 0,
 			guarantorName: guarantorName.trim(),
 			guarantorPhone: guarantorPhone.trim(),
@@ -19786,10 +20369,10 @@ var RegistrationModal = ({ isOpen, existingCustomers, editingCustomer, onClose, 
 					className: "flex items-center gap-2.5",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(UserCheck, { className: "w-5 h-5 text-amber-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
 						className: "text-base font-bold",
-						children: isEdit ? `Edit Customer · ${editingCustomer?.customerCode}` : "New Customer & Loan Registration"
+						children: isEdit ? `Edit Customer · ${editingCustomer?.customerCode}` : isReLoan ? `Re-Loan / New Loan · ${reLoanSourceCustomer?.fullName}` : "New Customer & Loan Registration"
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 						className: "text-xs text-indigo-200",
-						children: "Customer, Guarantor & EMI Schedule Entry"
+						children: isReLoan ? "Profile, photo & guarantor pre-filled — enter Product, Package/EMI, Down Payment & Date" : "Customer, Guarantor & EMI Schedule Entry"
 					})] })]
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 					type: "button",
@@ -19805,6 +20388,30 @@ var RegistrationModal = ({ isOpen, existingCustomers, editingCustomer, onClose, 
 				onSubmit: handleSubmit,
 				className: "overflow-y-auto p-3.5 sm:p-5 space-y-4 sm:space-y-6",
 				children: [
+					isReLoan && reLoanSourceCustomer && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "rounded-xl border border-amber-300 bg-amber-50/90 px-4 py-3 text-xs text-amber-950 flex flex-wrap items-center justify-between gap-2",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+							className: "font-bold text-indigo-950",
+							children: ["One-Click Re-Loan for ", reLoanSourceCustomer.fullName]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+							className: "text-[11px] text-amber-900 mt-0.5",
+							children: [
+								"Linked Customer ID:",
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+									className: "font-mono-num",
+									children: getPersonCustomerId(reLoanSourceCustomer)
+								}),
+								" ",
+								"· Previous Loan: ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+									className: "font-mono-num",
+									children: reLoanSourceCustomer.customerCode
+								}),
+								". All profile & guarantor details are pre-filled; just enter the new Product, Package/EMI, Down Payment (or 0%), and Date."
+							]
+						})] })
+					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "rounded-xl border border-indigo-200 bg-indigo-50/60 p-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -19975,8 +20582,8 @@ var RegistrationModal = ({ isOpen, existingCustomers, editingCustomer, onClose, 
 									})
 								] }),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "sm:col-span-2",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+									className: "sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3.5",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 										className: "block text-xs font-semibold text-slate-700 mb-1",
 										children: "Customer Full Name *"
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
@@ -19986,7 +20593,16 @@ var RegistrationModal = ({ isOpen, existingCustomers, editingCustomer, onClose, 
 										onChange: (e) => setFullName(e.target.value),
 										placeholder: "e.g., Jahangir Hussain",
 										className: "w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-700 focus:outline-none"
-									})]
+									})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+										className: "block text-xs font-semibold text-slate-700 mb-1",
+										children: "Guardian / Father / Husband Name"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										type: "text",
+										value: guardianName,
+										onChange: (e) => setGuardianName(e.target.value),
+										placeholder: "e.g., S/O or W/O name",
+										className: "w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-700 focus:outline-none"
+									})] })]
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 									className: "block text-xs font-semibold text-slate-700 mb-1",
@@ -20450,7 +21066,7 @@ var RegistrationModal = ({ isOpen, existingCustomers, editingCustomer, onClose, 
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 							type: "submit",
 							className: "inline-flex items-center gap-2 rounded-lg bg-amber-500 px-5 py-2.5 text-sm font-bold text-indigo-950 hover:bg-amber-400 transition-colors cursor-pointer",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "w-4 h-4" }), isEdit ? "Update Customer Record" : "Register Customer & Generate Schedule"]
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "w-4 h-4" }), isEdit ? "Update Customer Record" : isReLoan ? "Save Re-Loan & Generate Schedule" : "Register Customer & Generate Schedule"]
 						})]
 					})
 				]
@@ -20459,8 +21075,8 @@ var RegistrationModal = ({ isOpen, existingCustomers, editingCustomer, onClose, 
 	}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ConfirmActionModal, {
 		isOpen: Boolean(pendingSaveRecord),
 		variant: "confirm",
-		title: isEdit ? "Confirm Update Customer" : "Confirm Save Customer",
-		message: isEdit ? "Please confirm updating this customer record and loan schedule." : "Please confirm saving this new customer entry and generating the EMI schedule.",
+		title: isEdit ? "Confirm Update Customer" : isReLoan ? "Confirm Re-Loan / New Loan" : "Confirm Save Customer",
+		message: isEdit ? "Please confirm updating this customer record and loan schedule." : isReLoan ? "Please confirm issuing this new linked loan for the existing customer." : "Please confirm saving this new customer entry and generating the EMI schedule.",
 		details: pendingSaveRecord ? [
 			{
 				label: "Loan Code",
@@ -21092,13 +21708,14 @@ var CibilStatementModal = ({ isOpen, customer, onClose, onPrintStatement }) => {
 	}), document.body)] });
 };
 // src/components/CustomerLedgerModal.tsx
-var CustomerLedgerModal = ({ customer, isOwnerUnlocked, canManageLoans = true, isAdmin = false, onClose, onEditCustomer, onCollectInstallment, onOpenRecordPayment, onDeleteHistoricalPayment, onReversePayment, onDeleteCustomer, onOpenPrintDoc, onOpenReceipt, onOpenOwnerPin }) => {
+var CustomerLedgerModal = ({ customer, allCustomers = [], isOwnerUnlocked, canManageLoans = true, isAdmin = false, onClose, onEditCustomer, onSelectLoan, onStartReLoan, onCollectInstallment, onOpenRecordPayment, onDeleteHistoricalPayment, onReversePayment, onDeleteCustomer, onOpenPrintDoc, onOpenReceipt, onOpenOwnerPin, onReconcileAndPush, isSyncing = false }) => {
 	const [showDeleteModal, setShowDeleteModal] = (0, import_react.useState)(false);
 	const [copiedReminder, setCopiedReminder] = (0, import_react.useState)(false);
 	const [reverseTarget, setReverseTarget] = (0, import_react.useState)(null);
 	const [deleteHistTarget, setDeleteHistTarget] = (0, import_react.useState)(null);
 	const [waivedIndices, setWaivedIndices] = (0, import_react.useState)({});
 	const [isCibilStatementOpen, setIsCibilStatementOpen] = (0, import_react.useState)(false);
+	const [isReconciling, setIsReconciling] = (0, import_react.useState)(false);
 	const { modalStyle, handleHeaderPointerDown, dragHandleClassName } = useDraggable(Boolean(customer));
 	(0, import_react.useEffect)(() => {
 		setWaivedIndices({});
@@ -21112,6 +21729,8 @@ var CustomerLedgerModal = ({ customer, isOwnerUnlocked, canManageLoans = true, i
 	const summary = getCustomerSummary(customer, today);
 	const cibil = calculateCibilScore(customer, today);
 	const combinedHistory = getCombinedPaymentHistory(customer);
+	const linkedLoans = allCustomers.length > 0 ? getCustomerLoans(allCustomers, customer) : [customer];
+	const personId = getPersonCustomerId(customer);
 	const cibilColorMap = {
 		EXCELLENT: "border-indigo-300 bg-indigo-50 text-indigo-900",
 		GOOD: "border-sky-300 bg-sky-50 text-sky-800",
@@ -21132,6 +21751,16 @@ var CustomerLedgerModal = ({ customer, isOwnerUnlocked, canManageLoans = true, i
 	const nextInst = summary.nextPendingInstallment;
 	const nextAutoPenalty = nextInst ? getAutoPenaltyForInstallment(nextInst, customer.frequency, today) : 0;
 	const nextIsWaived = nextInst ? Boolean(waivedIndices[nextInst.index]) : false;
+	const loanPaymentsTotal = summary.emiPaidTotal + summary.historicalPaidTotal;
+	const handleReconcileClick = async () => {
+		if (!onReconcileAndPush || isReconciling) return;
+		setIsReconciling(true);
+		try {
+			await onReconcileAndPush(customer);
+		} finally {
+			setIsReconciling(false);
+		}
+	};
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 			className: "fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 p-1.5 sm:p-4 backdrop-blur-xs modal-backdrop",
@@ -21203,6 +21832,55 @@ var CustomerLedgerModal = ({ customer, isOwnerUnlocked, canManageLoans = true, i
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "print-container overflow-y-auto p-4 sm:p-6 space-y-5",
 					children: [
+						linkedLoans.length > 1 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "no-print rounded-xl border border-indigo-200 bg-indigo-50/60 p-3 space-y-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex flex-wrap items-center justify-between gap-2 text-xs",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+									className: "font-bold text-indigo-950 flex items-center gap-1.5",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(History, { className: "w-3.5 h-3.5 text-indigo-700" }),
+										"All Loans for ",
+										customer.fullName,
+										" (",
+										linkedLoans.length,
+										")"
+									]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+									className: "text-[11px] font-mono-num text-indigo-800",
+									children: ["ID: ", personId]
+								})]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "flex flex-wrap gap-2",
+								children: linkedLoans.map((loan) => {
+									const lSum = getCustomerSummary(loan, today);
+									const isCurrent = loan.id === customer.id;
+									return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: () => onSelectLoan?.(loan.id),
+										className: `rounded-lg border px-3 py-1.5 text-left text-xs transition-colors cursor-pointer ${isCurrent ? "border-indigo-950 bg-indigo-950 text-white" : "border-slate-200 bg-white text-slate-800 hover:bg-slate-100"}`,
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+												className: "font-mono-num font-bold",
+												children: [loan.customerCode, loan.loanSequence ? ` (#${loan.loanSequence})` : ""]
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: `ml-1.5 text-[10px] font-bold ${isCurrent ? "text-amber-300" : lSum.isCleared ? "text-indigo-700" : "text-amber-700"}`,
+												children: lSum.isCleared ? "CLEARED" : "ACTIVE"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+												className: `block text-[10px] ${isCurrent ? "text-indigo-200" : "text-slate-500"}`,
+												children: [
+													loan.productName,
+													" · ",
+													formatDateDDMMYYYY(loan.registrationDate)
+												]
+											})
+										]
+									}, loan.id);
+								})
+							})]
+						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "grid grid-cols-1 sm:grid-cols-3 gap-3",
 							children: [
@@ -21281,6 +21959,13 @@ var CustomerLedgerModal = ({ customer, isOwnerUnlocked, canManageLoans = true, i
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 											className: "font-bold text-slate-900 text-sm",
 											children: "Customer Profile"
+										}),
+										customer.guardianName && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+											className: "text-slate-600",
+											children: ["Guardian: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+												className: "text-slate-900",
+												children: customer.guardianName
+											})]
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
 											className: "text-slate-600",
@@ -21492,9 +22177,64 @@ var CustomerLedgerModal = ({ customer, isOwnerUnlocked, canManageLoans = true, i
 											onClick: () => onOpenRecordPayment(customer),
 											className: "inline-flex items-center gap-1.5 rounded-lg bg-indigo-950 px-3.5 py-2 text-xs font-bold text-amber-300 hover:bg-indigo-900 transition-colors cursor-pointer",
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CirclePlus, { className: "w-3.5 h-3.5" }), "+ Record Payment"]
+										}),
+										onStartReLoan && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											type: "button",
+											onClick: () => onStartReLoan(customer),
+											className: `inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold transition-colors cursor-pointer ${summary.isCleared ? "bg-amber-500 text-indigo-950 hover:bg-amber-400" : "border border-indigo-300 bg-indigo-50 text-indigo-950 hover:bg-indigo-100"}`,
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RotateCcw, { className: "w-3.5 h-3.5" }), "Re-Loan / New Loan"]
 										})
 									]
 								})]
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "no-print flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-indigo-200 bg-indigo-50/70 px-3.5 py-2.5",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-mono-num text-indigo-950",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "font-sans font-bold uppercase tracking-wide text-[10px] text-indigo-800 mr-1",
+										children: "Reconciled:"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["Paid: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: formatINR(loanPaymentsTotal) })] }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-indigo-300",
+										children: "|"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["Payments: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: summary.activePaymentsCount })] }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-indigo-300",
+										children: "|"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										className: summary.isCleared ? "text-indigo-900 font-bold" : "text-amber-900",
+										children: ["Remaining: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: formatINR(summary.remainingBalanceDue) })]
+									}),
+									summary.downPayment > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										className: "text-[11px] text-indigo-800/80",
+										children: [
+											"(Down: ",
+											formatINR(summary.downPayment),
+											")"
+										]
+									}),
+									customer.lastReconciledAt && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										className: "text-[10px] font-sans text-indigo-700/80",
+										children: ["· Synced ", new Date(customer.lastReconciledAt).toLocaleString("en-IN", {
+											day: "2-digit",
+											month: "short",
+											hour: "2-digit",
+											minute: "2-digit"
+										})]
+									})
+								]
+							}), isAdmin && onReconcileAndPush && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: handleReconcileClick,
+								disabled: isReconciling || isSyncing,
+								className: "inline-flex items-center gap-1.5 rounded-lg bg-indigo-950 px-3 py-1.5 text-xs font-bold text-amber-300 hover:bg-indigo-900 disabled:opacity-60 transition-colors cursor-pointer",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `w-3.5 h-3.5 ${isReconciling || isSyncing ? "animate-spin" : ""}` }), isReconciling || isSyncing ? "Syncing..." : "Recalculate & Push to Cloud"]
 							})]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -23398,7 +24138,7 @@ var CloudSyncModal = ({ isOpen, settings, isSyncing, onClose, onSaveSettings, on
 							]
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("pre", {
 							className: "max-h-40 overflow-auto rounded-lg bg-indigo-950 p-2.5 text-[10px] leading-relaxed text-amber-200 font-mono-num",
-							children: "// আমাৰ ঘৰ সংসাৰ — Akand Enterprise (Multi-Device Google Sheets Sync)\n// Paste this entire script into Extensions -> Apps Script in your Google Sheet,\n// then Deploy -> New deployment -> Web app (Execute as: Me, Who has access: Anyone).\n\nconst DATA_SHEET = 'AGS_JSON_Store';\nconst SUMMARY_SHEET = 'Customers_Summary';\nconst USERS_STORE_SHEET = 'AGS_Users_Store';\nconst USERS_SUMMARY_SHEET = 'Staff_Users';\nconst DEVICES_STORE_SHEET = 'AGS_Devices_Store';\nconst DEVICES_SUMMARY_SHEET = 'Registered_Devices';\nconst PURCHASES_STORE_SHEET = 'AGS_Purchases_Store';\nconst PURCHASES_SUMMARY_SHEET = 'Purchases_Log';\nconst SALES_STORE_SHEET = 'AGS_Sales_Store';\nconst SALES_SUMMARY_SHEET = 'Sales_Log';\nconst CELL_CHUNK_SIZE = 45000;\n\nfunction parseIsoTime(val) {\n  if (!val) return 0;\n  var t = Date.parse(val);\n  return isNaN(t) ? 0 : t;\n}\n\nfunction safeJsonParse(raw, fallback) {\n  if (!raw || typeof raw !== 'string') return fallback;\n  try {\n    return JSON.parse(raw);\n  } catch (e) {\n    return fallback;\n  }\n}\n\nfunction readJsonPayload(sheet) {\n  if (!sheet) return [];\n  var lastRow = sheet.getLastRow();\n  if (lastRow < 2) return [];\n  var values = sheet.getRange(2, 1, lastRow - 1, 1).getValues();\n  var joined = values.map(function(r) { return r[0] ? String(r[0]) : ''; }).join('');\n  var parsed = safeJsonParse(joined, []);\n  return Array.isArray(parsed) ? parsed : [];\n}\n\nfunction writeJsonPayload(sheet, items, meta) {\n  var json = JSON.stringify(items || []);\n  var lastRow = sheet.getLastRow();\n  if (lastRow >= 2) {\n    sheet.getRange(2, 1, lastRow - 1, 1).clearContent();\n  }\n  var chunks = [];\n  for (var i = 0; i < json.length; i += CELL_CHUNK_SIZE) {\n    chunks.push([json.slice(i, i + CELL_CHUNK_SIZE)]);\n  }\n  if (chunks.length === 0) {\n    chunks.push(['[]']);\n  }\n  sheet.getRange(2, 1, chunks.length, 1).setValues(chunks);\n  if (meta) {\n    sheet.getRange('B2').setValue(JSON.stringify(meta));\n  }\n}\n\nfunction ensureStoreSheet(ss, sheetName, headers) {\n  var sh = ss.getSheetByName(sheetName);\n  if (!sh) {\n    sh = ss.insertSheet(sheetName);\n    sh.getRange(1, 1, 1, headers.length).setValues([headers]);\n  }\n  return sh;\n}\n\nfunction mergeRecordsById(existingList, incomingList, deletedIds) {\n  var deletedMap = {};\n  (deletedIds || []).forEach(function(id) {\n    if (id) deletedMap[String(id)] = true;\n  });\n\n  var byId = {};\n  var order = [];\n\n  function upsert(item, preferOnTie) {\n    if (!item || !item.id || deletedMap[String(item.id)]) return;\n    var key = String(item.id);\n    if (!byId[key]) {\n      byId[key] = item;\n      order.push(key);\n      return;\n    }\n    var cur = byId[key];\n    var curTs = parseIsoTime(cur.updatedAt || cur.createdAt);\n    var nextTs = parseIsoTime(item.updatedAt || item.createdAt);\n    if (nextTs > curTs || (preferOnTie && nextTs === curTs)) {\n      byId[key] = item;\n    }\n  }\n\n  (existingList || []).forEach(function(c) { upsert(c, false); });\n  (incomingList || []).forEach(function(c) { upsert(c, true); });\n\n  return order.map(function(k) { return byId[k]; }).filter(Boolean);\n}\n\nfunction normalizeMobileStr(val) {\n  var d = String(val || '').replace(/\\D/g, '');\n  if (d.length > 10 && d.indexOf('91') === 0) return d.slice(-10);\n  return d;\n}\n\nfunction checkActorBlocked(users, devices, actorMobile, actorDeviceId) {\n  var cleanDev = String(actorDeviceId || '').trim();\n  if (cleanDev) {\n    for (var i = 0; i < (devices || []).length; i++) {\n      var dev = devices[i];\n      if (dev && String(dev.deviceId || dev.id || '').trim() === cleanDev && dev.deviceStatus === 'blocked') {\n        return { blocked: true, reason: 'This device (' + cleanDev + ') has been blocked by Admin.' };\n      }\n    }\n  }\n  var cleanMob = normalizeMobileStr(actorMobile);\n  if (cleanMob) {\n    for (var j = 0; j < (users || []).length; j++) {\n      var u = users[j];\n      if (u && normalizeMobileStr(u.mobile) === cleanMob && u.isLocked) {\n        return { blocked: true, reason: 'Account \"' + (u.name || cleanMob) + '\" has been locked by Admin.' };\n      }\n    }\n  }\n  return { blocked: false, reason: '' };\n}\n\nfunction mergeDeviceHeartbeat(existingDevices, hb) {\n  if (!hb || !hb.deviceId) return existingDevices || [];\n  var list = (existingDevices || []).slice();\n  var targetId = String(hb.deviceId).trim();\n  var nowIso = new Date().toISOString();\n  var foundIdx = -1;\n  for (var i = 0; i < list.length; i++) {\n    if (list[i] && String(list[i].deviceId || list[i].id || '').trim() === targetId) {\n      foundIdx = i;\n      break;\n    }\n  }\n  if (foundIdx >= 0) {\n    var cur = list[foundIdx];\n    list[foundIdx] = {\n      id: targetId,\n      deviceId: targetId,\n      deviceLabel: hb.deviceLabel || cur.deviceLabel || 'Web Device',\n      userId: hb.userId || cur.userId || '',\n      userMobile: hb.userMobile || cur.userMobile || '',\n      userName: hb.userName || cur.userName || '',\n      lastSeen: hb.lastSeen || nowIso,\n      deviceStatus: cur.deviceStatus === 'blocked' ? 'blocked' : 'active',\n      blockedAt: cur.blockedAt || '',\n      blockedBy: cur.blockedBy || '',\n      createdAt: cur.createdAt || nowIso,\n      updatedAt: cur.updatedAt || nowIso\n    };\n  } else {\n    list.push({\n      id: targetId,\n      deviceId: targetId,\n      deviceLabel: hb.deviceLabel || 'Web Device',\n      userId: hb.userId || '',\n      userMobile: hb.userMobile || '',\n      userName: hb.userName || '',\n      lastSeen: hb.lastSeen || nowIso,\n      deviceStatus: 'active',\n      createdAt: nowIso,\n      updatedAt: nowIso\n    });\n  }\n  return list;\n}\n\nfunction doGet(e) {\n  try {\n    var ss = SpreadsheetApp.getActiveSpreadsheet();\n    var sheet = ss.getSheetByName(DATA_SHEET);\n    var meta = {};\n    if (sheet) {\n      meta = safeJsonParse(String(sheet.getRange('B2').getValue() || ''), {});\n    }\n    var users = readJsonPayload(ss.getSheetByName(USERS_STORE_SHEET));\n    var devices = readJsonPayload(ss.getSheetByName(DEVICES_STORE_SHEET));\n\n    var params = (e && e.parameter) ? e.parameter : {};\n    var authCheck = checkActorBlocked(users, devices, params.userMobile, params.deviceId);\n    if (authCheck.blocked) {\n      return jsonResponse({\n        ok: true,\n        accessDenied: true,\n        deniedReason: authCheck.reason,\n        customers: [],\n        users: users,\n        devices: devices,\n        purchases: [],\n        sales: [],\n        updatedAt: meta.updatedAt || null,\n        deviceLabel: meta.deviceLabel || '',\n        ownerPin: ''\n      });\n    }\n\n    var customers = readJsonPayload(sheet);\n    var purchases = readJsonPayload(ss.getSheetByName(PURCHASES_STORE_SHEET));\n    var sales = readJsonPayload(ss.getSheetByName(SALES_STORE_SHEET));\n\n    return jsonResponse({\n      ok: true,\n      customers: customers,\n      users: users,\n      devices: devices,\n      purchases: purchases,\n      sales: sales,\n      updatedAt: meta.updatedAt || null,\n      deviceLabel: meta.deviceLabel || '',\n      ownerPin: meta.ownerPin || ''\n    });\n  } catch (err) {\n    return jsonResponse({ ok: false, error: err.toString() });\n  }\n}\n\nfunction doPost(e) {\n  var lock = LockService.getScriptLock();\n  try {\n    lock.waitLock(15000);\n    var rawBody = (e && e.postData && e.postData.contents) ? e.postData.contents : '{}';\n    var body = safeJsonParse(rawBody, {});\n\n    var ss = SpreadsheetApp.getActiveSpreadsheet();\n\n    var usersSheetEarly = ensureStoreSheet(ss, USERS_STORE_SHEET, ['USERS_JSON', 'META']);\n    var existingUsersEarly = readJsonPayload(usersSheetEarly);\n    var devicesSheetEarly = ensureStoreSheet(ss, DEVICES_STORE_SHEET, ['DEVICES_JSON', 'META']);\n    var existingDevicesEarly = readJsonPayload(devicesSheetEarly);\n\n    // Block all writes if caller device is blocked or user is locked\n    var postAuth = checkActorBlocked(\n      existingUsersEarly,\n      existingDevicesEarly,\n      body.actorMobile,\n      body.actorDeviceId\n    );\n    if (postAuth.blocked) {\n      return jsonResponse({\n        ok: false,\n        accessDenied: true,\n        deniedReason: postAuth.reason,\n        error: postAuth.reason\n      });\n    }\n\n    // Handle lightweight heartbeat-only POSTs without mutating business sheets\n    if (body.action === 'heartbeat' && body.deviceHeartbeat) {\n      var hbDevices = mergeDeviceHeartbeat(existingDevicesEarly, body.deviceHeartbeat);\n      var hbMeta = { updatedAt: new Date().toISOString(), deviceLabel: body.deviceLabel || 'Web Device' };\n      writeJsonPayload(devicesSheetEarly, hbDevices, hbMeta);\n      writeDevicesSummarySheet(ss, hbDevices);\n      return jsonResponse({ ok: true, devices: hbDevices, users: existingUsersEarly });\n    }\n\n    var incomingCustomers = Array.isArray(body.customers) ? body.customers : [];\n    var deletedCustomerIds = Array.isArray(body.deletedIds) ? body.deletedIds : [];\n\n    var hasUsersField = Array.isArray(body.users);\n    var incomingUsers = hasUsersField ? body.users : [];\n    var deletedUserIds = Array.isArray(body.deletedUserIds) ? body.deletedUserIds : [];\n\n    var hasDevicesField = Array.isArray(body.devices);\n    var incomingDevices = hasDevicesField ? body.devices : [];\n    var deletedDeviceIds = Array.isArray(body.deletedDeviceIds) ? body.deletedDeviceIds : [];\n\n    var hasPurchasesField = Array.isArray(body.purchases);\n    var incomingPurchases = hasPurchasesField ? body.purchases : [];\n    var deletedPurchaseIds = Array.isArray(body.deletedPurchaseIds) ? body.deletedPurchaseIds : [];\n\n    var hasSalesField = Array.isArray(body.sales);\n    var incomingSales = hasSalesField ? body.sales : [];\n    var deletedSaleIds = Array.isArray(body.deletedSaleIds) ? body.deletedSaleIds : [];\n\n    var meta = {\n      updatedAt: body.updatedAt || new Date().toISOString(),\n      deviceLabel: body.deviceLabel || 'Unknown Device',\n      ownerPin: body.ownerPin || ''\n    };\n\n    // 1. Customers Store & Summary\n    var dataSheet = ensureStoreSheet(ss, DATA_SHEET, ['JSON_PAYLOAD', 'META']);\n    var existingCustomers = readJsonPayload(dataSheet);\n    var customers = mergeRecordsById(existingCustomers, incomingCustomers, deletedCustomerIds);\n    writeJsonPayload(dataSheet, customers, meta);\n\n    var sumSheet = ss.getSheetByName(SUMMARY_SHEET) || ss.insertSheet(SUMMARY_SHEET);\n    sumSheet.clearContents();\n    var cRows = [[\n      'Loan Code', 'Customer Name', 'Phone', 'Aadhaar Number', 'Village', 'Product',\n      'Loan Start Date', 'Frequency', 'Package Total', 'Down Payment',\n      'Paid EMIs', 'Remaining Due', 'Updated By Device'\n    ]];\n    customers.forEach(function(c) {\n      var paidEmiCount = (c.installments || []).filter(function(i) { return i.status === 'PAID'; }).length;\n      var emiPaid = (c.installments || []).reduce(function(acc, i) {\n        return i.status === 'PAID' ? acc + (Number(i.paidBaseAmount !== undefined ? i.paidBaseAmount : i.amount) || 0) : acc;\n      }, 0);\n      var histPaid = (c.historicalPayments || []).reduce(function(acc, h) {\n        return acc + (Number(h.amount) || 0);\n      }, 0);\n      var netLoan = Number(c.netLoanPrincipal) || Math.max(0, (Number(c.packageTotal) || 0) - (Number(c.downPayment) || 0));\n      var remaining = Math.max(0, netLoan - emiPaid - histPaid);\n      cRows.push([\n        String(c.customerCode || ''),\n        String(c.fullName || ''),\n        String(c.phone || ''),\n        String(c.aadhaarNumber || ''),\n        String(c.village || ''),\n        String(c.productName || ''),\n        String(c.registrationDate || ''),\n        String(c.frequency || ''),\n        Number(c.packageTotal) || 0,\n        Number(c.downPayment) || 0,\n        paidEmiCount + '/' + (c.installments || []).length,\n        remaining,\n        String(meta.deviceLabel || '')\n      ]);\n    });\n    if (cRows.length > 1) {\n      sumSheet.getRange(2, 1, cRows.length - 1, 7).setNumberFormat('@');\n    }\n    sumSheet.getRange(1, 1, cRows.length, cRows[0].length).setValues(cRows);\n\n    // 2. Staff Users Store & Readable Summary (never stores passwords/hashes in Staff_Users)\n    var usersSheet = ensureStoreSheet(ss, USERS_STORE_SHEET, ['USERS_JSON', 'META']);\n    var existingUsers = readJsonPayload(usersSheet);\n    var users = hasUsersField || deletedUserIds.length > 0\n      ? mergeRecordsById(existingUsers, incomingUsers, deletedUserIds)\n      : existingUsers;\n    if (hasUsersField || deletedUserIds.length > 0) {\n      writeJsonPayload(usersSheet, users, meta);\n      var uSumSheet = ss.getSheetByName(USERS_SUMMARY_SHEET) || ss.insertSheet(USERS_SUMMARY_SHEET);\n      uSumSheet.clearContents();\n      var uRows = [['Name', 'Mobile', 'Role', 'Status', 'Admin', 'Margin', 'Purchase/Sales', 'Updated At']];\n      users.forEach(function(u) {\n        var p = u.permissions || {};\n        uRows.push([\n          String(u.name || ''),\n          String(u.mobile || ''),\n          String(u.role || 'COLLECTOR'),\n          u.isLocked ? 'LOCKED' : 'ACTIVE',\n          p.canAdminPanel ? 'YES' : 'NO',\n          p.canMarginSheet ? 'YES' : 'NO',\n          p.canPurchaseSales ? 'YES' : 'NO',\n          String(u.updatedAt || '')\n        ]);\n      });\n      if (uRows.length > 1) {\n        uSumSheet.getRange(2, 2, uRows.length - 1, 1).setNumberFormat('@');\n      }\n      uSumSheet.getRange(1, 1, uRows.length, uRows[0].length).setValues(uRows);\n    }\n\n    // 3. Purchases Store & Readable Log\n    var purchSheet = ensureStoreSheet(ss, PURCHASES_STORE_SHEET, ['PURCHASES_JSON', 'META']);\n    var existingPurchases = readJsonPayload(purchSheet);\n    var purchases = hasPurchasesField || deletedPurchaseIds.length > 0\n      ? mergeRecordsById(existingPurchases, incomingPurchases, deletedPurchaseIds)\n      : existingPurchases;\n    if (hasPurchasesField || deletedPurchaseIds.length > 0) {\n      writeJsonPayload(purchSheet, purchases, meta);\n      var pSumSheet = ss.getSheetByName(PURCHASES_SUMMARY_SHEET) || ss.insertSheet(PURCHASES_SUMMARY_SHEET);\n      pSumSheet.clearContents();\n      var pRows = [['Date', 'Supplier / Source', 'Items', 'Quantity', 'Unit Price', 'Total Amount', 'Recorded By', 'Note']];\n      purchases.forEach(function(p) {\n        pRows.push([\n          String(p.date || ''),\n          String(p.supplier || ''),\n          String(p.items || ''),\n          Number(p.quantity) || 0,\n          Number(p.unitPrice) || 0,\n          Number(p.totalAmount) || 0,\n          String(p.recordedBy || ''),\n          String(p.note || '')\n        ]);\n      });\n      if (pRows.length > 1) {\n        pSumSheet.getRange(2, 1, pRows.length - 1, 3).setNumberFormat('@');\n      }\n      pSumSheet.getRange(1, 1, pRows.length, pRows[0].length).setValues(pRows);\n    }\n\n    // 4. Sales Store & Readable Log\n    var salesSheet = ensureStoreSheet(ss, SALES_STORE_SHEET, ['SALES_JSON', 'META']);\n    var existingSales = readJsonPayload(salesSheet);\n    var sales = hasSalesField || deletedSaleIds.length > 0\n      ? mergeRecordsById(existingSales, incomingSales, deletedSaleIds)\n      : existingSales;\n    if (hasSalesField || deletedSaleIds.length > 0) {\n      writeJsonPayload(salesSheet, sales, meta);\n      var sSumSheet = ss.getSheetByName(SALES_SUMMARY_SHEET) || ss.insertSheet(SALES_SUMMARY_SHEET);\n      sSumSheet.clearContents();\n      var sRows = [['Date', 'Item / Description', 'Customer', 'Payment Mode', 'Amount', 'Recorded By', 'Note']];\n      sales.forEach(function(s) {\n        sRows.push([\n          String(s.date || ''),\n          String(s.itemDescription || ''),\n          String(s.customerName || ''),\n          String(s.paymentMode || 'CASH'),\n          Number(s.amount) || 0,\n          String(s.recordedBy || ''),\n          String(s.note || '')\n        ]);\n      });\n      if (sRows.length > 1) {\n        sSumSheet.getRange(2, 1, sRows.length - 1, 4).setNumberFormat('@');\n      }\n      sSumSheet.getRange(1, 1, sRows.length, sRows[0].length).setValues(sRows);\n    }\n\n    // 5. Devices Store & Readable Summary\n    var devices = hasDevicesField || deletedDeviceIds.length > 0\n      ? mergeRecordsById(existingDevicesEarly, incomingDevices, deletedDeviceIds)\n      : existingDevicesEarly;\n    if (body.deviceHeartbeat) {\n      devices = mergeDeviceHeartbeat(devices, body.deviceHeartbeat);\n    }\n    if (hasDevicesField || deletedDeviceIds.length > 0 || body.deviceHeartbeat) {\n      writeJsonPayload(devicesSheetEarly, devices, meta);\n      writeDevicesSummarySheet(ss, devices);\n    }\n\n    return jsonResponse({\n      ok: true,\n      count: customers.length,\n      customers: customers,\n      users: users,\n      devices: devices,\n      purchases: purchases,\n      sales: sales,\n      updatedAt: meta.updatedAt,\n      deviceLabel: meta.deviceLabel\n    });\n  } catch (err) {\n    return jsonResponse({ ok: false, error: err.toString() });\n  } finally {\n    try { lock.releaseLock(); } catch (ignore) {}\n  }\n}\n\nfunction writeDevicesSummarySheet(ss, devices) {\n  var dSumSheet = ss.getSheetByName(DEVICES_SUMMARY_SHEET) || ss.insertSheet(DEVICES_SUMMARY_SHEET);\n  dSumSheet.clearContents();\n  var dRows = [['Device ID', 'Device Label', 'User Name', 'User Mobile', 'Status', 'Last Seen', 'Updated At']];\n  (devices || []).forEach(function(d) {\n    dRows.push([\n      String(d.deviceId || d.id || ''),\n      String(d.deviceLabel || ''),\n      String(d.userName || ''),\n      String(d.userMobile || ''),\n      String(d.deviceStatus || 'active').toUpperCase(),\n      String(d.lastSeen || ''),\n      String(d.updatedAt || '')\n    ]);\n  });\n  if (dRows.length > 1) {\n    dSumSheet.getRange(2, 1, dRows.length - 1, 4).setNumberFormat('@');\n  }\n  dSumSheet.getRange(1, 1, dRows.length, dRows[0].length).setValues(dRows);\n}\n\nfunction jsonResponse(obj) {\n  return ContentService\n    .createTextOutput(JSON.stringify(obj))\n    .setMimeType(ContentService.MimeType.JSON);\n}\n"
+							children: "// আমাৰ ঘৰ সংসাৰ — Akand Enterprise (Multi-Device Google Sheets Sync)\n// Paste this entire script into Extensions -> Apps Script in your Google Sheet,\n// then Deploy -> New deployment -> Web app (Execute as: Me, Who has access: Anyone).\n\nconst DATA_SHEET = 'AGS_JSON_Store';\nconst SUMMARY_SHEET = 'Customers_Summary';\nconst USERS_STORE_SHEET = 'AGS_Users_Store';\nconst USERS_SUMMARY_SHEET = 'Staff_Users';\nconst DEVICES_STORE_SHEET = 'AGS_Devices_Store';\nconst DEVICES_SUMMARY_SHEET = 'Registered_Devices';\nconst PURCHASES_STORE_SHEET = 'AGS_Purchases_Store';\nconst PURCHASES_SUMMARY_SHEET = 'Purchases_Log';\nconst SALES_STORE_SHEET = 'AGS_Sales_Store';\nconst SALES_SUMMARY_SHEET = 'Sales_Log';\nconst CELL_CHUNK_SIZE = 45000;\n\nfunction parseIsoTime(val) {\n  if (!val) return 0;\n  var t = Date.parse(val);\n  return isNaN(t) ? 0 : t;\n}\n\nfunction safeJsonParse(raw, fallback) {\n  if (!raw || typeof raw !== 'string') return fallback;\n  try {\n    return JSON.parse(raw);\n  } catch (e) {\n    return fallback;\n  }\n}\n\nfunction readJsonPayload(sheet) {\n  if (!sheet) return [];\n  var lastRow = sheet.getLastRow();\n  if (lastRow < 2) return [];\n  var values = sheet.getRange(2, 1, lastRow - 1, 1).getValues();\n  var joined = values.map(function(r) { return r[0] ? String(r[0]) : ''; }).join('');\n  var parsed = safeJsonParse(joined, []);\n  return Array.isArray(parsed) ? parsed : [];\n}\n\nfunction writeJsonPayload(sheet, items, meta) {\n  var json = JSON.stringify(items || []);\n  var lastRow = sheet.getLastRow();\n  if (lastRow >= 2) {\n    sheet.getRange(2, 1, lastRow - 1, 1).clearContent();\n  }\n  var chunks = [];\n  for (var i = 0; i < json.length; i += CELL_CHUNK_SIZE) {\n    chunks.push([json.slice(i, i + CELL_CHUNK_SIZE)]);\n  }\n  if (chunks.length === 0) {\n    chunks.push(['[]']);\n  }\n  sheet.getRange(2, 1, chunks.length, 1).setValues(chunks);\n  if (meta) {\n    sheet.getRange('B2').setValue(JSON.stringify(meta));\n  }\n}\n\nfunction ensureStoreSheet(ss, sheetName, headers) {\n  var sh = ss.getSheetByName(sheetName);\n  if (!sh) {\n    sh = ss.insertSheet(sheetName);\n    sh.getRange(1, 1, 1, headers.length).setValues([headers]);\n  }\n  return sh;\n}\n\nfunction mergeRecordsById(existingList, incomingList, deletedIds) {\n  var deletedMap = {};\n  (deletedIds || []).forEach(function(id) {\n    if (id) deletedMap[String(id)] = true;\n  });\n\n  var byId = {};\n  var order = [];\n\n  function upsert(item, preferOnTie) {\n    if (!item || !item.id || deletedMap[String(item.id)]) return;\n    var key = String(item.id);\n    if (!byId[key]) {\n      byId[key] = item;\n      order.push(key);\n      return;\n    }\n    var cur = byId[key];\n    var curTs = parseIsoTime(cur.updatedAt || cur.createdAt);\n    var nextTs = parseIsoTime(item.updatedAt || item.createdAt);\n    if (nextTs > curTs || (preferOnTie && nextTs === curTs)) {\n      byId[key] = item;\n    }\n  }\n\n  (existingList || []).forEach(function(c) { upsert(c, false); });\n  (incomingList || []).forEach(function(c) { upsert(c, true); });\n\n  return order.map(function(k) { return byId[k]; }).filter(Boolean);\n}\n\nfunction normalizeMobileStr(val) {\n  var d = String(val || '').replace(/\\D/g, '');\n  if (d.length > 10 && d.indexOf('91') === 0) return d.slice(-10);\n  return d;\n}\n\nfunction isUserLockedFlag(u) {\n  if (!u) return false;\n  return u.isLocked === true || String(u.status || '').toLowerCase() === 'locked';\n}\n\nfunction getPaymentFallbackKeyServer(item) {\n  var instNo = String(item.installmentNo !== undefined && item.installmentNo !== null ? item.installmentNo : (item.index !== undefined && item.index !== null ? item.index : '')).trim();\n  var datePart = String(item.paymentDate || item.date || item.paidDate || '').trim();\n  var amtPart = String(Math.round((Number(item.amount) || 0) * 100) / 100);\n  var collectorPart = String(item.collectedBy || '').trim().toLowerCase();\n  return 'FB_' + instNo + '|' + datePart + '|' + amtPart + '|' + collectorPart;\n}\n\nfunction mergePaymentArrays(listA, listB) {\n  var byPid = {};\n  var order = [];\n\n  function upsertPay(item, preferOnTie) {\n    if (!item) return;\n    var explicitPid = String(item.paymentId || item.id || '').trim();\n    var pid = explicitPid || getPaymentFallbackKeyServer(item);\n    var normalized = {};\n    Object.keys(item).forEach(function(k) { normalized[k] = item[k]; });\n    normalized.id = normalized.id || pid;\n    normalized.paymentId = pid;\n\n    if (!byPid[pid]) {\n      byPid[pid] = normalized;\n      order.push(pid);\n      return;\n    }\n    var cur = byPid[pid];\n    var curTs = parseIsoTime(cur.updatedAt || cur.createdAt || cur.paidAtISO);\n    var nextTs = parseIsoTime(normalized.updatedAt || normalized.createdAt || normalized.paidAtISO);\n    if (nextTs > curTs) {\n      byPid[pid] = normalized;\n    } else if (nextTs === curTs) {\n      // On timestamp tie, prefer deleted tombstone so deletions stick across devices\n      if (normalized.deleted === true && cur.deleted !== true) {\n        byPid[pid] = normalized;\n      } else if (preferOnTie && cur.deleted !== true) {\n        byPid[pid] = normalized;\n      }\n    }\n  }\n\n  (listA || []).forEach(function(p) { upsertPay(p, false); });\n  (listB || []).forEach(function(p) { upsertPay(p, true); });\n\n  return order.map(function(k) { return byPid[k]; }).sort(function(a, b) {\n    var tA = parseIsoTime(a.paidAtISO || a.createdAt || a.date);\n    var tB = parseIsoTime(b.paidAtISO || b.createdAt || b.date);\n    return tA - tB;\n  });\n}\n\nfunction mergeInstallmentArrays(preferredList, otherList) {\n  var byIdx = {};\n  var order = [];\n  function upsertInst(inst, isPreferred) {\n    if (!inst || inst.index === undefined || inst.index === null) return;\n    var key = String(inst.index);\n    if (!byIdx[key]) {\n      byIdx[key] = inst;\n      order.push(Number(inst.index));\n      return;\n    }\n    var cur = byIdx[key];\n    var curTs = parseIsoTime(cur.updatedAt || cur.paidAtISO);\n    var nextTs = parseIsoTime(inst.updatedAt || inst.paidAtISO);\n    if (nextTs > curTs) {\n      byIdx[key] = inst;\n    } else if (nextTs === curTs) {\n      if (cur.status !== 'PAID' && inst.status === 'PAID') {\n        byIdx[key] = inst;\n      } else if (isPreferred && cur.status === inst.status) {\n        byIdx[key] = inst;\n      }\n    }\n  }\n  (otherList || []).forEach(function(i) { upsertInst(i, false); });\n  (preferredList || []).forEach(function(i) { upsertInst(i, true); });\n  order.sort(function(a, b) { return a - b; });\n  return order.map(function(idx) { return byIdx[String(idx)]; });\n}\n\nfunction mergeCustomersForServer(existingList, incomingList, deletedIds) {\n  var deletedMap = {};\n  (deletedIds || []).forEach(function(id) {\n    if (id) deletedMap[String(id)] = true;\n  });\n\n  var byId = {};\n  var order = [];\n\n  function upsertCustomer(item) {\n    if (!item || !item.id || deletedMap[String(item.id)]) return;\n    var key = String(item.id);\n    if (!byId[key]) {\n      byId[key] = item;\n      order.push(key);\n      return;\n    }\n    var cur = byId[key];\n    var curTs = parseIsoTime(cur.updatedAt || cur.createdAt);\n    var nextTs = parseIsoTime(item.updatedAt || item.createdAt);\n    var mergedHistory = mergePaymentArrays(cur.historicalPayments, item.historicalPayments);\n    if (nextTs >= curTs) {\n      var merged = {};\n      Object.keys(item).forEach(function(k) { merged[k] = item[k]; });\n      merged.installments = mergeInstallmentArrays(item.installments, cur.installments);\n      merged.historicalPayments = mergedHistory;\n      byId[key] = merged;\n    } else {\n      var kept = {};\n      Object.keys(cur).forEach(function(k) { kept[k] = cur[k]; });\n      kept.installments = mergeInstallmentArrays(cur.installments, item.installments);\n      kept.historicalPayments = mergedHistory;\n      byId[key] = kept;\n    }\n  }\n\n  (existingList || []).forEach(upsertCustomer);\n  (incomingList || []).forEach(upsertCustomer);\n\n  return order.map(function(k) { return byId[k]; }).filter(Boolean);\n}\n\nfunction mergeUsersForServer(existingList, incomingList, deletedIds) {\n  var rawMerged = mergeRecordsById(existingList, incomingList, deletedIds);\n  var byMobile = {};\n  var noMobile = [];\n\n  rawMerged.forEach(function(u) {\n    if (!u || !u.id) return;\n    var locked = isUserLockedFlag(u);\n    var normalized = {};\n    Object.keys(u).forEach(function(k) { normalized[k] = u[k]; });\n    normalized.isLocked = locked;\n    normalized.status = locked ? 'locked' : 'active';\n    var mob = normalizeMobileStr(u.mobile);\n    if (!mob) {\n      noMobile.push(normalized);\n      return;\n    }\n    normalized.mobile = mob;\n    if (!byMobile[mob]) {\n      byMobile[mob] = normalized;\n      return;\n    }\n    var cur = byMobile[mob];\n    var curTs = parseIsoTime(cur.updatedAt || cur.createdAt);\n    var nextTs = parseIsoTime(normalized.updatedAt || normalized.createdAt);\n    if (nextTs > curTs) {\n      if (!normalized.displayPassword && cur.displayPassword) normalized.displayPassword = cur.displayPassword;\n      byMobile[mob] = normalized;\n    } else if (nextTs === curTs) {\n      var pickLocked = isUserLockedFlag(normalized) || isUserLockedFlag(cur);\n      var pref = (isUserLockedFlag(normalized) && !isUserLockedFlag(cur))\n        ? normalized\n        : (normalized.role === 'ADMIN' && cur.role !== 'ADMIN' ? normalized : cur);\n      pref.isLocked = pickLocked;\n      pref.status = pickLocked ? 'locked' : 'active';\n      if (!pref.displayPassword) pref.displayPassword = normalized.displayPassword || cur.displayPassword || '';\n      byMobile[mob] = pref;\n    } else if (!cur.displayPassword && normalized.displayPassword) {\n      cur.displayPassword = normalized.displayPassword;\n    }\n  });\n\n  var out = [];\n  Object.keys(byMobile).forEach(function(m) { out.push(byMobile[m]); });\n  return out.concat(noMobile);\n}\n\nfunction checkActorBlocked(users, devices, actorMobile, actorDeviceId) {\n  var cleanDev = String(actorDeviceId || '').trim();\n  if (cleanDev) {\n    for (var i = 0; i < (devices || []).length; i++) {\n      var dev = devices[i];\n      if (dev && String(dev.deviceId || dev.id || '').trim() === cleanDev && dev.deviceStatus === 'blocked') {\n        return { blocked: true, reason: 'This device (' + cleanDev + ') has been blocked by Admin.' };\n      }\n    }\n  }\n  var cleanMob = normalizeMobileStr(actorMobile);\n  if (cleanMob) {\n    for (var j = 0; j < (users || []).length; j++) {\n      var u = users[j];\n      if (u && normalizeMobileStr(u.mobile) === cleanMob && isUserLockedFlag(u)) {\n        return { blocked: true, reason: 'Account locked by Admin (' + (u.name || cleanMob) + ').' };\n      }\n    }\n  }\n  return { blocked: false, reason: '' };\n}\n\nfunction mergeDeviceHeartbeat(existingDevices, hb) {\n  if (!hb || !hb.deviceId) return existingDevices || [];\n  var list = (existingDevices || []).slice();\n  var targetId = String(hb.deviceId).trim();\n  var nowIso = new Date().toISOString();\n  var foundIdx = -1;\n  for (var i = 0; i < list.length; i++) {\n    if (list[i] && String(list[i].deviceId || list[i].id || '').trim() === targetId) {\n      foundIdx = i;\n      break;\n    }\n  }\n  if (foundIdx >= 0) {\n    var cur = list[foundIdx];\n    list[foundIdx] = {\n      id: targetId,\n      deviceId: targetId,\n      deviceLabel: hb.deviceLabel || cur.deviceLabel || 'Web Device',\n      userId: hb.userId || cur.userId || '',\n      userMobile: hb.userMobile || cur.userMobile || '',\n      userName: hb.userName || cur.userName || '',\n      lastSeen: hb.lastSeen || nowIso,\n      deviceStatus: cur.deviceStatus === 'blocked' ? 'blocked' : 'active',\n      blockedAt: cur.blockedAt || '',\n      blockedBy: cur.blockedBy || '',\n      createdAt: cur.createdAt || nowIso,\n      updatedAt: cur.updatedAt || nowIso\n    };\n  } else {\n    list.push({\n      id: targetId,\n      deviceId: targetId,\n      deviceLabel: hb.deviceLabel || 'Web Device',\n      userId: hb.userId || '',\n      userMobile: hb.userMobile || '',\n      userName: hb.userName || '',\n      lastSeen: hb.lastSeen || nowIso,\n      deviceStatus: 'active',\n      createdAt: nowIso,\n      updatedAt: nowIso\n    });\n  }\n  return list;\n}\n\nfunction doGet(e) {\n  try {\n    var ss = SpreadsheetApp.getActiveSpreadsheet();\n    var sheet = ss.getSheetByName(DATA_SHEET);\n    var meta = {};\n    if (sheet) {\n      meta = safeJsonParse(String(sheet.getRange('B2').getValue() || ''), {});\n    }\n    var users = readJsonPayload(ss.getSheetByName(USERS_STORE_SHEET));\n    var devices = readJsonPayload(ss.getSheetByName(DEVICES_STORE_SHEET));\n\n    var params = (e && e.parameter) ? e.parameter : {};\n    var authCheck = checkActorBlocked(users, devices, params.userMobile, params.deviceId);\n    if (authCheck.blocked) {\n      return jsonResponse({\n        ok: true,\n        accessDenied: true,\n        deniedReason: authCheck.reason,\n        customers: [],\n        users: users,\n        devices: devices,\n        purchases: [],\n        sales: [],\n        updatedAt: meta.updatedAt || null,\n        deviceLabel: meta.deviceLabel || '',\n        ownerPin: ''\n      });\n    }\n\n    var customers = readJsonPayload(sheet);\n    var purchases = readJsonPayload(ss.getSheetByName(PURCHASES_STORE_SHEET));\n    var sales = readJsonPayload(ss.getSheetByName(SALES_STORE_SHEET));\n\n    return jsonResponse({\n      ok: true,\n      customers: customers,\n      users: users,\n      devices: devices,\n      purchases: purchases,\n      sales: sales,\n      updatedAt: meta.updatedAt || null,\n      deviceLabel: meta.deviceLabel || '',\n      ownerPin: meta.ownerPin || ''\n    });\n  } catch (err) {\n    return jsonResponse({ ok: false, error: err.toString() });\n  }\n}\n\nfunction doPost(e) {\n  var lock = LockService.getScriptLock();\n  try {\n    lock.waitLock(15000);\n    var rawBody = (e && e.postData && e.postData.contents) ? e.postData.contents : '{}';\n    var body = safeJsonParse(rawBody, {});\n\n    var ss = SpreadsheetApp.getActiveSpreadsheet();\n\n    var usersSheetEarly = ensureStoreSheet(ss, USERS_STORE_SHEET, ['USERS_JSON', 'META']);\n    var existingUsersEarly = readJsonPayload(usersSheetEarly);\n    var devicesSheetEarly = ensureStoreSheet(ss, DEVICES_STORE_SHEET, ['DEVICES_JSON', 'META']);\n    var existingDevicesEarly = readJsonPayload(devicesSheetEarly);\n\n    // Block all writes if caller device is blocked or user is locked\n    var postAuth = checkActorBlocked(\n      existingUsersEarly,\n      existingDevicesEarly,\n      body.actorMobile,\n      body.actorDeviceId\n    );\n    if (postAuth.blocked) {\n      return jsonResponse({\n        ok: false,\n        accessDenied: true,\n        deniedReason: postAuth.reason,\n        error: postAuth.reason\n      });\n    }\n\n    // Handle lightweight heartbeat-only POSTs without mutating business sheets\n    if (body.action === 'heartbeat' && body.deviceHeartbeat) {\n      var hbDevices = mergeDeviceHeartbeat(existingDevicesEarly, body.deviceHeartbeat);\n      var hbMeta = { updatedAt: new Date().toISOString(), deviceLabel: body.deviceLabel || 'Web Device' };\n      writeJsonPayload(devicesSheetEarly, hbDevices, hbMeta);\n      writeDevicesSummarySheet(ss, hbDevices);\n      return jsonResponse({ ok: true, devices: hbDevices, users: existingUsersEarly });\n    }\n\n    var incomingCustomers = Array.isArray(body.customers) ? body.customers : [];\n    var deletedCustomerIds = Array.isArray(body.deletedIds) ? body.deletedIds : [];\n\n    var hasUsersField = Array.isArray(body.users);\n    var incomingUsers = hasUsersField ? body.users : [];\n    var deletedUserIds = Array.isArray(body.deletedUserIds) ? body.deletedUserIds : [];\n\n    var hasDevicesField = Array.isArray(body.devices);\n    var incomingDevices = hasDevicesField ? body.devices : [];\n    var deletedDeviceIds = Array.isArray(body.deletedDeviceIds) ? body.deletedDeviceIds : [];\n\n    var hasPurchasesField = Array.isArray(body.purchases);\n    var incomingPurchases = hasPurchasesField ? body.purchases : [];\n    var deletedPurchaseIds = Array.isArray(body.deletedPurchaseIds) ? body.deletedPurchaseIds : [];\n\n    var hasSalesField = Array.isArray(body.sales);\n    var incomingSales = hasSalesField ? body.sales : [];\n    var deletedSaleIds = Array.isArray(body.deletedSaleIds) ? body.deletedSaleIds : [];\n\n    var meta = {\n      updatedAt: body.updatedAt || new Date().toISOString(),\n      deviceLabel: body.deviceLabel || 'Unknown Device',\n      ownerPin: body.ownerPin || ''\n    };\n\n    // 1. Customers Store & Summary (union-merge payments by paymentId)\n    var dataSheet = ensureStoreSheet(ss, DATA_SHEET, ['JSON_PAYLOAD', 'META']);\n    var existingCustomers = readJsonPayload(dataSheet);\n    var customers = mergeCustomersForServer(existingCustomers, incomingCustomers, deletedCustomerIds);\n    writeJsonPayload(dataSheet, customers, meta);\n\n    var sumSheet = ss.getSheetByName(SUMMARY_SHEET) || ss.insertSheet(SUMMARY_SHEET);\n    sumSheet.clearContents();\n    var cRows = [[\n      'Loan Code', 'Customer Name', 'Phone', 'Aadhaar Number', 'Village', 'Product',\n      'Loan Start Date', 'Frequency', 'Package Total', 'Down Payment',\n      'Paid EMIs', 'Remaining Due', 'Updated By Device',\n      'Total Paid (Excl Down)', 'Payments Count', 'CIBIL Score', 'Last Reconciled'\n    ]];\n    customers.forEach(function(c) {\n      var dedupInst = mergeInstallmentArrays(c.installments || [], []);\n      var dedupHist = mergePaymentArrays(c.historicalPayments || [], []).filter(function(h) {\n        return h && !h.deleted;\n      });\n      var paidEmiCount = dedupInst.filter(function(i) { return i.status === 'PAID'; }).length;\n      var emiPaid = dedupInst.reduce(function(acc, i) {\n        return i.status === 'PAID' ? acc + (Number(i.paidBaseAmount !== undefined ? i.paidBaseAmount : i.amount) || 0) : acc;\n      }, 0);\n      var histPaid = dedupHist.reduce(function(acc, h) {\n        return acc + (Number(h.amount) || 0);\n      }, 0);\n      var totalLoanPaid = emiPaid + histPaid;\n      var netLoan = (typeof c.netLoanPrincipal === 'number' && !isNaN(c.netLoanPrincipal))\n        ? Math.max(0, c.netLoanPrincipal)\n        : Math.max(0, (Number(c.packageTotal) || 0) - (Number(c.downPayment) || 0));\n      var remaining = Math.max(0, netLoan - totalLoanPaid);\n      var activePayCount = paidEmiCount + dedupHist.length;\n      cRows.push([\n        String(c.customerCode || ''),\n        String(c.fullName || ''),\n        String(c.phone || ''),\n        String(c.aadhaarNumber || ''),\n        String(c.village || ''),\n        String(c.productName || ''),\n        String(c.registrationDate || ''),\n        String(c.frequency || ''),\n        Number(c.packageTotal) || 0,\n        Number(c.downPayment) || 0,\n        paidEmiCount + '/' + dedupInst.length,\n        remaining,\n        String(meta.deviceLabel || ''),\n        totalLoanPaid,\n        activePayCount,\n        c.cibilScore !== undefined ? Number(c.cibilScore) : '',\n        String(c.lastReconciledAt || '')\n      ]);\n    });\n    if (cRows.length > 1) {\n      sumSheet.getRange(2, 1, cRows.length - 1, 7).setNumberFormat('@');\n    }\n    sumSheet.getRange(1, 1, cRows.length, cRows[0].length).setValues(cRows);\n\n    // 2. Staff Users Store & Readable Summary (deduplicated by mobile, never writes passwords to Staff_Users tab)\n    var usersSheet = ensureStoreSheet(ss, USERS_STORE_SHEET, ['USERS_JSON', 'META']);\n    var existingUsers = readJsonPayload(usersSheet);\n    var users = hasUsersField || deletedUserIds.length > 0\n      ? mergeUsersForServer(existingUsers, incomingUsers, deletedUserIds)\n      : existingUsers;\n    if (hasUsersField || deletedUserIds.length > 0) {\n      writeJsonPayload(usersSheet, users, meta);\n      var uSumSheet = ss.getSheetByName(USERS_SUMMARY_SHEET) || ss.insertSheet(USERS_SUMMARY_SHEET);\n      uSumSheet.clearContents();\n      var uRows = [['Name', 'Mobile', 'Role', 'Status', 'Admin', 'Margin', 'Purchase/Sales', 'Updated At']];\n      users.forEach(function(u) {\n        var p = u.permissions || {};\n        uRows.push([\n          String(u.name || ''),\n          String(u.mobile || ''),\n          String(u.role || 'COLLECTOR'),\n          isUserLockedFlag(u) ? 'LOCKED' : 'ACTIVE',\n          p.canAdminPanel ? 'YES' : 'NO',\n          p.canMarginSheet ? 'YES' : 'NO',\n          p.canPurchaseSales ? 'YES' : 'NO',\n          String(u.updatedAt || '')\n        ]);\n      });\n      if (uRows.length > 1) {\n        uSumSheet.getRange(2, 2, uRows.length - 1, 1).setNumberFormat('@');\n      }\n      uSumSheet.getRange(1, 1, uRows.length, uRows[0].length).setValues(uRows);\n    }\n\n    // 3. Purchases Store & Readable Log\n    var purchSheet = ensureStoreSheet(ss, PURCHASES_STORE_SHEET, ['PURCHASES_JSON', 'META']);\n    var existingPurchases = readJsonPayload(purchSheet);\n    var purchases = hasPurchasesField || deletedPurchaseIds.length > 0\n      ? mergeRecordsById(existingPurchases, incomingPurchases, deletedPurchaseIds)\n      : existingPurchases;\n    if (hasPurchasesField || deletedPurchaseIds.length > 0) {\n      writeJsonPayload(purchSheet, purchases, meta);\n      var pSumSheet = ss.getSheetByName(PURCHASES_SUMMARY_SHEET) || ss.insertSheet(PURCHASES_SUMMARY_SHEET);\n      pSumSheet.clearContents();\n      var pRows = [['Date', 'Supplier / Source', 'Items', 'Quantity', 'Unit Price', 'Total Amount', 'Recorded By', 'Note']];\n      purchases.forEach(function(p) {\n        pRows.push([\n          String(p.date || ''),\n          String(p.supplier || ''),\n          String(p.items || ''),\n          Number(p.quantity) || 0,\n          Number(p.unitPrice) || 0,\n          Number(p.totalAmount) || 0,\n          String(p.recordedBy || ''),\n          String(p.note || '')\n        ]);\n      });\n      if (pRows.length > 1) {\n        pSumSheet.getRange(2, 1, pRows.length - 1, 3).setNumberFormat('@');\n      }\n      pSumSheet.getRange(1, 1, pRows.length, pRows[0].length).setValues(pRows);\n    }\n\n    // 4. Sales Store & Readable Log\n    var salesSheet = ensureStoreSheet(ss, SALES_STORE_SHEET, ['SALES_JSON', 'META']);\n    var existingSales = readJsonPayload(salesSheet);\n    var sales = hasSalesField || deletedSaleIds.length > 0\n      ? mergeRecordsById(existingSales, incomingSales, deletedSaleIds)\n      : existingSales;\n    if (hasSalesField || deletedSaleIds.length > 0) {\n      writeJsonPayload(salesSheet, sales, meta);\n      var sSumSheet = ss.getSheetByName(SALES_SUMMARY_SHEET) || ss.insertSheet(SALES_SUMMARY_SHEET);\n      sSumSheet.clearContents();\n      var sRows = [['Date', 'Item / Description', 'Customer', 'Payment Mode', 'Amount', 'Recorded By', 'Note']];\n      sales.forEach(function(s) {\n        sRows.push([\n          String(s.date || ''),\n          String(s.itemDescription || ''),\n          String(s.customerName || ''),\n          String(s.paymentMode || 'CASH'),\n          Number(s.amount) || 0,\n          String(s.recordedBy || ''),\n          String(s.note || '')\n        ]);\n      });\n      if (sRows.length > 1) {\n        sSumSheet.getRange(2, 1, sRows.length - 1, 4).setNumberFormat('@');\n      }\n      sSumSheet.getRange(1, 1, sRows.length, sRows[0].length).setValues(sRows);\n    }\n\n    // 5. Devices Store & Readable Summary\n    var devices = hasDevicesField || deletedDeviceIds.length > 0\n      ? mergeRecordsById(existingDevicesEarly, incomingDevices, deletedDeviceIds)\n      : existingDevicesEarly;\n    if (body.deviceHeartbeat) {\n      devices = mergeDeviceHeartbeat(devices, body.deviceHeartbeat);\n    }\n    if (hasDevicesField || deletedDeviceIds.length > 0 || body.deviceHeartbeat) {\n      writeJsonPayload(devicesSheetEarly, devices, meta);\n      writeDevicesSummarySheet(ss, devices);\n    }\n\n    return jsonResponse({\n      ok: true,\n      count: customers.length,\n      customers: customers,\n      users: users,\n      devices: devices,\n      purchases: purchases,\n      sales: sales,\n      updatedAt: meta.updatedAt,\n      deviceLabel: meta.deviceLabel\n    });\n  } catch (err) {\n    return jsonResponse({ ok: false, error: err.toString() });\n  } finally {\n    try { lock.releaseLock(); } catch (ignore) {}\n  }\n}\n\nfunction writeDevicesSummarySheet(ss, devices) {\n  var dSumSheet = ss.getSheetByName(DEVICES_SUMMARY_SHEET) || ss.insertSheet(DEVICES_SUMMARY_SHEET);\n  dSumSheet.clearContents();\n  var dRows = [['Device ID', 'Device Label', 'User Name', 'User Mobile', 'Status', 'Last Seen', 'Updated At']];\n  (devices || []).forEach(function(d) {\n    dRows.push([\n      String(d.deviceId || d.id || ''),\n      String(d.deviceLabel || ''),\n      String(d.userName || ''),\n      String(d.userMobile || ''),\n      String(d.deviceStatus || 'active').toUpperCase(),\n      String(d.lastSeen || ''),\n      String(d.updatedAt || '')\n    ]);\n  });\n  if (dRows.length > 1) {\n    dSumSheet.getRange(2, 1, dRows.length - 1, 4).setNumberFormat('@');\n  }\n  dSumSheet.getRange(1, 1, dRows.length, dRows[0].length).setValues(dRows);\n}\n\nfunction jsonResponse(obj) {\n  return ContentService\n    .createTextOutput(JSON.stringify(obj))\n    .setMimeType(ContentService.MimeType.JSON);\n}\n"
 						})]
 					})]
 				})]
@@ -25245,7 +25985,7 @@ var PrintDocumentsModal = ({ isOpen, docType, customer, receiptInstallmentIndex,
 							}, inst.index);
 						}) })]
 					}),
-					(customer.historicalPayments?.length || 0) > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					(customer.historicalPayments || []).some((h) => h && !h.deleted) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "mt-4",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h4", {
 							className: "text-[10.5px] font-bold uppercase tracking-wide text-indigo-900 mb-1",
@@ -26497,7 +27237,7 @@ var PrintDocumentsModal = ({ isOpen, docType, customer, receiptInstallmentIndex,
 							}, inst.index);
 						}) })]
 					}),
-					(customer.historicalPayments?.length || 0) > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					(customer.historicalPayments || []).some((h) => h && !h.deleted) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "mt-4",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h4", {
 							className: "text-[10.5px] font-bold uppercase tracking-wide text-indigo-900 mb-1",
@@ -27108,28 +27848,31 @@ var StatementsView = ({ customers, isOwnerUnlocked, onOpenOwnerPin, onOpenPrintP
 					totalPenaltyWaived += wAmt;
 				}
 			}
-			for (const hp of c.historicalPayments || []) if (hp.date >= fromDate && hp.date <= toDate) {
-				const ts = Date.parse(buildLocalPaidAtISO(hp.date, hp.time)) || 0;
-				collectionsWithTs.push({
-					ts,
-					row: {
-						id: `${c.id}-hist-${hp.id}`,
-						date: hp.date,
-						dateTimeDisplay: hp.dateTimeDisplay || formatDateDDMMYYYY(hp.date),
-						customerCode: c.customerCode,
-						customerName: c.fullName,
-						phone: c.phone,
-						productName: c.productName,
-						typeLabel: "Recorded Payment",
-						baseAmount: hp.amount,
-						penaltyAmount: 0,
-						waivedAmount: 0,
-						totalReceived: hp.amount,
-						mode: hp.paymentMode || "CASH",
-						collectedBy: hp.collectedBy || "—"
-					}
-				});
-				totalCollectedAmount += hp.amount;
+			for (const hp of c.historicalPayments || []) {
+				if (!hp || hp.deleted) continue;
+				if (hp.date >= fromDate && hp.date <= toDate) {
+					const ts = Date.parse(buildLocalPaidAtISO(hp.date, hp.time)) || 0;
+					collectionsWithTs.push({
+						ts,
+						row: {
+							id: `${c.id}-hist-${hp.paymentId || hp.id}`,
+							date: hp.date,
+							dateTimeDisplay: hp.dateTimeDisplay || formatDateDDMMYYYY(hp.date),
+							customerCode: c.customerCode,
+							customerName: c.fullName,
+							phone: c.phone,
+							productName: c.productName,
+							typeLabel: "Recorded Payment",
+							baseAmount: hp.amount,
+							penaltyAmount: 0,
+							waivedAmount: 0,
+							totalReceived: hp.amount,
+							mode: hp.paymentMode || "CASH",
+							collectedBy: hp.collectedBy || "—"
+						}
+					});
+					totalCollectedAmount += hp.amount;
+				}
 			}
 		}
 		disbursements.sort((a, b) => b.customer.registrationDate.localeCompare(a.customer.registrationDate));
@@ -27662,7 +28405,7 @@ var StatementsView = ({ customers, isOwnerUnlocked, onOpenOwnerPin, onOpenPrintP
 	});
 };
 // src/components/AuthGateScreen.tsx
-var AuthGateScreen = ({ users, devices, currentDeviceId, syncSettings, isSyncing, lockedNotice, onSaveSyncUrlAndPull, onCreateInitialAdmin, onLoginSuccess, onBlockedByLock }) => {
+var AuthGateScreen = ({ users, devices, currentDeviceId, syncSettings, isSyncing, initialCloudCheckState, lockedNotice, onRetryCloudCheck, onSaveSyncUrlAndPull, onCreateInitialAdmin, onLoginSuccess, onBlockedByLock }) => {
 	const [step, setStep] = (0, import_react.useState)("MOBILE");
 	const [mobileInput, setMobileInput] = (0, import_react.useState)("");
 	const [verifiedUser, setVerifiedUser] = (0, import_react.useState)(null);
@@ -27680,6 +28423,8 @@ var AuthGateScreen = ({ users, devices, currentDeviceId, syncSettings, isSyncing
 	const [cloudStatus, setCloudStatus] = (0, import_react.useState)("");
 	const hasAnyUsers = users.length > 0;
 	const isCloudConnected = Boolean(syncSettings.webAppUrl.trim());
+	const isCheckingCloudUsers = !hasAnyUsers && isCloudConnected && initialCloudCheckState === "CHECKING";
+	const isCloudCheckFailed = !hasAnyUsers && isCloudConnected && initialCloudCheckState === "OFFLINE_OR_ERROR";
 	const handleConnectCloudFromLogin = async (e) => {
 		e.preventDefault();
 		setErrorMsg("");
@@ -27742,8 +28487,8 @@ var AuthGateScreen = ({ users, devices, currentDeviceId, syncSettings, isSyncing
 			setErrorMsg("Mobile Number not registered or inactive. Contact Admin.");
 			return;
 		}
-		if (found.isLocked) {
-			const msg = `Account locked for ${found.name} (${found.mobile}). Cached data on this device has been wiped.`;
+		if (isUserAccountLocked(found)) {
+			const msg = `Account locked by Admin (${found.name} · ${found.mobile}). Cached data on this device has been wiped.`;
 			onBlockedByLock(msg);
 			setErrorMsg(msg);
 			return;
@@ -27789,8 +28534,8 @@ var AuthGateScreen = ({ users, devices, currentDeviceId, syncSettings, isSyncing
 			setErrorMsg(msg);
 			return;
 		}
-		if (latestUser.isLocked) {
-			const msg = `Account locked for ${latestUser.name}. Access blocked and cached data cleared.`;
+		if (isUserAccountLocked(latestUser)) {
+			const msg = `Account locked by Admin (${latestUser.name}). Access blocked and cached data cleared.`;
 			setVerifiedUser(null);
 			setStep("MOBILE");
 			onBlockedByLock(msg);
@@ -27891,7 +28636,7 @@ var AuthGateScreen = ({ users, devices, currentDeviceId, syncSettings, isSyncing
 							className: "flex items-center gap-2",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, { className: "w-4 h-4 text-amber-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 								className: "text-sm font-bold",
-								children: hasAnyUsers ? step === "MOBILE" ? "Staff & Owner Login (Step 1 of 2)" : "Verify Password (Step 2 of 2)" : setupMode === "ADMIN_SETUP" ? "First-Time Admin Account Setup" : "Connect Cloud Sync (Other Devices)"
+								children: hasAnyUsers ? step === "MOBILE" ? "Staff & Owner Login (Step 1 of 2)" : "Verify Password (Step 2 of 2)" : isCheckingCloudUsers ? "Checking Cloud Accounts..." : isCloudCheckFailed ? "Waiting for Cloud Sync" : setupMode === "ADMIN_SETUP" ? "First-Time Admin Account Setup" : "Connect Cloud Sync (Other Devices)"
 							})]
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 							type: "button",
@@ -28044,6 +28789,39 @@ var AuthGateScreen = ({ users, devices, currentDeviceId, syncSettings, isSyncing
 										disabled: verifyingRemote,
 										className: "w-full inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-950 px-4 py-3 text-sm font-bold text-white hover:bg-indigo-900 disabled:opacity-60 transition-colors cursor-pointer",
 										children: verifyingRemote ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: "w-4 h-4 animate-spin" }), "Signing in..."] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldCheck, { className: "w-4 h-4 text-amber-400" }), "Login to Workspace"] })
+									})
+								]
+							}) : isCheckingCloudUsers ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "py-8 text-center space-y-3",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: "w-7 h-7 animate-spin text-indigo-900 mx-auto" }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "text-sm font-bold text-indigo-950",
+										children: "Checking existing accounts in Google Sheets..."
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "text-xs text-slate-500",
+										children: "Please wait while we verify your Admin & Staff roster before showing login or setup."
+									})
+								]
+							}) : isCloudCheckFailed ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "py-5 text-center space-y-3",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TriangleAlert, { className: "w-7 h-7 text-amber-600 mx-auto" }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "text-sm font-bold text-slate-900",
+										children: "Could not check Google Sheets accounts yet"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "text-xs text-slate-600 leading-relaxed",
+										children: "Admin Setup is paused so we never create a duplicate Admin account while offline or before the cloud responds."
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: onRetryCloudCheck,
+										disabled: isSyncing,
+										className: "inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-950 px-4 py-2.5 text-xs font-bold text-amber-300 hover:bg-indigo-900 disabled:opacity-60 cursor-pointer",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `w-3.5 h-3.5 ${isSyncing ? "animate-spin" : ""}` }), "Retry Cloud Check"]
 									})
 								]
 							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -28974,11 +29752,40 @@ var AdminPanelView = ({ users, devices, currentUserId, currentDeviceId, queuedOf
 	const [deleteTargetUser, setDeleteTargetUser] = (0, import_react.useState)(null);
 	const [lockTargetUser, setLockTargetUser] = (0, import_react.useState)(null);
 	const [blockTargetDevice, setBlockTargetDevice] = (0, import_react.useState)(null);
-	const activeCount = users.filter((u) => !u.isLocked).length;
-	const lockedCount = users.filter((u) => u.isLocked).length;
+	const [revealedPasswordIds, setRevealedPasswordIds] = (0, import_react.useState)({});
+	const [showFormPassword, setShowFormPassword] = (0, import_react.useState)(false);
+	const [copiedUserId, setCopiedUserId] = (0, import_react.useState)(null);
+	const toggleRevealPassword = (userId) => {
+		setRevealedPasswordIds((prev) => ({
+			...prev,
+			[userId]: !prev[userId]
+		}));
+	};
+	const handleCopyCredentials = async (u) => {
+		const text = u.displayPassword ? `Name: ${u.name}\nMobile: ${u.mobile}\nPassword: ${u.displayPassword}` : `Name: ${u.name}\nMobile: ${u.mobile}`;
+		try {
+			if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(text);
+			else {
+				const ta = document.createElement("textarea");
+				ta.value = text;
+				ta.style.position = "fixed";
+				ta.style.opacity = "0";
+				document.body.appendChild(ta);
+				ta.select();
+				document.execCommand("copy");
+				document.body.removeChild(ta);
+			}
+			setCopiedUserId(u.id);
+			window.setTimeout(() => {
+				setCopiedUserId((prev) => prev === u.id ? null : prev);
+			}, 2e3);
+		} catch {}
+	};
+	const activeCount = users.filter((u) => !isUserAccountLocked(u)).length;
+	const lockedCount = users.filter((u) => isUserAccountLocked(u)).length;
 	const activeDeviceCount = devices.filter((d) => d.deviceStatus !== "blocked").length;
 	const blockedDeviceCount = devices.filter((d) => d.deviceStatus === "blocked").length;
-	const activeAdminCount = users.filter((u) => !u.isLocked && (u.role === "ADMIN" || u.permissions.canAdminPanel)).length;
+	const activeAdminCount = users.filter((u) => !isUserAccountLocked(u) && (u.role === "ADMIN" || u.permissions.canAdminPanel)).length;
 	const userMobileSet = new Set(users.map((u) => normalizeMobile(u.mobile)));
 	const userIdSet = new Set(users.map((u) => u.id));
 	const unassignedDevices = devices.filter((d) => (!d.userId || !userIdSet.has(d.userId)) && (!d.userMobile || !userMobileSet.has(normalizeMobile(d.userMobile))));
@@ -29037,18 +29844,24 @@ var AdminPanelView = ({ users, devices, currentUserId, currentDeviceId, queuedOf
 		if (editingUser) {
 			let nextHash = editingUser.passwordHash;
 			let nextSalt = editingUser.passwordSalt;
+			let nextDisplayPassword = editingUser.displayPassword;
 			if (password.length >= 4) {
 				nextSalt = generateSalt();
 				nextHash = hashPasswordWithSalt(password, nextSalt);
+				nextDisplayPassword = password;
 			}
+			const locked = isUserAccountLocked(editingUser);
 			record = {
 				...editingUser,
 				name: cleanName,
 				mobile: cleanMobile,
 				passwordHash: nextHash,
 				passwordSalt: nextSalt,
+				displayPassword: nextDisplayPassword,
 				role,
 				permissions,
+				isLocked: locked,
+				status: locked ? "locked" : "active",
 				updatedAt: nowIso
 			};
 		} else record = createStaffUserRecord({
@@ -29206,13 +30019,22 @@ var AdminPanelView = ({ users, devices, currentUserId, currentDeviceId, queuedOf
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 									className: "block text-xs font-semibold text-slate-700 mb-1",
 									children: editingUser ? "New Password (optional)" : "Password *"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-									type: "password",
-									required: !editingUser,
-									value: password,
-									onChange: (e) => setPassword(e.target.value),
-									placeholder: editingUser ? "Leave blank to keep existing" : "4+ characters",
-									className: "w-full rounded-lg border border-slate-300 px-3 py-2 text-xs sm:text-sm focus:border-indigo-700 focus:outline-none"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "relative",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										type: showFormPassword ? "text" : "password",
+										required: !editingUser,
+										value: password,
+										onChange: (e) => setPassword(e.target.value),
+										placeholder: editingUser ? "Leave blank to keep existing" : "4+ characters",
+										className: "w-full rounded-lg border border-slate-300 pl-3 pr-9 py-2 text-xs sm:text-sm focus:border-indigo-700 focus:outline-none"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: () => setShowFormPassword((prev) => !prev),
+										className: "absolute right-2 top-1/2 -translate-y-1/2 text-slate-500 hover:text-indigo-900 cursor-pointer",
+										"aria-label": showFormPassword ? "Hide password" : "Show password",
+										children: showFormPassword ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(EyeOff, { className: "w-4 h-4" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Eye, { className: "w-4 h-4" })
+									})]
 								})] }),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 									className: "block text-xs font-semibold text-slate-700 mb-1",
@@ -29338,7 +30160,10 @@ var AdminPanelView = ({ users, devices, currentUserId, currentDeviceId, queuedOf
 						className: "divide-y divide-slate-100",
 						children: users.map((u) => {
 							const isSelf = u.id === currentUserId;
-							const isLastAdmin = !u.isLocked && (u.role === "ADMIN" || u.permissions.canAdminPanel) && activeAdminCount <= 1;
+							const isLocked = isUserAccountLocked(u);
+							const isPasswordVisible = Boolean(revealedPasswordIds[u.id]);
+							const isCopied = copiedUserId === u.id;
+							const isLastAdmin = !isLocked && (u.role === "ADMIN" || u.permissions.canAdminPanel) && activeAdminCount <= 1;
 							const permLabels = [
 								u.permissions.canManageLoans ? "Collect" : null,
 								u.permissions.canPurchaseSales ? "Purchase/Sales" : null,
@@ -29348,45 +30173,73 @@ var AdminPanelView = ({ users, devices, currentUserId, currentDeviceId, queuedOf
 							const userNormMobile = normalizeMobile(u.mobile);
 							const userDevices = devices.filter((d) => d.userId === u.id || normalizeMobile(d.userMobile) === userNormMobile);
 							return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: `p-4 space-y-3 ${u.isLocked ? "bg-rose-50/40" : "hover:bg-slate-50/70"}`,
+								className: `p-4 space-y-3 ${isLocked ? "bg-rose-50/40" : "hover:bg-slate-50/70"}`,
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "flex flex-col sm:flex-row sm:items-center justify-between gap-3",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 										className: "space-y-1 min-w-0",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "flex flex-wrap items-center gap-2",
-											children: [
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "text-sm font-bold text-slate-900",
-													children: u.name
-												}),
-												isSelf && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "text-[11px] font-bold text-indigo-800",
-													children: "(You)"
-												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "text-xs font-mono-num text-slate-600",
-													children: u.mobile
-												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "text-xs font-semibold text-amber-800",
-													children: u.role
-												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: `text-xs font-bold ${u.isLocked ? "text-rose-700" : "text-indigo-800"}`,
-													children: u.isLocked ? "LOCKED" : "ACTIVE"
-												})
-											]
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-											className: "text-xs text-slate-500",
-											children: [
-												"Access: ",
-												permLabels || "View Only",
-												" · Updated",
-												" ",
-												formatExactDateTime(new Date(u.updatedAt || u.createdAt))
-											]
-										})]
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "flex flex-wrap items-center gap-2",
+												children: [
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "text-sm font-bold text-slate-900",
+														children: u.name
+													}),
+													isSelf && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "text-[11px] font-bold text-indigo-800",
+														children: "(You)"
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "text-xs font-mono-num text-slate-600",
+														children: u.mobile
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "text-xs font-semibold text-amber-800",
+														children: u.role
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: `text-xs font-bold ${isLocked ? "text-rose-700" : "text-indigo-800"}`,
+														children: isLocked ? "LOCKED" : "ACTIVE"
+													})
+												]
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+												className: "text-xs text-slate-500",
+												children: [
+													"Access: ",
+													permLabels || "View Only",
+													" · Updated",
+													" ",
+													formatExactDateTime(new Date(u.updatedAt || u.createdAt))
+												]
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "flex flex-wrap items-center gap-2 pt-1 text-xs",
+												children: [
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "text-slate-500 font-medium",
+														children: "Password:"
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "font-mono-num font-semibold text-slate-900 bg-slate-100 px-2 py-0.5 rounded border border-slate-200",
+														children: u.displayPassword ? isPasswordVisible ? u.displayPassword : "••••••••" : "Not saved — click Edit"
+													}),
+													u.displayPassword && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+														type: "button",
+														onClick: () => toggleRevealPassword(u.id),
+														className: "inline-flex items-center gap-1 rounded border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer",
+														"aria-label": isPasswordVisible ? "Hide password" : "Show password",
+														children: isPasswordVisible ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(EyeOff, { className: "w-3 h-3" }), "Hide"] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Eye, { className: "w-3 h-3" }), "Show"] })
+													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+														type: "button",
+														onClick: () => void handleCopyCredentials(u),
+														className: "inline-flex items-center gap-1 rounded border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-900 hover:bg-indigo-100 cursor-pointer",
+														children: isCopied ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "w-3 h-3" }), "Copied"] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Copy, { className: "w-3 h-3" }), "Copy Mobile & Password"] })
+													})] })
+												]
+											})
+										]
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 										className: "flex flex-wrap items-center gap-2 shrink-0",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
@@ -29397,8 +30250,8 @@ var AdminPanelView = ({ users, devices, currentUserId, currentDeviceId, queuedOf
 										}), !isSelf && !isLastAdmin && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 											type: "button",
 											onClick: () => setLockTargetUser(u),
-											className: `inline-flex items-center gap-1 rounded-lg px-3 py-2 text-xs font-bold cursor-pointer ${u.isLocked ? "bg-indigo-950 text-amber-300 hover:bg-indigo-900" : "border border-rose-300 bg-rose-50 text-rose-700 hover:bg-rose-100"}`,
-											children: u.isLocked ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LockOpen, { className: "w-3.5 h-3.5" }), "Unlock User"] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, { className: "w-3.5 h-3.5" }), "Lock User"] })
+											className: `inline-flex items-center gap-1 rounded-lg px-3 py-2 text-xs font-bold cursor-pointer ${isLocked ? "bg-indigo-950 text-amber-300 hover:bg-indigo-900" : "border border-rose-300 bg-rose-50 text-rose-700 hover:bg-rose-100"}`,
+											children: isLocked ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LockOpen, { className: "w-3.5 h-3.5" }), "Unlock User"] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, { className: "w-3.5 h-3.5" }), "Lock User"] })
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 											type: "button",
 											onClick: () => setDeleteTargetUser(u),
@@ -29560,10 +30413,10 @@ var AdminPanelView = ({ users, devices, currentUserId, currentDeviceId, queuedOf
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ConfirmActionModal, {
 			isOpen: Boolean(lockTargetUser),
-			variant: lockTargetUser?.isLocked ? "confirm" : "delete",
-			title: lockTargetUser?.isLocked ? "Unlock Collector Account" : "Lock Collector Account",
-			message: lockTargetUser ? lockTargetUser.isLocked ? `Restore login and collection access for ${lockTargetUser.name} (${lockTargetUser.mobile})?` : `Immediately lock ${lockTargetUser.name} (${lockTargetUser.mobile}) and block login across all synced devices?` : "",
-			confirmLabel: lockTargetUser?.isLocked ? "Unlock" : "Lock Account",
+			variant: isUserAccountLocked(lockTargetUser) ? "confirm" : "delete",
+			title: isUserAccountLocked(lockTargetUser) ? "Unlock Collector Account" : "Lock Collector Account",
+			message: lockTargetUser ? isUserAccountLocked(lockTargetUser) ? `Restore login and collection access for ${lockTargetUser.name} (${lockTargetUser.mobile})?` : `Immediately lock ${lockTargetUser.name} (${lockTargetUser.mobile}) and force logout across all synced devices?` : "",
+			confirmLabel: isUserAccountLocked(lockTargetUser) ? "Unlock" : "Lock Account",
 			cancelLabel: "Cancel",
 			onCancel: () => setLockTargetUser(null),
 			onConfirm: () => {
@@ -29623,6 +30476,12 @@ function App() {
 	const [activeSession, setActiveSession] = (0, import_react.useState)(loadActiveSession);
 	const [lockedNotice, setLockedNotice] = (0, import_react.useState)(readLockedNotice);
 	const [syncSettings, setSyncSettings] = (0, import_react.useState)(loadPersistedSyncSettings);
+	const [initialCloudCheckState, setInitialCloudCheckState] = (0, import_react.useState)(() => {
+		const initialCfg = loadPersistedSyncSettings();
+		const cachedUsers = loadCachedUsers();
+		if (!initialCfg.webAppUrl.trim() || cachedUsers.length > 0) return "CONFIRMED_LOADED";
+		return "CHECKING";
+	});
 	const [ownerPin, setOwnerPin] = (0, import_react.useState)(loadCachedOwnerPin);
 	const [isOwnerUnlocked, setIsOwnerUnlocked] = (0, import_react.useState)(() => {
 		const s = loadActiveSession();
@@ -29632,9 +30491,10 @@ function App() {
 	const [activeSection, setActiveSection] = (0, import_react.useState)("DASHBOARD");
 	const [isDrawerOpen, setIsDrawerOpen] = (0, import_react.useState)(false);
 	const [searchQuery, setSearchQuery] = (0, import_react.useState)("");
-	const [directoryFilter, setDirectoryFilter] = (0, import_react.useState)("ALL");
+	const [directoryFilter, setDirectoryFilter] = (0, import_react.useState)("ACTIVE");
 	const [isRegOpen, setIsRegOpen] = (0, import_react.useState)(false);
 	const [editingCustomer, setEditingCustomer] = (0, import_react.useState)(null);
+	const [reLoanSourceCustomer, setReLoanSourceCustomer] = (0, import_react.useState)(null);
 	const [expandedCustomerId, setExpandedCustomerId] = (0, import_react.useState)(null);
 	const [selectedCustomerId, setSelectedCustomerId] = (0, import_react.useState)(null);
 	const [collectingPayment, setCollectingPayment] = (0, import_react.useState)(null);
@@ -29703,9 +30563,10 @@ function App() {
 		saveCachedSales(next);
 	}, []);
 	const setAndPersistUsers = (0, import_react.useCallback)((next) => {
-		usersRef.current = next;
-		setStaffUsers(next);
-		saveCachedUsers(next);
+		const deduped = deduplicateUsersByMobile(next);
+		usersRef.current = deduped;
+		setStaffUsers(deduped);
+		saveCachedUsers(deduped);
 	}, []);
 	const setAndPersistDevices = (0, import_react.useCallback)((next) => {
 		devicesRef.current = next;
@@ -29769,8 +30630,8 @@ function App() {
 		if (!currentSess || latestUsers.length === 0) return true;
 		const normSessMobile = normalizeMobile(currentSess.mobile);
 		const matched = latestUsers.find((u) => u.id === currentSess.userId) || latestUsers.find((u) => normalizeMobile(u.mobile) === normSessMobile);
-		if (!matched || matched.isLocked) {
-			const lockReason = matched?.isLocked ? `Access blocked: Account "${matched.name}" was locked by Admin. Local business data has been wiped.` : "Access blocked: Your user account was removed by Admin. Local business data has been wiped.";
+		if (!matched || isUserAccountLocked(matched)) {
+			const lockReason = isUserAccountLocked(matched) ? `Account locked by Admin (${matched?.name || currentSess.name}). Your session and cached business data on this device have been cleared.` : "Account removed by Admin. Your session and cached business data on this device have been cleared.";
 			triggerDeviceLockWipe(lockReason);
 			return false;
 		}
@@ -29909,7 +30770,7 @@ function App() {
 			if (getRes.ok && Array.isArray(getRes.customers)) {
 				const curQueue = dirtyQueueRef.current;
 				const mergedDevices = Array.isArray(getRes.devices) ? mergeDevicesById(devicesRef.current, getRes.devices, new Set(curQueue.dirtyDeviceIds), new Set(curQueue.deletedDeviceIds)) : devicesRef.current;
-				const mergedUsers = Array.isArray(getRes.users) ? mergeEntitiesById(usersRef.current, getRes.users, new Set(curQueue.dirtyUserIds), new Set(curQueue.deletedUserIds)) : usersRef.current;
+				const mergedUsers = Array.isArray(getRes.users) ? mergeUsersById(usersRef.current, getRes.users, new Set(curQueue.dirtyUserIds), new Set(curQueue.deletedUserIds)) : usersRef.current;
 				if (!enforceSessionLockStatus(mergedUsers, mergedDevices)) return "Access denied";
 				if (Array.isArray(getRes.devices)) setAndPersistDevices(mergedDevices);
 				if (Array.isArray(getRes.users)) setAndPersistUsers(mergedUsers);
@@ -29975,16 +30836,79 @@ function App() {
 	(0, import_react.useEffect)(() => {
 		preloadStandaloneAppHtml();
 	}, []);
+	const runInitialCloudUserCheck = (0, import_react.useCallback)(async (cfg) => {
+		if (!cfg.webAppUrl.trim()) {
+			setInitialCloudCheckState("CONFIRMED_LOADED");
+			return;
+		}
+		if (!navigator.onLine) {
+			setInitialCloudCheckState(usersRef.current.length > 0 ? "CONFIRMED_LOADED" : "OFFLINE_OR_ERROR");
+			return;
+		}
+		if (isSyncingRef.current) return;
+		isSyncingRef.current = true;
+		setIsSyncing(true);
+		if (usersRef.current.length === 0) setInitialCloudCheckState("CHECKING");
+		try {
+			const res = await pullCustomersFromCloud(cfg, {
+				deviceId: currentDeviceId,
+				userMobile: sessionRef.current?.mobile || ""
+			});
+			if (res.accessDenied) {
+				setInitialCloudCheckState("CONFIRMED_LOADED");
+				if (Array.isArray(res.users)) setAndPersistUsers(res.users);
+				if (Array.isArray(res.devices)) setAndPersistDevices(res.devices);
+				triggerDeviceLockWipe(res.deniedReason || `Account or device access blocked by Admin (${currentDeviceId}).`);
+				return;
+			}
+			if (res.ok) {
+				const mergedDevices = Array.isArray(res.devices) ? mergeDevicesById(devicesRef.current, res.devices) : devicesRef.current;
+				const mergedUsers = Array.isArray(res.users) ? mergeUsersById(usersRef.current, res.users) : usersRef.current;
+				setAndPersistDevices(mergedDevices);
+				setAndPersistUsers(mergedUsers);
+				if (Array.isArray(res.customers)) setAndPersistCustomers(mergeCustomersById(customersRef.current, res.customers));
+				if (Array.isArray(res.purchases)) setAndPersistPurchases(mergeEntitiesById(purchasesRef.current, res.purchases));
+				if (Array.isArray(res.sales)) setAndPersistSales(mergeEntitiesById(salesRef.current, res.sales));
+				const pulledPin = String(res.ownerPin ?? "").trim();
+				if (pulledPin.length >= 4) setAndPersistPin(pulledPin);
+				setInitialCloudCheckState("CONFIRMED_LOADED");
+				if (sessionRef.current) enforceSessionLockStatus(mergedUsers, mergedDevices);
+			} else setInitialCloudCheckState(usersRef.current.length > 0 ? "CONFIRMED_LOADED" : "OFFLINE_OR_ERROR");
+		} finally {
+			isSyncingRef.current = false;
+			setIsSyncing(false);
+		}
+	}, [
+		currentDeviceId,
+		setAndPersistDevices,
+		setAndPersistUsers,
+		setAndPersistCustomers,
+		setAndPersistPurchases,
+		setAndPersistSales,
+		setAndPersistPin,
+		enforceSessionLockStatus,
+		triggerDeviceLockWipe
+	]);
 	(0, import_react.useEffect)(() => {
 		const currentUrl = syncSettings.webAppUrl.trim();
-		if (currentUrl && lastPulledUrlRef.current !== currentUrl && navigator.onLine && sessionRef.current && !isAccessRevokedRef.current) {
-			lastPulledUrlRef.current = currentUrl;
+		if (!currentUrl) {
+			setInitialCloudCheckState("CONFIRMED_LOADED");
+			return;
+		}
+		if (lastPulledUrlRef.current === currentUrl) return;
+		lastPulledUrlRef.current = currentUrl;
+		if (sessionRef.current && navigator.onLine && !isAccessRevokedRef.current) {
+			setInitialCloudCheckState("CONFIRMED_LOADED");
 			performFullCloudSync(syncSettings, {
 				silent: true,
 				forcePushAll: true
 			});
-		}
-	}, [syncSettings, performFullCloudSync]);
+		} else if (!sessionRef.current) runInitialCloudUserCheck(syncSettings);
+	}, [
+		syncSettings,
+		performFullCloudSync,
+		runInitialCloudUserCheck
+	]);
 	(0, import_react.useEffect)(() => {
 		const checkAccessOnlyWhileModalOpen = async () => {
 			if (!sessionRef.current || isAccessRevokedRef.current || !syncSettings.webAppUrl.trim() || !navigator.onLine || isSyncingRef.current) return;
@@ -30001,7 +30925,7 @@ function App() {
 				}
 				if (res.ok) {
 					const nextDevices = Array.isArray(res.devices) ? mergeDevicesById(devicesRef.current, res.devices) : devicesRef.current;
-					const nextUsers = Array.isArray(res.users) ? mergeEntitiesById(usersRef.current, res.users) : usersRef.current;
+					const nextUsers = Array.isArray(res.users) ? mergeUsersById(usersRef.current, res.users) : usersRef.current;
 					enforceSessionLockStatus(nextUsers, nextDevices);
 				}
 			} finally {
@@ -30087,6 +31011,23 @@ function App() {
 			totalPenaltiesCollected
 		};
 	}, [customers, today]);
+	const loanStatsByPersonId = (0, import_react.useMemo)(() => {
+		const map = /* @__PURE__ */ new Map();
+		for (const c of customers) {
+			const pid = getPersonCustomerId(c);
+			const s = getCustomerSummary(c, today);
+			const cur = map.get(pid) || {
+				total: 0,
+				active: 0,
+				cleared: 0
+			};
+			cur.total += 1;
+			if (s.isCleared) cur.cleared += 1;
+			else cur.active += 1;
+			map.set(pid, cur);
+		}
+		return map;
+	}, [customers, today]);
 	const filteredCustomers = (0, import_react.useMemo)(() => {
 		const q = searchQuery.trim().toLowerCase();
 		return customers.filter((c) => {
@@ -30097,7 +31038,7 @@ function App() {
 			if (!q) return true;
 			const qNoSpace = q.replace(/\s+/g, "");
 			const aadhaarDigits = (c.aadhaarNumber || "").replace(/\s+/g, "").toLowerCase();
-			return c.fullName.toLowerCase().includes(q) || c.phone.toLowerCase().includes(q) || c.customerCode.toLowerCase().includes(q) || c.village.toLowerCase().includes(q) || c.productName.toLowerCase().includes(q) || aadhaarDigits.length > 0 && aadhaarDigits.includes(qNoSpace);
+			return c.fullName.toLowerCase().includes(q) || c.phone.toLowerCase().includes(q) || c.customerCode.toLowerCase().includes(q) || (c.customerId || "").toLowerCase().includes(q) || (c.loanId || "").toLowerCase().includes(q) || c.village.toLowerCase().includes(q) || c.productName.toLowerCase().includes(q) || aadhaarDigits.length > 0 && aadhaarDigits.includes(qNoSpace);
 		});
 	}, [
 		customers,
@@ -30132,7 +31073,8 @@ function App() {
 			};
 			if (res.ok) {
 				const mergedDevices = Array.isArray(res.devices) ? mergeDevicesById(devicesRef.current, res.devices, new Set(dirtyQueueRef.current.dirtyDeviceIds), new Set(dirtyQueueRef.current.deletedDeviceIds)) : devicesRef.current;
-				const mergedUsers = Array.isArray(res.users) ? mergeEntitiesById(usersRef.current, res.users, new Set(dirtyQueueRef.current.dirtyUserIds), new Set(dirtyQueueRef.current.deletedUserIds)) : usersRef.current;
+				const mergedUsers = Array.isArray(res.users) ? mergeUsersById(usersRef.current, res.users, new Set(dirtyQueueRef.current.dirtyUserIds), new Set(dirtyQueueRef.current.deletedUserIds)) : usersRef.current;
+				setInitialCloudCheckState("CONFIRMED_LOADED");
 				if (mergedDevices.some((d) => (d.deviceId || d.id) === currentDeviceId && d.deviceStatus === "blocked")) return {
 					users: mergedUsers,
 					devices: mergedDevices,
@@ -30193,30 +31135,46 @@ function App() {
 		}));
 	};
 	const handleCreateInitialAdmin = (adminUser) => {
+		const existingMatch = usersRef.current.find((u) => normalizeMobile(u.mobile) === normalizeMobile(adminUser.mobile));
+		if (existingMatch) {
+			showToast(`An account for ${existingMatch.mobile} already exists. Please sign in instead.`);
+			return;
+		}
+		const existingAdmin = usersRef.current.find((u) => u.role === "ADMIN");
+		if (existingAdmin) {
+			showToast(`Admin account (${existingAdmin.name}) already exists. Please sign in instead.`);
+			return;
+		}
 		isAccessRevokedRef.current = false;
 		writeLockedNotice("");
 		setLockedNotice("");
-		const nextUsers = [adminUser, ...usersRef.current];
+		const normalizedAdmin = {
+			...adminUser,
+			isLocked: false,
+			status: "active"
+		};
+		const nextUsers = deduplicateUsersByMobile([normalizedAdmin, ...usersRef.current]);
 		setAndPersistUsers(nextUsers);
 		updateDirtyQueue((prev) => ({
 			...prev,
-			dirtyUserIds: addUniqueId(prev.dirtyUserIds, adminUser.id),
-			deletedUserIds: removeId(prev.deletedUserIds, adminUser.id)
+			dirtyUserIds: addUniqueId(prev.dirtyUserIds, normalizedAdmin.id),
+			deletedUserIds: removeId(prev.deletedUserIds, normalizedAdmin.id)
 		}));
 		const newSession = {
-			userId: adminUser.id,
-			name: adminUser.name,
-			mobile: adminUser.mobile,
-			role: adminUser.role,
-			permissions: adminUser.permissions,
+			userId: normalizedAdmin.id,
+			name: normalizedAdmin.name,
+			mobile: normalizedAdmin.mobile,
+			role: normalizedAdmin.role,
+			permissions: normalizedAdmin.permissions,
 			deviceId: currentDeviceId,
 			loggedInAt: (/* @__PURE__ */ new Date()).toISOString()
 		};
 		setAndPersistSession(newSession);
 		registerCurrentDeviceLocally(newSession);
 		setIsOwnerUnlocked(true);
+		setInitialCloudCheckState("CONFIRMED_LOADED");
 		pushMutationNow();
-		showToast(`Admin account "${adminUser.name}" created & signed in.`);
+		showToast(`Admin account "${normalizedAdmin.name}" created & signed in.`);
 	};
 	const handleLoginSuccess = (nextSession) => {
 		isAccessRevokedRef.current = false;
@@ -30247,25 +31205,49 @@ function App() {
 	};
 	const handleSaveCustomer = (record, isEdit) => {
 		if (!canManageLoans || isAccessRevokedRef.current) return;
+		const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+		const actorName = activeSession?.name || activeSession?.mobile || "Staff";
 		const stampedRecord = {
 			...record,
 			createdBy: isEdit ? record.createdBy : activeSession?.name || record.createdBy,
 			collectedDownPaymentBy: isEdit ? record.collectedDownPaymentBy : activeSession?.name || record.collectedDownPaymentBy,
-			historicalPayments: isEdit ? record.historicalPayments : record.historicalPayments
+			historicalPayments: isEdit ? record.historicalPayments : record.historicalPayments,
+			lastModifiedBy: actorName,
+			updatedAt: nowIso
 		};
-		const next = isEdit ? customersRef.current.map((c) => c.id === stampedRecord.id ? stampedRecord : c) : [stampedRecord, ...customersRef.current];
-		setAndPersistCustomers(next);
-		updateDirtyQueue((prev) => ({
-			...prev,
-			dirtyCustomerIds: addUniqueId(prev.dirtyCustomerIds, stampedRecord.id),
-			deletedCustomerIds: removeId(prev.deletedCustomerIds, stampedRecord.id)
-		}));
+		let backfilledSourceId = null;
+		const baseList = isEdit ? customersRef.current.map((c) => c.id === stampedRecord.id ? stampedRecord : c) : [stampedRecord, ...customersRef.current.map((c) => {
+			if (stampedRecord.previousLoanId && (c.id === stampedRecord.previousLoanId || c.loanId === stampedRecord.previousLoanId) && (!c.customerId || !c.loanId)) {
+				backfilledSourceId = c.id;
+				return {
+					...c,
+					customerId: stampedRecord.customerId || getPersonCustomerId(c),
+					loanId: c.loanId || c.id,
+					loanSequence: c.loanSequence || 1,
+					updatedAt: nowIso,
+					lastModifiedBy: actorName
+				};
+			}
+			return c;
+		})];
+		setAndPersistCustomers(baseList);
+		updateDirtyQueue((prev) => {
+			let dirty = addUniqueId(prev.dirtyCustomerIds, stampedRecord.id);
+			if (backfilledSourceId) dirty = addUniqueId(dirty, backfilledSourceId);
+			return {
+				...prev,
+				dirtyCustomerIds: dirty,
+				deletedCustomerIds: removeId(prev.deletedCustomerIds, stampedRecord.id)
+			};
+		});
+		if (!isEdit && stampedRecord.previousLoanId) setDirectoryFilter("ACTIVE");
 		pushMutationNow();
-		showToast(isEdit ? `Updated ${stampedRecord.fullName} (${stampedRecord.customerCode})` : `Registered ${stampedRecord.fullName} (${stampedRecord.customerCode})`);
+		showToast(isEdit ? `Updated ${stampedRecord.fullName} (${stampedRecord.customerCode})` : stampedRecord.previousLoanId ? `Re-Loan issued for ${stampedRecord.fullName} (${stampedRecord.customerCode})` : `Registered ${stampedRecord.fullName} (${stampedRecord.customerCode})`);
 	};
 	const handleConfirmPayment = (params) => {
 		if (!canManageLoans && !isAdmin || isAccessRevokedRef.current) return;
 		const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+		const actorName = params.collectedBy || activeSession?.name || "Staff";
 		let updatedCustomerForReceipt = null;
 		const next = customersRef.current.map((c) => {
 			if (c.id !== params.customerId) return c;
@@ -30286,13 +31268,17 @@ function App() {
 					paymentMode: params.paymentMode,
 					receiptNo,
 					note: params.note || void 0,
-					collectedBy: params.collectedBy || activeSession?.name || "Staff",
-					collectedByMobile: params.collectedByMobile || activeSession?.mobile || ""
+					collectedBy: actorName,
+					collectedByMobile: params.collectedByMobile || activeSession?.mobile || "",
+					paymentId: inst.paymentId || generateUniquePaymentId(),
+					updatedAt: nowIso,
+					lastModifiedBy: actorName
 				};
 			});
 			const updatedRecord = {
 				...c,
 				installments: updatedInstallments,
+				lastModifiedBy: actorName,
 				updatedAt: nowIso
 			};
 			updatedCustomerForReceipt = updatedRecord;
@@ -30334,24 +31320,31 @@ function App() {
 			});
 			return;
 		}
+		const actorName = payload.collectedBy || activeSession?.name || "Staff";
 		const next = customersRef.current.map((c) => {
 			if (c.id !== payload.customerId) return c;
+			const paymentId = generateUniquePaymentId();
 			const newHist = {
-				id: `hist-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+				id: paymentId,
+				paymentId,
 				date: payload.paidDate,
 				time: payload.paidTime,
 				dateTimeDisplay: payload.paidDateTimeDisplay,
 				paidAtISO: payload.paidAtISO,
 				amount: payload.amount,
 				paymentMode: payload.paymentMode,
-				collectedBy: payload.collectedBy || activeSession?.name || "Staff",
+				collectedBy: actorName,
 				collectedByMobile: payload.collectedByMobile || activeSession?.mobile || "",
 				note: payload.note || void 0,
-				createdAt: nowIso
+				deleted: false,
+				createdAt: nowIso,
+				updatedAt: nowIso,
+				lastModifiedBy: actorName
 			};
 			return {
 				...c,
 				historicalPayments: [...c.historicalPayments || [], newHist],
+				lastModifiedBy: actorName,
 				updatedAt: nowIso
 			};
 		});
@@ -30369,6 +31362,7 @@ function App() {
 		const paidDisplay = formatDateTimeDisplayFromInputs(payload.paidDate, payload.paidTime);
 		const paidIso = buildLocalPaidAtISO(payload.paidDate, payload.paidTime);
 		let markedCount = 0;
+		const actorName = payload.collectedBy || activeSession?.name || "Staff";
 		const next = customersRef.current.map((c) => {
 			if (c.id !== payload.customerId) return c;
 			let remainingToMark = payload.count;
@@ -30390,8 +31384,11 @@ function App() {
 						paymentMode: payload.paymentMode,
 						receiptNo: `RCPT-${c.customerCode}-${String(inst.index).padStart(2, "0")}`,
 						note: payload.note || "Past paid EMI (Bulk entry)",
-						collectedBy: payload.collectedBy || activeSession?.name || "Staff",
-						collectedByMobile: payload.collectedByMobile || activeSession?.mobile || ""
+						collectedBy: actorName,
+						collectedByMobile: payload.collectedByMobile || activeSession?.mobile || "",
+						paymentId: inst.paymentId || generateUniquePaymentId(),
+						updatedAt: nowIso,
+						lastModifiedBy: actorName
 					};
 				}
 				return inst;
@@ -30399,6 +31396,7 @@ function App() {
 			return {
 				...c,
 				installments: updatedInstallments,
+				lastModifiedBy: actorName,
 				updatedAt: nowIso
 			};
 		});
@@ -30415,11 +31413,23 @@ function App() {
 	const handleDeleteHistoricalPayment = (customerId, historicalId) => {
 		if (!canManageLoans && !isAdmin || isAccessRevokedRef.current) return;
 		const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+		const actorName = activeSession?.name || activeSession?.mobile || "Staff";
 		const next = customersRef.current.map((c) => {
 			if (c.id !== customerId) return c;
 			return {
 				...c,
-				historicalPayments: (c.historicalPayments || []).filter((h) => h.id !== historicalId),
+				historicalPayments: (c.historicalPayments || []).map((h) => {
+					const pid = h.paymentId || h.id;
+					if (pid === historicalId || h.id === historicalId) return {
+						...h,
+						paymentId: pid,
+						deleted: true,
+						updatedAt: nowIso,
+						lastModifiedBy: actorName
+					};
+					return h;
+				}),
+				lastModifiedBy: actorName,
 				updatedAt: nowIso
 			};
 		});
@@ -30434,6 +31444,7 @@ function App() {
 	const handleReversePayment = (customerId, installmentIndex) => {
 		if (!canManageLoans && !isAdmin || isAccessRevokedRef.current) return;
 		const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+		const actorName = activeSession?.name || activeSession?.mobile || "Staff";
 		const next = customersRef.current.map((c) => {
 			if (c.id !== customerId) return c;
 			const updatedInstallments = c.installments.map((inst) => {
@@ -30445,12 +31456,15 @@ function App() {
 					status: "PENDING",
 					penaltyApplied: 0,
 					penaltyWaived: 0,
-					totalPaid: 0
+					totalPaid: 0,
+					updatedAt: nowIso,
+					lastModifiedBy: actorName
 				};
 			});
 			return {
 				...c,
 				installments: updatedInstallments,
+				lastModifiedBy: actorName,
 				updatedAt: nowIso
 			};
 		});
@@ -30461,6 +31475,27 @@ function App() {
 		}));
 		pushMutationNow();
 		showToast(`Canceled EMI #${installmentIndex} payment — totals & CIBIL recalculated.`);
+	};
+	const handleReconcileAndPushCustomer = async (customer) => {
+		if (!isAdmin || isAccessRevokedRef.current) return;
+		const actorName = activeSession?.name || activeSession?.mobile || "Admin";
+		const today = getTodayISO();
+		const reconciled = reconcileCustomerRecord(customer, actorName, today);
+		const next = customersRef.current.map((c) => c.id === customer.id ? reconciled : c);
+		setAndPersistCustomers(next);
+		updateDirtyQueue((prev) => ({
+			...prev,
+			dirtyCustomerIds: addUniqueId(prev.dirtyCustomerIds, customer.id)
+		}));
+		const summary = getCustomerSummary(reconciled, today);
+		const badgeText = `Paid: ${formatINR(summary.emiPaidTotal + summary.historicalPaidTotal)} | Payments: ${summary.activePaymentsCount} | Remaining: ${formatINR(summary.remainingBalanceDue)}`;
+		if (syncSettings.webAppUrl && navigator.onLine) {
+			await performFullCloudSync(syncSettings, {
+				silent: false,
+				forcePushAll: true
+			});
+			showToast(`Reconciled & pushed — ${badgeText}`);
+		} else showToast(`Reconciled locally (queued for cloud) — ${badgeText}`);
 	};
 	const handleDeleteCustomer = (customerId) => {
 		if (!canManageLoans || isAccessRevokedRef.current) return;
@@ -30539,11 +31574,14 @@ function App() {
 	};
 	const handleToggleLockUser = (target) => {
 		if (!canAdminPanel || isAccessRevokedRef.current) return;
-		const nextLocked = !target.isLocked;
+		const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+		const nextLocked = !isUserAccountLocked(target);
 		const updated = {
 			...target,
 			isLocked: nextLocked,
-			updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+			status: nextLocked ? "locked" : "active",
+			lockedAt: nextLocked ? nowIso : void 0,
+			updatedAt: nowIso
 		};
 		const next = usersRef.current.map((u) => u.id === target.id ? updated : u);
 		setAndPersistUsers(next);
@@ -30552,7 +31590,7 @@ function App() {
 			dirtyUserIds: addUniqueId(prev.dirtyUserIds, target.id)
 		}));
 		pushMutationNow();
-		showToast(nextLocked ? `${target.name} locked — device cache will wipe automatically.` : `${target.name} unlocked and active.`);
+		showToast(nextLocked ? `${target.name} locked — session & device cache will wipe on next sync.` : `${target.name} unlocked and active.`);
 	};
 	const handleToggleBlockDevice = (target) => {
 		if (!canAdminPanel || isAccessRevokedRef.current) return;
@@ -30709,6 +31747,7 @@ function App() {
 			return;
 		}
 		setEditingCustomer(null);
+		setReLoanSourceCustomer(null);
 		setIsRegOpen(true);
 	};
 	const openEditCustomer = (customer) => {
@@ -30716,7 +31755,18 @@ function App() {
 			showToast("Permission required: Editing is disabled for your account.");
 			return;
 		}
+		setReLoanSourceCustomer(null);
 		setEditingCustomer(customer);
+		setIsRegOpen(true);
+	};
+	const openReLoanCustomer = (customer) => {
+		if (!canManageLoans) {
+			showToast("Permission required: Loan entry is disabled for your account.");
+			return;
+		}
+		setSelectedCustomerId(null);
+		setEditingCustomer(null);
+		setReLoanSourceCustomer(customer);
 		setIsRegOpen(true);
 	};
 	if (!activeSession) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AuthGateScreen, {
@@ -30725,7 +31775,9 @@ function App() {
 		currentDeviceId,
 		syncSettings,
 		isSyncing,
+		initialCloudCheckState,
 		lockedNotice,
+		onRetryCloudCheck: () => void runInitialCloudUserCheck(syncSettings),
 		onSaveSyncUrlAndPull: handleSaveSyncUrlAndPullFromAuth,
 		onCreateInitialAdmin: handleCreateInitialAdmin,
 		onLoginSuccess: handleLoginSuccess,
@@ -31426,10 +32478,10 @@ function App() {
 									className: "p-3 sm:p-4 border-b border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-2.5 sm:gap-3",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
 										className: "text-sm sm:text-base font-bold text-slate-900",
-										children: "Master Customer List"
+										children: directoryFilter === "ACTIVE" ? "Active Loans (Daily Collection)" : directoryFilter === "CLEARED" ? "Cleared Loans History" : directoryFilter === "OVERDUE" ? "Overdue Loans" : "All Loan Accounts"
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 										className: "text-[11px] sm:text-xs text-slate-500",
-										children: "Tap any customer to open Ledger, + Record Payment, Agreement, Statement, or NOC"
+										children: directoryFilter === "ACTIVE" ? "Showing active loans only so cleared customers do not clutter daily collections" : directoryFilter === "CLEARED" ? "Settled loans with full payment & CIBIL history — tap Re-Loan to issue a new loan in one click" : "Tap any customer to open Ledger, + Record Payment, Re-Loan, Statement, or NOC"
 									})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 										className: "flex flex-col sm:flex-row items-stretch sm:items-center gap-2",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -31444,10 +32496,10 @@ function App() {
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 											className: "flex items-center gap-1 rounded-lg bg-slate-100 p-1 overflow-x-auto",
 											children: [
-												["ALL", `All (${customers.length})`],
 												["ACTIVE", `Active (${dashboardStats.activeAccounts})`],
 												["OVERDUE", `Overdue (${dashboardStats.overdueAccounts})`],
-												["CLEARED", `Cleared (${dashboardStats.clearedAccounts})`]
+												["CLEARED", `Cleared (${dashboardStats.clearedAccounts})`],
+												["ALL", `All (${customers.length})`]
 											].map(([key, label]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 												type: "button",
 												onClick: () => setDirectoryFilter(key),
@@ -31538,9 +32590,16 @@ function App() {
 																}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 																	className: "flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-950 text-xs font-bold text-amber-300 shrink-0",
 																	children: c.fullName.slice(0, 2).toUpperCase()
-																}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-																	className: "font-bold text-slate-900 text-sm",
-																	children: c.fullName
+																}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+																	className: "flex flex-wrap items-center gap-1.5 font-bold text-slate-900 text-sm",
+																	children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: c.fullName }), (loanStatsByPersonId.get(getPersonCustomerId(c))?.total || 1) > 1 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+																		className: "text-[10px] font-semibold text-indigo-800 bg-indigo-50 border border-indigo-200 rounded px-1.5 py-0.5",
+																		children: [
+																			"Loan #",
+																			c.loanSequence || 1,
+																			(loanStatsByPersonId.get(getPersonCustomerId(c))?.cleared || 0) > 0 && !s.isCleared ? ` · ${loanStatsByPersonId.get(getPersonCustomerId(c))?.cleared} cleared` : ""
+																		]
+																	})]
 																}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 																	className: "text-[11px] text-slate-500 font-mono-num",
 																	children: [
@@ -31679,6 +32738,12 @@ function App() {
 																		className: "inline-flex items-center gap-1 rounded-md border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-xs font-semibold text-indigo-950 hover:bg-amber-100 cursor-pointer",
 																		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FileCheck2, { className: "w-3.5 h-3.5 text-amber-700" }), "NOC"]
 																	}),
+																	canManageLoans && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+																		type: "button",
+																		onClick: () => openReLoanCustomer(c),
+																		className: `inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 text-xs font-bold cursor-pointer ${s.isCleared ? "bg-amber-500 text-indigo-950 hover:bg-amber-400" : "border border-indigo-300 bg-indigo-50 text-indigo-950 hover:bg-indigo-100"}`,
+																		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RotateCcw, { className: "w-3.5 h-3.5" }), "Re-Loan / New Loan"]
+																	}),
 																	canManageLoans && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 																		type: "button",
 																		onClick: () => openEditCustomer(c),
@@ -31725,9 +32790,16 @@ function App() {
 														}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 															className: "min-w-0",
 															children: [
-																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+																/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h3", {
 																	className: "font-bold text-slate-900 text-sm truncate",
-																	children: c.fullName
+																	children: [c.fullName, (loanStatsByPersonId.get(getPersonCustomerId(c))?.total || 1) > 1 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+																		className: "ml-1.5 text-[10px] font-semibold text-indigo-800",
+																		children: [
+																			"(#",
+																			c.loanSequence || 1,
+																			")"
+																		]
+																	})]
 																}),
 																/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
 																	className: "text-xs text-slate-500 font-mono-num truncate",
@@ -31817,6 +32889,12 @@ function App() {
 															className: "min-h-[44px] rounded-lg border border-amber-300 bg-amber-50 text-xs font-bold text-indigo-950",
 															children: "NOC"
 														}),
+														canManageLoans && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+															type: "button",
+															onClick: () => openReLoanCustomer(c),
+															className: `min-h-[44px] rounded-lg text-xs font-bold ${s.isCleared ? "bg-amber-500 text-indigo-950" : "border border-indigo-300 bg-indigo-50 text-indigo-950"}`,
+															children: "Re-Loan"
+														}),
 														canManageLoans && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 															type: "button",
 															onClick: () => openEditCustomer(c),
@@ -31862,19 +32940,26 @@ function App() {
 			isOpen: isRegOpen,
 			existingCustomers: customers,
 			editingCustomer,
+			reLoanSourceCustomer,
 			onClose: () => {
 				setIsRegOpen(false);
 				setEditingCustomer(null);
+				setReLoanSourceCustomer(null);
 			},
 			onSaveCustomer: handleSaveCustomer
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CustomerLedgerModal, {
 			customer: selectedCustomer,
+			allCustomers: customers,
 			isOwnerUnlocked: effectiveOwnerUnlocked,
 			canManageLoans,
 			isAdmin,
+			isSyncing,
+			onReconcileAndPush: handleReconcileAndPushCustomer,
 			onClose: () => setSelectedCustomerId(null),
 			onEditCustomer: (cust) => openEditCustomer(cust),
+			onSelectLoan: (loanId) => setSelectedCustomerId(loanId),
+			onStartReLoan: (cust) => openReLoanCustomer(cust),
 			onCollectInstallment: (inst, waivedInLedger) => setCollectingPayment({
 				installment: inst,
 				waivedInLedger
