@@ -1216,10 +1216,6 @@
     column-gap: calc(var(--spacing) * 2);
   }
 
-  .gap-x-3 {
-    column-gap: calc(var(--spacing) * 3);
-  }
-
   .gap-y-1 {
     row-gap: var(--spacing);
   }
@@ -22066,33 +22062,6 @@ var CustomerLedgerModal = ({ customer, allCustomers = [], isOwnerUnlocked, canMa
 												className: "text-slate-900",
 												children: customer.guarantorAddress
 											})]
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "pt-1",
-											children: isOwnerUnlocked ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "flex flex-wrap items-center gap-x-3 gap-y-1 text-slate-700 font-mono-num",
-												children: [
-													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["Base: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-														className: "text-slate-900",
-														children: formatINR(summary.basePrice)
-													})] }),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["Int(12%): ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: formatINR(summary.interestAmount) })] }),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["Proc+Doc: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: formatINR(summary.chargesTotal) })] }),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-														"Margin:",
-														" ",
-														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-															className: "text-amber-700",
-															children: formatINR(summary.marginAmount)
-														})
-													] })
-												]
-											}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-												type: "button",
-												onClick: onOpenOwnerPin,
-												className: "inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-800 cursor-pointer",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Margin details hidden (Owner PIN required)" })]
-											})
 										})
 									]
 								})]
@@ -22327,7 +22296,7 @@ var CustomerLedgerModal = ({ customer, allCustomers = [], isOwnerUnlocked, canMa
 										className: "bg-slate-50/80 text-slate-600 border-b border-slate-200",
 										children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-												className: "py-2.5 px-3 font-semibold",
+												className: "py-2.5 px-3 font-semibold text-center w-10",
 												children: "#"
 											}),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
@@ -22361,7 +22330,7 @@ var CustomerLedgerModal = ({ customer, allCustomers = [], isOwnerUnlocked, canMa
 										] })
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", {
 										className: "divide-y divide-slate-100",
-										children: sortInstallmentsChronologically(customer.installments).map((inst) => {
+										children: sortInstallmentsChronologically(customer.installments).map((inst, idx) => {
 											const status = getInstallmentComputedStatus(inst, today, customer.frequency);
 											const autoPenalty = getAutoPenaltyForInstallment(inst, customer.frequency, today);
 											const isWaivedInLedger = Boolean(waivedIndices[inst.index]);
@@ -22370,8 +22339,8 @@ var CustomerLedgerModal = ({ customer, allCustomers = [], isOwnerUnlocked, canMa
 												className: "hover:bg-slate-50/70",
 												children: [
 													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-														className: "py-2.5 px-3 font-mono-num font-semibold text-slate-700",
-														children: inst.index
+														className: "py-2.5 px-3 text-center font-mono-num font-bold text-slate-700 whitespace-nowrap",
+														children: idx + 1
 													}),
 													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
 														className: "py-2.5 px-3 font-mono-num text-slate-900",
@@ -25142,98 +25111,85 @@ var PrintDocumentsModal = ({ isOpen, docType, customer, receiptInstallmentIndex,
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "rounded-lg border border-slate-300 overflow-hidden mb-3",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "bg-slate-100 px-3 py-1.5 border-b border-slate-300 font-bold text-[11px] uppercase tracking-wide text-slate-800 flex justify-between",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "3. Product & Loan Financial Summary" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-										className: "font-mono-num",
-										children: ["Proc. Fee + Doc. Charge: ", formatINR(summary.chargesTotal)]
-									})]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "grid grid-cols-4 divide-x divide-y divide-slate-200 text-[11px]",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "p-2 col-span-2",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "text-slate-500 block text-[10px]",
-												children: "Product / Item Name"
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-												className: "text-slate-900",
-												children: customer.productName
-											})]
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "p-2",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "text-slate-500 block text-[10px]",
-												children: "Schedule Frequency"
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: FREQUENCY_LABELS[customer.frequency] })]
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "p-2",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "text-slate-500 block text-[10px]",
-												children: "Interest & Charges"
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "2%/Mo (6M) + 1.5% Fees" })]
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "p-2",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "text-slate-500 block text-[10px]",
-												children: "Total Package Value"
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-												className: "font-mono-num text-xs",
-												children: formatINR(customer.packageTotal)
-											})]
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "p-2",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "text-slate-500 block text-[10px]",
-												children: "Down Payment Paid"
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-												className: "font-mono-num text-xs",
-												children: formatINR(customer.downPayment)
-											})]
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "p-2",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "text-slate-500 block text-[10px]",
-												children: "Net Loan Amount"
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-												className: "font-mono-num text-xs text-indigo-900",
-												children: formatINR(customer.netLoanPrincipal)
-											})]
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "p-2",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "text-slate-500 block text-[10px]",
-												children: "Regular / Final EMI"
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", {
-												className: "font-mono-num text-xs",
-												children: [
-													formatINR(regularEmi),
-													" / ",
-													formatINR(finalEmi)
-												]
-											})]
-										})
-									]
-								}),
-								isOwnerUnlocked && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "bg-amber-50 border-t border-amber-200 px-3 py-1.5 flex items-center justify-between text-[10.5px] font-mono-num text-slate-900",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["Owner Record — Base: ", formatINR(summary.basePrice)] }),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["Int: ", formatINR(summary.interestAmount)] }),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["Proc(1%): ", formatINR(summary.processingFee)] }),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["Doc(0.5%): ", formatINR(summary.documentationCharge)] }),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["Margin: ", formatINR(summary.marginAmount)] })
-									]
-								})
-							]
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "bg-slate-100 px-3 py-1.5 border-b border-slate-300 font-bold text-[11px] uppercase tracking-wide text-slate-800 flex justify-between",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "3. Product & Loan Financial Summary" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+									className: "font-mono-num",
+									children: ["Proc. Fee + Doc. Charge: ", formatINR(summary.chargesTotal)]
+								})]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "grid grid-cols-4 divide-x divide-y divide-slate-200 text-[11px]",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "p-2 col-span-2",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-slate-500 block text-[10px]",
+											children: "Product / Item Name"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+											className: "text-slate-900",
+											children: customer.productName
+										})]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "p-2",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-slate-500 block text-[10px]",
+											children: "Schedule Frequency"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: FREQUENCY_LABELS[customer.frequency] })]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "p-2",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-slate-500 block text-[10px]",
+											children: "Interest & Charges"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "2%/Mo (6M) + 1.5% Fees" })]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "p-2",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-slate-500 block text-[10px]",
+											children: "Total Package Value"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+											className: "font-mono-num text-xs",
+											children: formatINR(customer.packageTotal)
+										})]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "p-2",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-slate-500 block text-[10px]",
+											children: "Down Payment Paid"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+											className: "font-mono-num text-xs",
+											children: formatINR(customer.downPayment)
+										})]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "p-2",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-slate-500 block text-[10px]",
+											children: "Net Loan Amount"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+											className: "font-mono-num text-xs text-indigo-900",
+											children: formatINR(customer.netLoanPrincipal)
+										})]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "p-2",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-slate-500 block text-[10px]",
+											children: "Regular / Final EMI"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", {
+											className: "font-mono-num text-xs",
+											children: [
+												formatINR(regularEmi),
+												" / ",
+												formatINR(finalEmi)
+											]
+										})]
+									})
+								]
+							})]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "grid grid-cols-2 gap-3 mb-4",
@@ -25904,23 +25860,13 @@ var PrintDocumentsModal = ({ isOpen, docType, customer, receiptInstallmentIndex,
 							})
 						]
 					}),
-					isOwnerUnlocked && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "mb-3 rounded border border-amber-300 bg-amber-50 px-3 py-2 flex flex-wrap justify-between gap-2 text-[10.5px] font-mono-num text-slate-950",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["Owner — Base: ", formatINR(summary.basePrice)] }),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["Interest(12%): ", formatINR(summary.interestAmount)] }),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["Proc(1%): ", formatINR(summary.processingFee)] }),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["Doc(0.5%): ", formatINR(summary.documentationCharge)] }),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["Margin: ", formatINR(summary.marginAmount)] })
-						]
-					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
 						className: "w-full border-collapse border border-slate-300 text-[10px]",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
 							className: "bg-indigo-950 text-white",
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-									className: "border border-indigo-800 py-1.5 px-2 text-left",
+									className: "border border-indigo-800 py-1.5 px-2 text-center w-9 whitespace-nowrap",
 									children: "#"
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
@@ -25948,14 +25894,14 @@ var PrintDocumentsModal = ({ isOpen, docType, customer, receiptInstallmentIndex,
 									children: "Payment Date & Time"
 								})
 							]
-						}) }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", { children: sortInstallmentsChronologically(customer.installments).map((inst) => {
+						}) }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", { children: sortInstallmentsChronologically(customer.installments).map((inst, idx) => {
 							const st = getInstallmentComputedStatus(inst, today, customer.frequency);
 							return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
 								className: "even:bg-slate-50",
 								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-										className: "border border-slate-300 py-1 px-2 font-mono-num",
-										children: inst.index
+										className: "border border-slate-300 py-1 px-2 text-center font-mono-num font-bold whitespace-nowrap",
+										children: idx + 1
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
 										className: "border border-slate-300 py-1 px-2 font-mono-num",
@@ -27156,24 +27102,14 @@ var PrintDocumentsModal = ({ isOpen, docType, customer, receiptInstallmentIndex,
 							})
 						]
 					}),
-					isOwnerUnlocked && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "mb-3 rounded border border-amber-300 bg-amber-50 px-3 py-2 flex flex-wrap justify-between gap-2 text-[10.5px] font-mono-num text-slate-950 print-avoid-break",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["Owner — Base: ", formatINR(summary.basePrice)] }),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["Interest(12%): ", formatINR(summary.interestAmount)] }),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["Proc(1%): ", formatINR(summary.processingFee)] }),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["Doc(0.5%): ", formatINR(summary.documentationCharge)] }),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["Margin: ", formatINR(summary.marginAmount)] })
-						]
-					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
 						className: "w-full border-collapse border border-slate-300 text-[10px]",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
 							className: "bg-indigo-950 text-white",
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-									className: "border border-indigo-800 py-1.5 px-2 text-left",
-									children: "EMI #"
+									className: "border border-indigo-800 py-1.5 px-2 text-center w-9 whitespace-nowrap",
+									children: "#"
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
 									className: "border border-indigo-800 py-1.5 px-2 text-left",
@@ -27200,14 +27136,14 @@ var PrintDocumentsModal = ({ isOpen, docType, customer, receiptInstallmentIndex,
 									children: "Payment Date & Time / Mode"
 								})
 							]
-						}) }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", { children: sortInstallmentsChronologically(customer.installments).map((inst) => {
+						}) }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", { children: sortInstallmentsChronologically(customer.installments).map((inst, idx) => {
 							const st = getInstallmentComputedStatus(inst, today, customer.frequency);
 							return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
 								className: "even:bg-slate-50",
 								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-										className: "border border-slate-300 py-1 px-2 font-mono-num font-bold",
-										children: inst.index
+										className: "border border-slate-300 py-1 px-2 text-center font-mono-num font-bold whitespace-nowrap",
+										children: idx + 1
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
 										className: "border border-slate-300 py-1 px-2 font-mono-num",
