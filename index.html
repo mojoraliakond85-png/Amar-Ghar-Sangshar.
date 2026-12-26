@@ -2799,6 +2799,10 @@
       flex-direction: row;
     }
 
+    .sm\:flex-nowrap {
+      flex-wrap: nowrap;
+    }
+
     .sm\:items-center {
       align-items: center;
     }
@@ -16349,9 +16353,47 @@ function getCustomerLoans(allRecords, target) {
 		return (Date.parse(b.createdAt || "") || 0) - (Date.parse(a.createdAt || "") || 0);
 	});
 }
+var WEEKDAY_NAMES = [
+	"Sunday",
+	"Monday",
+	"Tuesday",
+	"Wednesday",
+	"Thursday",
+	"Friday",
+	"Saturday"
+];
+function parseSafeISODateParts(isoDate) {
+	const match = String(isoDate || "").trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+	if (match) {
+		const y = Number(match[1]);
+		const m = Number(match[2]);
+		const d = Number(match[3]);
+		if (y >= 1900 && y <= 9999 && m >= 1 && m <= 12 && d >= 1 && d <= 31) return [
+			y,
+			m,
+			d
+		];
+	}
+	const now = /* @__PURE__ */ new Date();
+	return [
+		now.getFullYear(),
+		now.getMonth() + 1,
+		now.getDate()
+	];
+}
+function getWeekdayName(isoDate) {
+	const match = String(isoDate || "").trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+	if (!match) return "";
+	const y = Number(match[1]);
+	const m = Number(match[2]);
+	const d = Number(match[3]);
+	const dt = new Date(y, m - 1, d);
+	if (Number.isNaN(dt.getTime()) || dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) return "";
+	return WEEKDAY_NAMES[dt.getDay()];
+}
 function parseLocalDate(isoDate) {
-	const [y, m, d] = isoDate.split("-").map(Number);
-	return new Date(y, (m || 1) - 1, d || 1);
+	const [y, m, d] = parseSafeISODateParts(isoDate);
+	return new Date(y, m - 1, d);
 }
 function toLocalISODate(date) {
 	return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
@@ -16362,7 +16404,7 @@ function addDays(isoDate, days) {
 	return toLocalISODate(dt);
 }
 function addMonthsClamped(isoDate, months) {
-	const [y, m, d] = isoDate.split("-").map(Number);
+	const [y, m, d] = parseSafeISODateParts(isoDate);
 	const targetMonthIndex = m - 1 + months;
 	const targetYear = y + Math.floor(targetMonthIndex / 12);
 	const normalizedMonth = (targetMonthIndex % 12 + 12) % 12;
@@ -16623,13 +16665,48 @@ function calculateLegacyLoanFromEmi(emiAmount, totalEmis, downPaymentInput = 0) 
 }
 function generateInstallments(registrationDate, frequency, netLoanPrincipal, regularInstallment, finalInstallment, firstEmiDate, customCount) {
 	const count = customCount && customCount > 0 ? Math.round(customCount) : INSTALLMENT_COUNTS[frequency];
-	const anchorDate = Boolean(firstEmiDate && firstEmiDate.trim().length === 10) ? firstEmiDate : frequency === "WEEKLY" ? addDays(registrationDate, 7) : frequency === "BIWEEKLY" ? addDays(registrationDate, 14) : addMonthsClamped(registrationDate, 1);
+	const trimmedFirst = String(firstEmiDate || "").trim();
+	const hasCustomFirst = /^\d{4}-\d{2}-\d{2}$/.test(trimmedFirst);
+	const safeRegDate = /^\d{4}-\d{2}-\d{2}$/.test(String(registrationDate || "").trim()) ? String(registrationDate).trim() : getTodayISO();
+	let biweeklyStartMonthGlobal = 0;
+	let biweeklyStartSlot = 0;
+	if (frequency === "BIWEEKLY") {
+		const [by, bm, bd] = parseSafeISODateParts(hasCustomFirst ? trimmedFirst : safeRegDate);
+		const bMonthIdx = bm - 1;
+		const bLastDay = new Date(by, bMonthIdx + 1, 0).getDate();
+		if (hasCustomFirst) {
+			if (bd <= 15) {
+				biweeklyStartMonthGlobal = by * 12 + bMonthIdx;
+				biweeklyStartSlot = 0;
+			} else {
+				biweeklyStartMonthGlobal = by * 12 + bMonthIdx;
+				biweeklyStartSlot = 1;
+			}
+		} else if (bd < 15) {
+			biweeklyStartMonthGlobal = by * 12 + bMonthIdx;
+			biweeklyStartSlot = 0;
+		} else if (bd < bLastDay) {
+			biweeklyStartMonthGlobal = by * 12 + bMonthIdx;
+			biweeklyStartSlot = 1;
+		} else {
+			biweeklyStartMonthGlobal = by * 12 + bMonthIdx + 1;
+			biweeklyStartSlot = 0;
+		}
+	}
+	const anchorDate = hasCustomFirst ? trimmedFirst : frequency === "WEEKLY" ? addDays(safeRegDate, 7) : addMonthsClamped(safeRegDate, 1);
 	const list = [];
 	for (let i = 1; i <= count; i++) {
 		let dueDate;
 		if (frequency === "WEEKLY") dueDate = addDays(anchorDate, (i - 1) * 7);
-		else if (frequency === "BIWEEKLY") dueDate = addDays(anchorDate, (i - 1) * 14);
-		else dueDate = addMonthsClamped(anchorDate, i - 1);
+		else if (frequency === "BIWEEKLY") {
+			const slotOffset = biweeklyStartSlot + (i - 1);
+			const targetMonthGlobal = biweeklyStartMonthGlobal + Math.floor(slotOffset / 2);
+			const isEndOfMonth = slotOffset % 2 === 1;
+			const targetYear = Math.floor(targetMonthGlobal / 12);
+			const targetMonth = targetMonthGlobal % 12;
+			const targetDay = isEndOfMonth ? new Date(targetYear, targetMonth + 1, 0).getDate() : 15;
+			dueDate = toLocalISODate(new Date(targetYear, targetMonth, targetDay));
+		} else dueDate = addMonthsClamped(anchorDate, i - 1);
 		const amount = netLoanPrincipal === 0 ? 0 : i === count ? finalInstallment : regularInstallment;
 		list.push({
 			index: i,
@@ -20910,18 +20987,25 @@ var RegistrationModal = ({ isOpen, existingCustomers, editingCustomer, reLoanSou
 											className: "block text-xs font-semibold text-slate-700 mb-1",
 											children: "First EMI Start Date (Optional — leave blank for standard)"
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "flex items-center gap-2",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-												type: "date",
-												value: firstEmiDate,
-												onChange: (e) => setFirstEmiDate(e.target.value),
-												className: "w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono-num focus:border-indigo-700 focus:outline-none"
-											}), firstEmiDate && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-												type: "button",
-												onClick: () => setFirstEmiDate(""),
-												className: "rounded-lg border border-slate-200 px-2.5 py-2 text-xs text-slate-600 hover:bg-slate-100 shrink-0",
-												children: "Clear"
-											})]
+											className: "flex flex-wrap sm:flex-nowrap items-center gap-2",
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+													type: "date",
+													value: firstEmiDate,
+													onChange: (e) => setFirstEmiDate(e.target.value),
+													className: "w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono-num focus:border-indigo-700 focus:outline-none"
+												}),
+												frequency === "WEEKLY" && firstEmiDate && getWeekdayName(firstEmiDate) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-2 text-xs font-bold text-indigo-950 whitespace-nowrap shrink-0",
+													children: getWeekdayName(firstEmiDate)
+												}),
+												firstEmiDate && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+													type: "button",
+													onClick: () => setFirstEmiDate(""),
+													className: "rounded-lg border border-slate-200 px-2.5 py-2 text-xs text-slate-600 hover:bg-slate-100 shrink-0 cursor-pointer",
+													children: "Clear"
+												})
+											]
 										})]
 									})
 								]
@@ -21008,9 +21092,11 @@ var RegistrationModal = ({ isOpen, existingCustomers, editingCustomer, reLoanSou
 									}), previewSchedule.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
 										className: "border-t border-amber-200/80 pt-2 text-[10px] sm:text-[11px] text-indigo-950 font-mono-num",
 										children: [
-											"1st EMI Due: ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: formatDateDDMMYYYY(previewSchedule[0].dueDate) }),
-											" · Last EMI Due:",
+											"1st EMI Due:",
+											" ",
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", { children: [formatDateDDMMYYYY(previewSchedule[0].dueDate), frequency === "WEEKLY" && getWeekdayName(previewSchedule[0].dueDate) ? ` (${getWeekdayName(previewSchedule[0].dueDate)})` : ""] }),
+											" ",
+											"· Last EMI Due:",
 											" ",
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: formatDateDDMMYYYY(previewSchedule[previewSchedule.length - 1].dueDate) }),
 											firstEmiDate ? " (Custom First EMI Date Applied)" : " (Standard Schedule)"
