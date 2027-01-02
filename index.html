@@ -30450,9 +30450,11 @@ var AuthGateScreen = ({ users, devices, currentDeviceId, syncSettings, isSyncing
 										className: "relative",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(KeyRound, { className: "w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 											type: "text",
-											inputMode: "numeric",
+											inputMode: "text",
 											name: "gs_pin_nocache",
 											autoComplete: "off",
+											autoCapitalize: "off",
+											spellCheck: false,
 											"data-lpignore": "true",
 											autoFocus: true,
 											required: true,
