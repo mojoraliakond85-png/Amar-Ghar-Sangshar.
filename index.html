@@ -3106,6 +3106,11 @@
   font-variant-numeric: tabular-nums;
 }
 
+.pin-mask-disc {
+  -webkit-text-security: disc;
+  text-security: disc;
+}
+
 .pb-safe {
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
@@ -17619,11 +17624,20 @@ function generateNextCustomerCode(customers) {
 	return `AGS-${year}-${String(maxNum + 1).padStart(3, "0")}`;
 }
 /**
+* Normalizes a Cost Code by removing hyphens for hyphen-free auto cost codes (e.g. 03-027-7 -> 030277).
+*/
+function normalizeCostCode(code) {
+	const clean = String(code || "").trim();
+	if (!clean) return "";
+	if (/^\d{2}-\d+-\d$/.test(clean)) return clean.replace(/-/g, "");
+	return clean;
+}
+/**
 * Automatic Cost Code Generator:
-* Format: [MM]-[ReversedPrice]-[LastYearDigit]
+* Format: [MM][ReversedPrice][LastYearDigit] (no hyphens)
 * Examples:
-* - March 2027 & price 720  -> 03-027-7
-* - March 2027 & price 7260 -> 03-0627-7
+* - March 2027 & price 720  -> 030277
+* - March 2027 & price 7260 -> 0306277
 * Year digit mapping: 2026->6, 2027->7, 2028->8, 2029->9, 2030->0, 2031->1
 */
 function generateCostCode(unitPrice, dateISO) {
@@ -17643,7 +17657,7 @@ function generateCostCode(unitPrice, dateISO) {
 		month = String(now.getMonth() + 1).padStart(2, "0");
 	}
 	const lastYearDigit = year.slice(-1);
-	return `${month}-${reversed}-${lastYearDigit}`;
+	return `${month}${reversed}${lastYearDigit}`;
 }
 /**
 * Generates a readable Batch/Item Code that NEVER embeds raw Unit Cost.
@@ -17707,9 +17721,9 @@ function resolveMatchedUnitCost(params) {
 		const up = Number(byId?.unitPrice);
 		if (Number.isFinite(up) && up > 0) return up;
 	}
-	const code = (params.batchCode || "").trim().toLowerCase();
+	const code = (params.batchCode || "").trim().toLowerCase().replace(/-/g, "");
 	if (code) {
-		const byCode = list.find((p) => (p.batchCode || "").trim().toLowerCase() === code && Number(p.unitPrice) > 0);
+		const byCode = list.find((p) => (p.batchCode || "").trim().toLowerCase().replace(/-/g, "") === code && Number(p.unitPrice) > 0);
 		if (byCode) return Number(byCode.unitPrice);
 	}
 	const name = (params.itemName || "").trim().toLowerCase();
@@ -29918,7 +29932,7 @@ var BusinessStatementsPanel = ({ purchases, sales, costs, creditSales, creditRep
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
 								className: "py-2 px-2.5 font-mono-num",
-								children: p.batchCode || "—"
+								children: normalizeCostCode(p.batchCode) || "—"
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
 								className: "py-2 px-2.5 text-right font-mono-num",
@@ -30132,7 +30146,7 @@ var AuthGateScreen = ({ users, devices, currentDeviceId, syncSettings, isSyncing
 		setStep("PASSWORD");
 	};
 	const handleVerifyPassword = async (e) => {
-		e.preventDefault();
+		if (e) e.preventDefault();
 		setErrorMsg("");
 		const targetMobile = normalizeMobile(resolvedVerifiedUser?.mobile || savedVerifiedPhone);
 		if (targetMobile.length < 10) {
@@ -30398,9 +30412,10 @@ var AuthGateScreen = ({ users, devices, currentDeviceId, syncSettings, isSyncing
 										children: verifyingRemote ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: "w-4 h-4 animate-spin" }), "Verifying Mobile..."] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-4 h-4" }), "Verify Mobile & Continue"] })
 									})
 								]
-							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-								onSubmit: (e) => void handleVerifyPassword(e),
+							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "space-y-4",
+								role: "group",
+								"aria-label": "Unlock with PIN or Password",
 								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 										className: "rounded-xl border border-indigo-200 bg-indigo-50/70 p-3 flex items-center justify-between gap-2",
@@ -30434,7 +30449,11 @@ var AuthGateScreen = ({ users, devices, currentDeviceId, syncSettings, isSyncing
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 										className: "relative",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(KeyRound, { className: "w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-											type: "password",
+											type: "text",
+											inputMode: "numeric",
+											name: "gs_pin_nocache",
+											autoComplete: "off",
+											"data-lpignore": "true",
 											autoFocus: true,
 											required: true,
 											value: passwordInput,
@@ -30442,8 +30461,14 @@ var AuthGateScreen = ({ users, devices, currentDeviceId, syncSettings, isSyncing
 												setPasswordInput(e.target.value);
 												setErrorMsg("");
 											},
+											onKeyDown: (e) => {
+												if (e.key === "Enter" && !verifyingRemote) {
+													e.preventDefault();
+													handleVerifyPassword();
+												}
+											},
 											placeholder: "Enter your PIN or password",
-											className: "w-full rounded-lg border border-slate-300 pl-9 pr-3 py-2.5 text-sm focus:border-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-700/20"
+											className: "pin-mask-disc w-full rounded-lg border border-slate-300 pl-9 pr-3 py-2.5 text-sm focus:border-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-700/20"
 										})]
 									})] }),
 									errorMsg && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
@@ -30451,7 +30476,8 @@ var AuthGateScreen = ({ users, devices, currentDeviceId, syncSettings, isSyncing
 										children: errorMsg
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										type: "submit",
+										type: "button",
+										onClick: () => void handleVerifyPassword(),
 										disabled: verifyingRemote,
 										className: "w-full inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-950 px-4 py-3 text-sm font-bold text-white hover:bg-indigo-900 disabled:opacity-60 transition-colors cursor-pointer",
 										children: verifyingRemote ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: "w-4 h-4 animate-spin" }), "Unlocking..."] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldCheck, { className: "w-4 h-4 text-amber-400" }), "Unlock Workspace"] })
@@ -30693,7 +30719,8 @@ var PurchaseSalesView = ({ mode, purchases, sales, creditSales = [], currentUser
 		})).filter(({ purchase, stock }) => {
 			if (stock.remainingQty <= 0 && !q) return false;
 			if (!q) return true;
-			return purchase.items.toLowerCase().includes(q) || (purchase.batchCode || "").toLowerCase().includes(q) || purchase.date.includes(q);
+			const qNoDash = q.replace(/-/g, "");
+			return purchase.items.toLowerCase().includes(q) || normalizeCostCode(purchase.batchCode).toLowerCase().includes(qNoDash) || purchase.date.includes(q);
 		}).sort((a, b) => b.purchase.date.localeCompare(a.purchase.date));
 	}, [
 		purchases,
@@ -30702,16 +30729,18 @@ var PurchaseSalesView = ({ mode, purchases, sales, creditSales = [], currentUser
 	]);
 	const filteredPurchases = (0, import_react.useMemo)(() => {
 		const q = searchQuery.trim().toLowerCase();
+		const qNoDash = q.replace(/-/g, "");
 		return [...purchases].filter((p) => {
 			if (!q) return true;
-			return p.supplier.toLowerCase().includes(q) || p.items.toLowerCase().includes(q) || (p.batchCode || "").toLowerCase().includes(q) || (p.recordedBy || "").toLowerCase().includes(q);
+			return p.supplier.toLowerCase().includes(q) || p.items.toLowerCase().includes(q) || normalizeCostCode(p.batchCode).toLowerCase().includes(qNoDash) || (p.recordedBy || "").toLowerCase().includes(q);
 		}).sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt));
 	}, [purchases, searchQuery]);
 	const filteredSales = (0, import_react.useMemo)(() => {
 		const q = searchQuery.trim().toLowerCase();
+		const qNoDash = q.replace(/-/g, "");
 		return [...sales].filter((s) => {
 			if (!q) return true;
-			return s.itemDescription.toLowerCase().includes(q) || (s.customerName || "").toLowerCase().includes(q) || (s.batchCode || "").toLowerCase().includes(q) || s.paymentMode.toLowerCase().includes(q);
+			return s.itemDescription.toLowerCase().includes(q) || (s.customerName || "").toLowerCase().includes(q) || normalizeCostCode(s.batchCode).toLowerCase().includes(qNoDash) || s.paymentMode.toLowerCase().includes(q);
 		}).sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt));
 	}, [sales, searchQuery]);
 	const openAddPurchase = () => {
@@ -30736,7 +30765,7 @@ var PurchaseSalesView = ({ mode, purchases, sales, creditSales = [], currentUser
 		setPItems(p.items);
 		setPQtyStr(String(p.quantity));
 		setPUnitPriceStr(String(p.unitPrice));
-		setPBatchCode(p.batchCode || generateCostCode(p.unitPrice, p.date));
+		setPBatchCode(normalizeCostCode(p.batchCode) || generateCostCode(p.unitPrice, p.date));
 		setPCodeManual(Boolean(p.batchCode));
 		setPExpectedSellStr(p.expectedSellPrice ? String(p.expectedSellPrice) : "");
 		setPTotalStr(String(p.totalAmount));
@@ -30770,7 +30799,7 @@ var PurchaseSalesView = ({ mode, purchases, sales, creditSales = [], currentUser
 		const expectedSell = Math.max(0, Number(pExpectedSellStr) || 0);
 		const nowIso = (/* @__PURE__ */ new Date()).toISOString();
 		const autoCostCode = generateCostCode(unit, pDate || getTodayISO());
-		const finalCode = pBatchCode.trim() || autoCostCode || generateBatchCode(pItems, purchases.length);
+		const finalCode = normalizeCostCode(pBatchCode) || autoCostCode || generateBatchCode(pItems, purchases.length);
 		const record = {
 			id: editingPurchase?.id || `PUR-${Date.now()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`,
 			date: pDate || getTodayISO(),
@@ -31092,7 +31121,7 @@ var PurchaseSalesView = ({ mode, purchases, sales, creditSales = [], currentUser
 											" · Cost Code: ",
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
 												className: "text-slate-900",
-												children: p.batchCode || generateCostCode(p.unitPrice, p.date) || "—"
+												children: normalizeCostCode(p.batchCode) || generateCostCode(p.unitPrice, p.date) || "—"
 											})
 										]
 									}),
@@ -31189,7 +31218,7 @@ var PurchaseSalesView = ({ mode, purchases, sales, creditSales = [], currentUser
 										setPCodeManual(true);
 										setPBatchCode(e.target.value);
 									},
-									placeholder: "e.g. 03-027-7",
+									placeholder: "e.g. 030277",
 									className: "w-full rounded-lg border border-indigo-200 bg-indigo-50/40 px-3 py-2 text-xs sm:text-sm font-mono-num font-bold text-indigo-950 focus:border-indigo-700 focus:outline-none"
 								})] }),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
@@ -31326,7 +31355,7 @@ var PurchaseSalesView = ({ mode, purchases, sales, creditSales = [], currentUser
 											className: "text-[11px] font-mono-num text-indigo-800 mt-0.5 block",
 											children: [
 												"Code: ",
-												selectedPurchase.batchCode || "—",
+												normalizeCostCode(selectedPurchase.batchCode) || "—",
 												" · Available stock: ",
 												maxAvailableQty
 											]
@@ -31569,7 +31598,7 @@ var PurchaseSalesView = ({ mode, purchases, sales, creditSales = [], currentUser
 													children: p.items
 												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 													className: "text-[10px] font-mono-num text-slate-500",
-													children: p.batchCode || "—"
+													children: normalizeCostCode(p.batchCode) || "—"
 												})]
 											}),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
@@ -31692,7 +31721,7 @@ var PurchaseSalesView = ({ mode, purchases, sales, creditSales = [], currentUser
 												className: "py-2.5 px-3 font-semibold text-slate-900",
 												children: [s.itemDescription, s.batchCode && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 													className: "block text-[10px] font-mono-num text-slate-400",
-													children: s.batchCode
+													children: normalizeCostCode(s.batchCode)
 												})]
 											}),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
@@ -31756,7 +31785,7 @@ var PurchaseSalesView = ({ mode, purchases, sales, creditSales = [], currentUser
 				},
 				{
 					label: "Batch Code",
-					value: pendingPurchaseSave.record.batchCode || "—"
+					value: normalizeCostCode(pendingPurchaseSave.record.batchCode) || "—"
 				},
 				{
 					label: "Total",
