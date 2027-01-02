@@ -111,6 +111,8 @@
     --color-amber-800: oklch(47.3% .137 46.201);
     --color-amber-900: oklch(41.4% .112 45.904);
     --color-amber-950: oklch(27.9% .077 45.635);
+    --color-emerald-100: oklch(95% .052 163.051);
+    --color-emerald-900: oklch(37.8% .077 168.94);
     --color-sky-50: oklch(97.7% .013 236.62);
     --color-sky-300: oklch(82.8% .111 230.318);
     --color-sky-800: oklch(44.3% .11 240.79);
@@ -718,6 +720,10 @@
     display: inline-flex;
   }
 
+  .h-2\.5 {
+    height: calc(var(--spacing) * 2.5);
+  }
+
   .h-3 {
     height: calc(var(--spacing) * 3);
   }
@@ -832,6 +838,10 @@
 
   .min-h-screen {
     min-height: 100vh;
+  }
+
+  .w-2\.5 {
+    width: calc(var(--spacing) * 2.5);
   }
 
   .w-3 {
@@ -1506,6 +1516,10 @@
     border-color: var(--color-rose-400);
   }
 
+  .border-rose-600 {
+    border-color: var(--color-rose-600);
+  }
+
   .border-rose-900 {
     border-color: var(--color-rose-900);
   }
@@ -1630,6 +1644,10 @@
 
   .bg-amber-600 {
     background-color: var(--color-amber-600);
+  }
+
+  .bg-emerald-100 {
+    background-color: var(--color-emerald-100);
   }
 
   .bg-indigo-50 {
@@ -2276,6 +2294,10 @@
     color: var(--color-amber-950);
   }
 
+  .text-emerald-900 {
+    color: var(--color-emerald-900);
+  }
+
   .text-indigo-100 {
     color: var(--color-indigo-100);
   }
@@ -2370,6 +2392,10 @@
 
   .text-rose-900 {
     color: var(--color-rose-900);
+  }
+
+  .text-rose-950 {
+    color: var(--color-rose-950);
   }
 
   .text-sky-800 {
@@ -2481,6 +2507,11 @@
   .shadow-xs {
     --tw-shadow: 0 1px 2px 0 var(--tw-shadow-color, #0000000d);
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
+
+  .blur {
+    --tw-blur: blur(8px);
+    filter: var(--tw-blur, ) var(--tw-brightness, ) var(--tw-contrast, ) var(--tw-grayscale, ) var(--tw-hue-rotate, ) var(--tw-invert, ) var(--tw-saturate, ) var(--tw-sepia, ) var(--tw-drop-shadow, );
   }
 
   .filter {
@@ -2604,6 +2635,10 @@
       background-color: var(--color-rose-700);
     }
 
+    .hover\:bg-rose-800:hover {
+      background-color: var(--color-rose-800);
+    }
+
     .hover\:bg-slate-50:hover {
       background-color: var(--color-slate-50);
     }
@@ -2687,6 +2722,10 @@
 
   .focus\:border-indigo-700:focus {
     border-color: var(--color-indigo-700);
+  }
+
+  .focus\:border-rose-600:focus {
+    border-color: var(--color-rose-600);
   }
 
   .focus\:ring-2:focus {
@@ -17580,6 +17619,33 @@ function generateNextCustomerCode(customers) {
 	return `AGS-${year}-${String(maxNum + 1).padStart(3, "0")}`;
 }
 /**
+* Automatic Cost Code Generator:
+* Format: [MM]-[ReversedPrice]-[LastYearDigit]
+* Examples:
+* - March 2027 & price 720  -> 03-027-7
+* - March 2027 & price 7260 -> 03-0627-7
+* Year digit mapping: 2026->6, 2027->7, 2028->8, 2029->9, 2030->0, 2031->1
+*/
+function generateCostCode(unitPrice, dateISO) {
+	const num = Number(unitPrice);
+	if (!Number.isFinite(num) || num <= 0) return "";
+	const reversed = String(Math.round(num)).split("").reverse().join("");
+	const fallbackDate = getTodayISO();
+	const match = String(dateISO || fallbackDate).trim().match(/^(\d{4})-(\d{1,2})/);
+	let month = "";
+	let year = "";
+	if (match) {
+		year = match[1];
+		month = match[2].padStart(2, "0");
+	} else {
+		const now = /* @__PURE__ */ new Date();
+		year = String(now.getFullYear());
+		month = String(now.getMonth() + 1).padStart(2, "0");
+	}
+	const lastYearDigit = year.slice(-1);
+	return `${month}-${reversed}-${lastYearDigit}`;
+}
+/**
 * Generates a readable Batch/Item Code that NEVER embeds raw Unit Cost.
 */
 function generateBatchCode(itemName, existingCount) {
@@ -17874,8 +17940,22 @@ function normalizeMobile(raw) {
 	if (digits.length > 10 && digits.startsWith("91")) return digits.slice(-10);
 	return digits;
 }
+var FULL_ADMIN_MODULES = [
+	"dashboard",
+	"customers",
+	"purchases",
+	"sales",
+	"costs",
+	"credit",
+	"statements",
+	"admin",
+	"margin",
+	"sync"
+];
 var ROLE_ALLOWED_MODULES = {
-	ADMIN: [
+	OWNER: [...FULL_ADMIN_MODULES],
+	ADMIN: [...FULL_ADMIN_MODULES],
+	CO_ADMIN: [
 		"dashboard",
 		"customers",
 		"purchases",
@@ -17884,8 +17964,7 @@ var ROLE_ALLOWED_MODULES = {
 		"credit",
 		"statements",
 		"admin",
-		"margin",
-		"sync"
+		"margin"
 	],
 	MANAGER: [
 		"dashboard",
@@ -17902,19 +17981,42 @@ var ROLE_ALLOWED_MODULES = {
 	],
 	VIEWER: ["dashboard", "statements"]
 };
+function isOwnerRole(role) {
+	const r = String(role || "").toUpperCase();
+	return r === "OWNER" || r === "ADMIN";
+}
+function isCoAdminRole(role) {
+	return String(role || "").toUpperCase() === "CO_ADMIN";
+}
+/**
+* Co-Admin must NEVER lock, remove, demote, edit, or change PIN/credentials of an Owner.
+*/
+function canModifyTargetUser(actor, target) {
+	if (!actor || !target) return false;
+	if (isOwnerRole(actor.role)) return true;
+	if (isCoAdminRole(actor.role) || actor.permissions?.canAdminPanel) return !isOwnerRole(target.role);
+	return false;
+}
+function canEditSensitiveCloudSettings(actor) {
+	return isOwnerRole(actor?.role);
+}
 function getAllowedModulesForRole(role) {
 	return [...ROLE_ALLOWED_MODULES[role] || ROLE_ALLOWED_MODULES.VIEWER];
 }
 function getEffectiveAllowedModules(user) {
 	if (!user) return [];
-	if (user.role === "ADMIN" || user.permissions?.canAdminPanel) return getAllowedModulesForRole("ADMIN");
+	if (isOwnerRole(user.role)) return getAllowedModulesForRole("OWNER");
+	if (isCoAdminRole(user.role)) return getAllowedModulesForRole("CO_ADMIN");
+	if (user.permissions?.canAdminPanel) return getAllowedModulesForRole("CO_ADMIN");
 	if (Array.isArray(user.permissions?.allowedModules) && user.permissions.allowedModules.length > 0) return user.permissions.allowedModules;
 	return getAllowedModulesForRole(user.role);
 }
 function canAccessModule(user, moduleKey) {
 	if (!user) return false;
 	if (moduleKey === "dashboard") return true;
-	if (user.role === "ADMIN" || user.permissions?.canAdminPanel) return true;
+	if (moduleKey === "sync") return isOwnerRole(user.role);
+	if (isOwnerRole(user.role)) return true;
+	if (isCoAdminRole(user.role) || user.permissions?.canAdminPanel) return true;
 	if (getEffectiveAllowedModules(user).includes(moduleKey)) return true;
 	if ((moduleKey === "purchases" || moduleKey === "sales" || moduleKey === "costs" || moduleKey === "credit") && user.permissions?.canPurchaseSales) return true;
 	if (moduleKey === "customers" && user.permissions?.canManageLoans) return true;
@@ -17922,12 +18024,19 @@ function canAccessModule(user, moduleKey) {
 	return false;
 }
 function getDefaultPermissionsForRole(role) {
-	if (role === "ADMIN") return {
+	if (role === "OWNER" || role === "ADMIN") return {
 		canAdminPanel: true,
 		canMarginSheet: true,
 		canPurchaseSales: true,
 		canManageLoans: true,
-		allowedModules: getAllowedModulesForRole("ADMIN")
+		allowedModules: getAllowedModulesForRole("OWNER")
+	};
+	if (role === "CO_ADMIN") return {
+		canAdminPanel: true,
+		canMarginSheet: true,
+		canPurchaseSales: true,
+		canManageLoans: true,
+		allowedModules: getAllowedModulesForRole("CO_ADMIN")
 	};
 	if (role === "MANAGER") return {
 		canAdminPanel: false,
@@ -17991,8 +18100,9 @@ function deduplicateUsersByMobile(list) {
 			displayPassword: u.displayPassword || existing.displayPassword
 		});
 		else if (nextTs === curTs) {
+			const roleRank = (r) => r === "OWNER" ? 5 : r === "ADMIN" ? 4 : r === "CO_ADMIN" ? 3 : r === "MANAGER" ? 2 : r === "COLLECTOR" ? 1 : 0;
 			const pickLocked = isUserAccountLocked(u) || isUserAccountLocked(existing);
-			const preferred = isUserAccountLocked(u) && !isUserAccountLocked(existing) ? u : u.role === "ADMIN" && existing.role !== "ADMIN" ? u : existing;
+			const preferred = isUserAccountLocked(u) && !isUserAccountLocked(existing) ? u : roleRank(u.role) > roleRank(existing.role) ? u : existing;
 			byMobile.set(key, {
 				...preferred,
 				isLocked: pickLocked,
@@ -18312,6 +18422,111 @@ const CREDIT_REPAY_SUMMARY_SHEET = 'CreditRepayments';
 const PRICING_STORE_SHEET = 'AGS_Pricing_Config';
 const CELL_CHUNK_SIZE = 45000;
 
+// One-time auto-clear migration (STRICT SCOPE: Purchases, Sales/Credit/Installment, Costs ONLY)
+const MIGRATION_ID = 'WIPE_PSC_2027_01_02';
+const MIGRATION_FLAG_KEY = 'done_' + MIGRATION_ID;
+
+// Script Properties keys for Global Kill-Switch & Revoked Devices
+const PROP_GLOBAL_LOCKED = 'GLOBAL_LOCKED';
+const PROP_GLOBAL_LOCK_REASON = 'GLOBAL_LOCK_REASON';
+const PROP_GLOBAL_LOCK_BY = 'GLOBAL_LOCK_BY';
+const PROP_GLOBAL_LOCK_AT = 'GLOBAL_LOCK_AT';
+const PROP_REVOKED_DEVICES = 'REVOKED_DEVICES';
+
+function clearSheetDataRowsPreserveHeader_(ss, sheetName) {
+  var sh = ss.getSheetByName(sheetName);
+  if (!sh) return false;
+  var lastRow = sh.getLastRow();
+  var lastCol = Math.max(1, sh.getLastColumn());
+  if (lastRow >= 2) {
+    sh.getRange(2, 1, lastRow - 1, lastCol).clearContent();
+  }
+  return true;
+}
+
+/**
+ * Executes ONCE per spreadsheet (guarded by Script Properties flag done_WIPE_PSC_2027_01_02).
+ * Clears ONLY Purchases, Sales (Cash/Credit/Installment), and Costs data rows (keeps headers).
+ * NEVER touches Customers, Users, Devices, CreditRepayments/CreditPayments, PricingConfig, PIN, or Web App URL.
+ */
+function runOneTimeWipeMigration_(ss) {
+  var props = PropertiesService.getScriptProperties();
+  if (props.getProperty(MIGRATION_FLAG_KEY) === 'true') {
+    return false;
+  }
+  var targetSheets = [
+    PURCHASES_STORE_SHEET,
+    PURCHASES_SUMMARY_SHEET,
+    SALES_STORE_SHEET,
+    SALES_SUMMARY_SHEET,
+    CREDIT_SALES_STORE_SHEET,
+    CREDIT_SALES_SUMMARY_SHEET,
+    'Credit_Sales',
+    'CreditSales_Log',
+    'Installment_Sales',
+    'Installments_Log',
+    'InstallmentSales',
+    COSTS_STORE_SHEET,
+    COSTS_SUMMARY_SHEET,
+    'Costs_Log'
+  ];
+  for (var i = 0; i < targetSheets.length; i++) {
+    clearSheetDataRowsPreserveHeader_(ss, targetSheets[i]);
+  }
+  props.setProperty(MIGRATION_FLAG_KEY, 'true');
+  return true;
+}
+
+function readRevokedDeviceIds_() {
+  var props = PropertiesService.getScriptProperties();
+  var raw = props.getProperty(PROP_REVOKED_DEVICES) || '[]';
+  var arr = safeJsonParse(raw, []);
+  return Array.isArray(arr) ? arr : [];
+}
+
+function writeRevokedDeviceIds_(ids) {
+  var unique = {};
+  var out = [];
+  (ids || []).forEach(function(id) {
+    var clean = String(id || '').trim();
+    if (clean && !unique[clean]) {
+      unique[clean] = true;
+      out.push(clean);
+    }
+  });
+  PropertiesService.getScriptProperties().setProperty(PROP_REVOKED_DEVICES, JSON.stringify(out));
+  return out;
+}
+
+function readGlobalSecurityState_() {
+  var props = PropertiesService.getScriptProperties();
+  var flags = {};
+  flags[MIGRATION_FLAG_KEY] = props.getProperty(MIGRATION_FLAG_KEY) === 'true';
+  return {
+    globalLocked: props.getProperty(PROP_GLOBAL_LOCKED) === 'true',
+    globalLockInfo: {
+      reason: props.getProperty(PROP_GLOBAL_LOCK_REASON) || '',
+      lockedBy: props.getProperty(PROP_GLOBAL_LOCK_BY) || '',
+      lockedAt: props.getProperty(PROP_GLOBAL_LOCK_AT) || ''
+    },
+    revokedDeviceIds: readRevokedDeviceIds_(),
+    migrationFlags: flags
+  };
+}
+
+function isOwnerRoleServer_(role) {
+  var r = String(role || '').toUpperCase();
+  return r === 'OWNER' || r === 'ADMIN';
+}
+
+function isCoAdminRoleServer_(role) {
+  return String(role || '').toUpperCase() === 'CO_ADMIN';
+}
+
+function isPrivilegedAdminServer_(role) {
+  return isOwnerRoleServer_(role) || isCoAdminRoleServer_(role);
+}
+
 function parseIsoTime(val) {
   if (!val) return 0;
   var t = Date.parse(val);
@@ -18559,10 +18774,19 @@ function mergeUsersForServer(existingList, incomingList, deletedIds) {
       if (!normalized.displayPassword && cur.displayPassword) normalized.displayPassword = cur.displayPassword;
       byMobile[mob] = normalized;
     } else if (nextTs === curTs) {
+      var roleRankS = function(r) {
+        var u = String(r || '').toUpperCase();
+        if (u === 'OWNER') return 5;
+        if (u === 'ADMIN') return 4;
+        if (u === 'CO_ADMIN') return 3;
+        if (u === 'MANAGER') return 2;
+        if (u === 'COLLECTOR') return 1;
+        return 0;
+      };
       var pickLocked = isUserLockedFlag(normalized) || isUserLockedFlag(cur);
       var pref = (isUserLockedFlag(normalized) && !isUserLockedFlag(cur))
         ? normalized
-        : (normalized.role === 'ADMIN' && cur.role !== 'ADMIN' ? normalized : cur);
+        : (roleRankS(normalized.role) > roleRankS(cur.role) ? normalized : cur);
       pref.isLocked = pickLocked;
       pref.status = pickLocked ? 'locked' : 'active';
       if (!pref.displayPassword) pref.displayPassword = normalized.displayPassword || cur.displayPassword || '';
@@ -18577,9 +18801,12 @@ function mergeUsersForServer(existingList, incomingList, deletedIds) {
   return out.concat(noMobile);
 }
 
-function checkActorBlocked(users, devices, actorMobile, actorDeviceId) {
+function checkActorBlocked(users, devices, actorMobile, actorDeviceId, revokedDeviceIds) {
   var cleanDev = String(actorDeviceId || '').trim();
   if (cleanDev) {
+    if (Array.isArray(revokedDeviceIds) && revokedDeviceIds.indexOf(cleanDev) >= 0) {
+      return { blocked: true, reason: 'This device (' + cleanDev + ') has been revoked by Admin.' };
+    }
     for (var i = 0; i < (devices || []).length; i++) {
       var dev = devices[i];
       if (dev && String(dev.deviceId || dev.id || '').trim() === cleanDev && dev.deviceStatus === 'blocked') {
@@ -18657,12 +18884,17 @@ function getActorRoleForServer(users, actorMobile) {
 
 function canRolePerformAction(users, actorMobile, action) {
   var role = getActorRoleForServer(users, actorMobile);
-  if (role === 'ADMIN') return true;
+  if (isOwnerRoleServer_(role)) return true;
+  if (isCoAdminRoleServer_(role)) {
+    if (action === 'unlockGlobalLock' || action === 'changeOwnerPin') return false;
+    return true;
+  }
   if (action === 'getStatementSummary') return true;
   if (action === 'addPurchase' || action === 'addCost') return role === 'MANAGER';
   if (action === 'addCreditSale' || action === 'addCreditRepayment') {
     return role === 'MANAGER' || role === 'COLLECTOR' || role === 'STAFF';
   }
+  if (action === 'setGlobalLock' || action === 'revokeDevice') return false;
   return true;
 }
 
@@ -18743,6 +18975,10 @@ function writePricingConfigServer(ss, cfg) {
 function doGet(e) {
   try {
     var ss = SpreadsheetApp.getActiveSpreadsheet();
+    // Execute WIPE_PSC_2027_01_02 strictly once (guarded by Script Properties flag)
+    runOneTimeWipeMigration_(ss);
+    var secState = readGlobalSecurityState_();
+
     var sheet = ss.getSheetByName(DATA_SHEET);
     var meta = {};
     if (sheet) {
@@ -18752,11 +18988,42 @@ function doGet(e) {
     var devices = readJsonPayload(ss.getSheetByName(DEVICES_STORE_SHEET));
 
     var params = (e && e.parameter) ? e.parameter : {};
-    var authCheck = checkActorBlocked(users, devices, params.userMobile, params.deviceId);
+    var actorRole = getActorRoleForServer(users, params.userMobile);
+
+    // Check global kill-switch first
+    if (secState.globalLocked && !isOwnerRoleServer_(actorRole)) {
+      return jsonResponse({
+        ok: true,
+        accessDenied: true,
+        globalLocked: true,
+        globalLockInfo: secState.globalLockInfo,
+        revokedDeviceIds: secState.revokedDeviceIds,
+        migrationFlags: secState.migrationFlags,
+        deniedReason: secState.globalLockInfo.reason || 'Global Kill-Switch Active: All access and sync paused by Admin.',
+        customers: [],
+        users: users,
+        devices: devices,
+        purchases: [],
+        sales: [],
+        costs: [],
+        creditSales: [],
+        creditRepayments: [],
+        pricingConfig: null,
+        updatedAt: meta.updatedAt || null,
+        deviceLabel: meta.deviceLabel || '',
+        ownerPin: ''
+      });
+    }
+
+    var authCheck = checkActorBlocked(users, devices, params.userMobile, params.deviceId, secState.revokedDeviceIds);
     if (authCheck.blocked) {
       return jsonResponse({
         ok: true,
         accessDenied: true,
+        globalLocked: secState.globalLocked,
+        globalLockInfo: secState.globalLockInfo,
+        revokedDeviceIds: secState.revokedDeviceIds,
+        migrationFlags: secState.migrationFlags,
         deniedReason: authCheck.reason,
         customers: [],
         users: users,
@@ -18793,6 +19060,10 @@ function doGet(e) {
 
     return jsonResponse({
       ok: true,
+      globalLocked: secState.globalLocked,
+      globalLockInfo: secState.globalLockInfo,
+      revokedDeviceIds: secState.revokedDeviceIds,
+      migrationFlags: secState.migrationFlags,
       customers: customers,
       users: users,
       devices: devices,
@@ -18819,18 +19090,100 @@ function doPost(e) {
     var body = safeJsonParse(rawBody, {});
 
     var ss = SpreadsheetApp.getActiveSpreadsheet();
+    // Execute WIPE_PSC_2027_01_02 strictly once inside ScriptLock
+    runOneTimeWipeMigration_(ss);
+    var secState = readGlobalSecurityState_();
 
     var usersSheetEarly = ensureStoreSheet(ss, USERS_STORE_SHEET, ['USERS_JSON', 'META']);
     var existingUsersEarly = readJsonPayload(usersSheetEarly);
     var devicesSheetEarly = ensureStoreSheet(ss, DEVICES_STORE_SHEET, ['DEVICES_JSON', 'META']);
     var existingDevicesEarly = readJsonPayload(devicesSheetEarly);
+    var actorRoleEarly = getActorRoleForServer(existingUsersEarly, body.actorMobile);
 
-    // Block all writes if caller device is blocked or user is locked
+    // Handle Global Kill-Switch action (Owner/Co-Admin can LOCK; only Owner/Admin can UNLOCK)
+    if (body.action === 'setGlobalLock') {
+      var wantLocked = Boolean(body.locked);
+      if (wantLocked && !isPrivilegedAdminServer_(actorRoleEarly)) {
+        return jsonResponse({ ok: false, error: 'Only Owner or Co-Admin can activate Global Kill-Switch.' });
+      }
+      if (!wantLocked && !isOwnerRoleServer_(actorRoleEarly)) {
+        return jsonResponse({ ok: false, error: 'Only Owner can lift Global Kill-Switch.' });
+      }
+      var props = PropertiesService.getScriptProperties();
+      props.setProperty(PROP_GLOBAL_LOCKED, wantLocked ? 'true' : 'false');
+      if (wantLocked) {
+        props.setProperty(PROP_GLOBAL_LOCK_REASON, String(body.reason || 'Emergency Global Kill-Switch activated.'));
+        props.setProperty(PROP_GLOBAL_LOCK_BY, String(body.actorName || body.actorMobile || actorRoleEarly));
+        props.setProperty(PROP_GLOBAL_LOCK_AT, new Date().toISOString());
+      } else {
+        props.deleteProperty(PROP_GLOBAL_LOCK_REASON);
+        props.deleteProperty(PROP_GLOBAL_LOCK_BY);
+        props.deleteProperty(PROP_GLOBAL_LOCK_AT);
+      }
+      var updatedSec = readGlobalSecurityState_();
+      return jsonResponse({
+        ok: true,
+        globalLocked: updatedSec.globalLocked,
+        globalLockInfo: updatedSec.globalLockInfo,
+        revokedDeviceIds: updatedSec.revokedDeviceIds,
+        migrationFlags: updatedSec.migrationFlags
+      });
+    }
+
+    // Handle explicit Device Revoke / Restore action
+    if (body.action === 'revokeDevice' && body.targetDeviceId) {
+      if (!isPrivilegedAdminServer_(actorRoleEarly)) {
+        return jsonResponse({ ok: false, error: 'Permission denied: Admin access required to revoke device.' });
+      }
+      var targetId = String(body.targetDeviceId).trim();
+      var doRevoke = body.revoked !== false;
+      var curRevoked = readRevokedDeviceIds_();
+      var nextRevoked = doRevoke
+        ? curRevoked.concat([targetId])
+        : curRevoked.filter(function(id) { return id !== targetId; });
+      var savedRevoked = writeRevokedDeviceIds_(nextRevoked);
+      var updatedDevs = existingDevicesEarly.map(function(d) {
+        if (d && String(d.deviceId || d.id || '').trim() === targetId) {
+          var copy = {};
+          Object.keys(d).forEach(function(k) { copy[k] = d[k]; });
+          copy.deviceStatus = doRevoke ? 'blocked' : 'active';
+          copy.blockedAt = doRevoke ? new Date().toISOString() : '';
+          copy.blockedBy = doRevoke ? String(body.actorName || body.actorMobile || actorRoleEarly) : '';
+          copy.updatedAt = new Date().toISOString();
+          return copy;
+        }
+        return d;
+      });
+      writeJsonPayload(devicesSheetEarly, updatedDevs, { updatedAt: new Date().toISOString(), deviceLabel: body.deviceLabel || 'Admin Action' });
+      writeDevicesSummarySheet(ss, updatedDevs);
+      return jsonResponse({
+        ok: true,
+        devices: updatedDevs,
+        revokedDeviceIds: savedRevoked,
+        globalLocked: secState.globalLocked,
+        globalLockInfo: secState.globalLockInfo
+      });
+    }
+
+    // Block all writes if Global Kill-Switch is active (unless Owner unlocking via setGlobalLock above)
+    if (secState.globalLocked && !isOwnerRoleServer_(actorRoleEarly)) {
+      return jsonResponse({
+        ok: false,
+        accessDenied: true,
+        globalLocked: true,
+        globalLockInfo: secState.globalLockInfo,
+        deniedReason: secState.globalLockInfo.reason || 'Global Kill-Switch Active: All writes halted.',
+        error: 'Global Kill-Switch Active'
+      });
+    }
+
+    // Block all writes if caller device is blocked/revoked or user is locked
     var postAuth = checkActorBlocked(
       existingUsersEarly,
       existingDevicesEarly,
       body.actorMobile,
-      body.actorDeviceId
+      body.actorDeviceId,
+      secState.revokedDeviceIds
     );
     if (postAuth.blocked) {
       return jsonResponse({
@@ -18917,10 +19270,16 @@ function doPost(e) {
     var incomingSales = hasSalesField ? body.sales : [];
     var deletedSaleIds = Array.isArray(body.deletedSaleIds) ? body.deletedSaleIds : [];
 
+    var existingMeta = {};
+    var dataSheetPre = ss.getSheetByName(DATA_SHEET);
+    if (dataSheetPre) {
+      existingMeta = safeJsonParse(String(dataSheetPre.getRange('B2').getValue() || ''), {});
+    }
     var meta = {
       updatedAt: body.updatedAt || new Date().toISOString(),
       deviceLabel: body.deviceLabel || 'Unknown Device',
-      ownerPin: body.ownerPin || ''
+      // Only Owner/Admin can change Owner PIN
+      ownerPin: isOwnerRoleServer_(actorRoleEarly) && body.ownerPin ? body.ownerPin : (existingMeta.ownerPin || '')
     };
 
     // 1. Customers Store & Summary (union-merge payments by paymentId)
@@ -18980,11 +19339,26 @@ function doPost(e) {
     }
     sumSheet.getRange(1, 1, cRows.length, cRows[0].length).setValues(cRows);
 
-    // 2. Staff Users Store & Readable Summary (deduplicated by mobile, never writes passwords to Staff_Users tab)
+    // 2. Staff Users Store & Readable Summary (deduplicated by mobile, protects OWNER from CO_ADMIN edits/deletes)
     var usersSheet = ensureStoreSheet(ss, USERS_STORE_SHEET, ['USERS_JSON', 'META']);
     var existingUsers = readJsonPayload(usersSheet);
-    var users = hasUsersField || deletedUserIds.length > 0
-      ? mergeUsersForServer(existingUsers, incomingUsers, deletedUserIds)
+    var safeIncomingUsers = incomingUsers;
+    var safeDeletedUserIds = deletedUserIds;
+    if (!isOwnerRoleServer_(actorRoleEarly)) {
+      var protectedOwnerIds = {};
+      existingUsers.forEach(function(eu) {
+        if (eu && eu.id && isOwnerRoleServer_(eu.role)) protectedOwnerIds[String(eu.id)] = true;
+      });
+      safeDeletedUserIds = (deletedUserIds || []).filter(function(id) { return !protectedOwnerIds[String(id)]; });
+      safeIncomingUsers = (incomingUsers || []).filter(function(iu) {
+        if (!iu || !iu.id) return false;
+        if (protectedOwnerIds[String(iu.id)]) return false;
+        if (isOwnerRoleServer_(iu.role)) return false;
+        return true;
+      });
+    }
+    var users = hasUsersField || safeDeletedUserIds.length > 0
+      ? mergeUsersForServer(existingUsers, safeIncomingUsers, safeDeletedUserIds)
       : existingUsers;
     if (hasUsersField || deletedUserIds.length > 0) {
       writeJsonPayload(usersSheet, users, meta);
@@ -19134,6 +19508,10 @@ function doPost(e) {
 
     return jsonResponse({
       ok: true,
+      globalLocked: secState.globalLocked,
+      globalLockInfo: secState.globalLockInfo,
+      revokedDeviceIds: secState.revokedDeviceIds,
+      migrationFlags: secState.migrationFlags,
       count: customers.length,
       customers: customers,
       users: users,
@@ -19155,8 +19533,6 @@ function doPost(e) {
 }
 
 function writeCostsSummarySheet(ss, costs) {
-  var sh = ss.getSheetByName(COSTS_SUMMARY_SHEET) || ss.insertSheet(COSTS_SUMMARY_SHEET);
-  sh.clearContents();
   var rows = [['Date', 'Purpose', 'Amount', 'Paid By', 'Status', 'Note']];
   (costs || []).forEach(function(c) {
     rows.push([
@@ -19168,7 +19544,14 @@ function writeCostsSummarySheet(ss, costs) {
       String(c.note || '')
     ]);
   });
+  var sh = ss.getSheetByName(COSTS_SUMMARY_SHEET) || ss.insertSheet(COSTS_SUMMARY_SHEET);
+  sh.clearContents();
   sh.getRange(1, 1, rows.length, rows[0].length).setValues(rows);
+  var logSh = ss.getSheetByName('Costs_Log');
+  if (logSh) {
+    logSh.clearContents();
+    logSh.getRange(1, 1, rows.length, rows[0].length).setValues(rows);
+  }
 }
 
 function writeCreditSalesSummarySheet(ss, creditSales) {
@@ -19722,6 +20105,84 @@ async function pullCustomersFromCloud(settings, actor) {
 		window.clearTimeout(timer);
 	}
 }
+async function setCloudGlobalLock(settings, payload) {
+	const url = settings.webAppUrl.trim();
+	if (!url) return {
+		ok: false,
+		error: "Web App URL not set",
+		errorSource: "CONFIG"
+	};
+	if (typeof navigator !== "undefined" && !navigator.onLine) return {
+		ok: false,
+		error: "Offline — reconnect to update Global Kill-Switch.",
+		errorSource: "OFFLINE"
+	};
+	const controller = new AbortController();
+	const timer = window.setTimeout(() => controller.abort(), 15e3);
+	try {
+		const text = await (await fetch(url, {
+			method: "POST",
+			headers: { "Content-Type": "text/plain;charset=utf-8" },
+			body: JSON.stringify({
+				action: "setGlobalLock",
+				locked: payload.locked,
+				reason: payload.reason || "",
+				actorMobile: payload.actorMobile,
+				actorName: payload.actorName,
+				actorDeviceId: payload.actorDeviceId,
+				deviceLabel: settings.deviceLabel || "Admin Device"
+			}),
+			signal: controller.signal
+		})).text();
+		return JSON.parse(text);
+	} catch (err) {
+		return {
+			ok: false,
+			...classifyFetchError("POST", err, url)
+		};
+	} finally {
+		window.clearTimeout(timer);
+	}
+}
+async function revokeCloudDevice(settings, payload) {
+	const url = settings.webAppUrl.trim();
+	if (!url) return {
+		ok: false,
+		error: "Web App URL not set",
+		errorSource: "CONFIG"
+	};
+	if (typeof navigator !== "undefined" && !navigator.onLine) return {
+		ok: false,
+		error: "Offline — reconnect to revoke device in cloud.",
+		errorSource: "OFFLINE"
+	};
+	const controller = new AbortController();
+	const timer = window.setTimeout(() => controller.abort(), 15e3);
+	try {
+		const text = await (await fetch(url, {
+			method: "POST",
+			headers: { "Content-Type": "text/plain;charset=utf-8" },
+			body: JSON.stringify({
+				action: "revokeDevice",
+				targetDeviceId: payload.targetDeviceId,
+				revoked: payload.revoked,
+				actorMobile: payload.actorMobile,
+				actorName: payload.actorName,
+				actorDeviceId: payload.actorDeviceId,
+				deviceLabel: settings.deviceLabel || "Admin Device"
+			}),
+			signal: controller.signal
+		})).text();
+		return JSON.parse(text);
+	} catch (err) {
+		return {
+			ok: false,
+			...classifyFetchError("POST", err, url)
+		};
+	} finally {
+		window.clearTimeout(timer);
+	}
+}
 function buildReminderMessage(customer) {
 	const summary = getCustomerSummary(customer);
 	const nextInst = summary.nextPendingInstallment;
@@ -19961,6 +20422,45 @@ var DEFAULT_PRICING_CONFIG = {
 	processingChargePercent: 1,
 	documentationChargePercent: .5
 };
+var MIGRATION_ID = "WIPE_PSC_2027_01_02";
+var MIGRATION_FLAG_KEY = `done_${MIGRATION_ID}`;
+var MIGRATION_CLOUD_FLAG_KEY = `done_${MIGRATION_ID}_cloud`;
+var MIGRATION_PENDING_IDS_KEY = `pendingWipeIds_${MIGRATION_ID}`;
+function isMigrationCloudConfirmed() {
+	try {
+		return window.localStorage.getItem(MIGRATION_CLOUD_FLAG_KEY) === "true";
+	} catch {
+		return false;
+	}
+}
+function markMigrationFullyDone() {
+	try {
+		window.localStorage.setItem(MIGRATION_FLAG_KEY, "true");
+		window.localStorage.setItem(MIGRATION_CLOUD_FLAG_KEY, "true");
+		window.localStorage.removeItem(MIGRATION_PENDING_IDS_KEY);
+	} catch {}
+}
+function loadPendingWipeIds() {
+	const raw = safeReadJson(MIGRATION_PENDING_IDS_KEY, {});
+	return {
+		purchaseIds: Array.isArray(raw.purchaseIds) ? raw.purchaseIds : [],
+		saleIds: Array.isArray(raw.saleIds) ? raw.saleIds : [],
+		creditSaleIds: Array.isArray(raw.creditSaleIds) ? raw.creditSaleIds : [],
+		costIds: Array.isArray(raw.costIds) ? raw.costIds : []
+	};
+}
+function mergeAndSavePendingWipeIds(incoming) {
+	const cur = loadPendingWipeIds();
+	const uniq = (a, b = []) => Array.from(new Set([...a, ...b].filter((x) => Boolean(x && String(x).trim()))));
+	const merged = {
+		purchaseIds: uniq(cur.purchaseIds, incoming.purchaseIds),
+		saleIds: uniq(cur.saleIds, incoming.saleIds),
+		creditSaleIds: uniq(cur.creditSaleIds, incoming.creditSaleIds),
+		costIds: uniq(cur.costIds, incoming.costIds)
+	};
+	safeWriteJson(MIGRATION_PENDING_IDS_KEY, merged);
+	return merged;
+}
 var DB_KEYS = {
 	CUSTOMERS: "akand_ags_customers_db_v1",
 	PURCHASES: "akand_ags_purchases_db_v1",
@@ -19975,8 +20475,72 @@ var DB_KEYS = {
 	DIRTY_QUEUE: "akand_ags_offline_queue_v1",
 	SESSION: "akand_ags_active_session_v1",
 	OWNER_PIN: "akand_ags_owner_pin_v1",
-	LOCKED_NOTICE: "akand_ags_locked_notice_v1"
+	LOCKED_NOTICE: "akand_ags_locked_notice_v1",
+	GLOBAL_SECURITY: "akand_ags_global_security_v1"
 };
+/**
+* One-time auto-clear migration (WIPE_PSC_2027_01_02).
+* STRICT SCOPE: clears ONLY Purchases, Sales (including CreditSales/Installments), and Costs.
+* Captures existing IDs before wiping so Google Sheet rows can also be permanently deleted
+* even if the deployed Apps Script hasn't been updated yet.
+* NEVER touches: Customers/Profiles, Users, Devices/Allowlist, Admin Settings, PricingConfig,
+* PIN/Password, Web App URL, or CreditRepayments/CreditPayments.
+*/
+function runOneTimeAutoClearMigration(hasCloudUrl = false) {
+	try {
+		const localDone = window.localStorage.getItem(MIGRATION_FLAG_KEY) === "true";
+		const cloudDone = window.localStorage.getItem(MIGRATION_CLOUD_FLAG_KEY) === "true";
+		if (localDone && (cloudDone || !hasCloudUrl)) return false;
+		const oldPurchases = safeReadJson(DB_KEYS.PURCHASES, []);
+		const oldSales = safeReadJson(DB_KEYS.SALES, []);
+		const oldCreditSales = safeReadJson(DB_KEYS.CREDIT_SALES, []);
+		const oldCosts = safeReadJson(DB_KEYS.COSTS, []);
+		const extractIds = (list) => Array.isArray(list) ? list.map((item) => item && typeof item === "object" && "id" in item ? String(item.id || "").trim() : "").filter(Boolean) : [];
+		if (hasCloudUrl) mergeAndSavePendingWipeIds({
+			purchaseIds: extractIds(oldPurchases),
+			saleIds: extractIds(oldSales),
+			creditSaleIds: extractIds(oldCreditSales),
+			costIds: extractIds(oldCosts)
+		});
+		window.localStorage.removeItem(DB_KEYS.PURCHASES);
+		window.localStorage.removeItem(DB_KEYS.SALES);
+		window.localStorage.removeItem(DB_KEYS.CREDIT_SALES);
+		window.localStorage.removeItem(DB_KEYS.COSTS);
+		saveDirtyQueue({
+			...loadDirtyQueue(),
+			dirtyPurchaseIds: [],
+			deletedPurchaseIds: [],
+			dirtySaleIds: [],
+			deletedSaleIds: [],
+			dirtyCreditSaleIds: [],
+			deletedCreditSaleIds: [],
+			dirtyCostIds: [],
+			deletedCostIds: []
+		});
+		window.localStorage.setItem(MIGRATION_FLAG_KEY, "true");
+		if (!hasCloudUrl) {
+			window.localStorage.setItem(MIGRATION_CLOUD_FLAG_KEY, "true");
+			window.localStorage.removeItem(MIGRATION_PENDING_IDS_KEY);
+		}
+		return true;
+	} catch {
+		return false;
+	}
+}
+function loadGlobalSecurityState() {
+	const raw = safeReadJson(DB_KEYS.GLOBAL_SECURITY, {});
+	return {
+		globalLocked: Boolean(raw.globalLocked),
+		lockedBy: raw.lockedBy,
+		lockedAt: raw.lockedAt,
+		reason: raw.reason,
+		migrationDone: raw.migrationDone && typeof raw.migrationDone === "object" ? raw.migrationDone : {},
+		revokedDeviceIds: Array.isArray(raw.revokedDeviceIds) ? raw.revokedDeviceIds : []
+	};
+}
+function saveGlobalSecurityState(state) {
+	safeWriteJson(DB_KEYS.GLOBAL_SECURITY, state);
+}
 var EMPTY_DIRTY_QUEUE = {
 	dirtyCustomerIds: [],
 	deletedCustomerIds: [],
@@ -20135,19 +20699,22 @@ function loadDirtyQueue() {
 function saveDirtyQueue(queue) {
 	safeWriteJson(DB_KEYS.DIRTY_QUEUE, queue);
 }
+/**
+* Strict security: NO auto-login or remember-me.
+* Always clear any legacy persisted session so password/PIN is required on every launch/reload.
+*/
 function loadActiveSession() {
-	const raw = safeReadJson(DB_KEYS.SESSION, null);
-	if (!raw || !raw.userId || !raw.mobile) return null;
-	return raw;
+	try {
+		window.localStorage.removeItem(DB_KEYS.SESSION);
+		window.sessionStorage.removeItem(DB_KEYS.SESSION);
+	} catch {}
+	return null;
 }
-function saveActiveSession(session) {
-	if (!session) {
-		try {
-			window.localStorage.removeItem(DB_KEYS.SESSION);
-		} catch {}
-		return;
-	}
-	safeWriteJson(DB_KEYS.SESSION, session);
+function saveActiveSession(_session) {
+	try {
+		window.localStorage.removeItem(DB_KEYS.SESSION);
+		window.sessionStorage.removeItem(DB_KEYS.SESSION);
+	} catch {}
 }
 function loadCachedOwnerPin() {
 	try {
@@ -25394,7 +25961,7 @@ var CloudSyncModal = ({ isOpen, settings, isSyncing, onClose, onSaveSettings, on
 							]
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("pre", {
 							className: "max-h-40 overflow-auto rounded-lg bg-indigo-950 p-2.5 text-[10px] leading-relaxed text-amber-200 font-mono-num",
-							children: "// আমাৰ ঘৰ সংসাৰ — Akand Enterprise (Multi-Device Google Sheets Sync)\n// Paste this entire script into Extensions -> Apps Script in your Google Sheet,\n// then Deploy -> New deployment -> Web app (Execute as: Me, Who has access: Anyone).\n\nconst DATA_SHEET = 'AGS_JSON_Store';\nconst SUMMARY_SHEET = 'Customers_Summary';\nconst USERS_STORE_SHEET = 'AGS_Users_Store';\nconst USERS_SUMMARY_SHEET = 'Staff_Users';\nconst DEVICES_STORE_SHEET = 'AGS_Devices_Store';\nconst DEVICES_SUMMARY_SHEET = 'Registered_Devices';\nconst PURCHASES_STORE_SHEET = 'AGS_Purchases_Store';\nconst PURCHASES_SUMMARY_SHEET = 'Purchases_Log';\nconst SALES_STORE_SHEET = 'AGS_Sales_Store';\nconst SALES_SUMMARY_SHEET = 'Sales_Log';\nconst COSTS_STORE_SHEET = 'AGS_Costs_Store';\nconst COSTS_SUMMARY_SHEET = 'Costs';\nconst CREDIT_SALES_STORE_SHEET = 'AGS_CreditSales_Store';\nconst CREDIT_SALES_SUMMARY_SHEET = 'CreditSales';\nconst CREDIT_REPAY_STORE_SHEET = 'AGS_CreditRepayments_Store';\nconst CREDIT_REPAY_SUMMARY_SHEET = 'CreditRepayments';\nconst PRICING_STORE_SHEET = 'AGS_Pricing_Config';\nconst CELL_CHUNK_SIZE = 45000;\n\nfunction parseIsoTime(val) {\n  if (!val) return 0;\n  var t = Date.parse(val);\n  return isNaN(t) ? 0 : t;\n}\n\nfunction safeJsonParse(raw, fallback) {\n  if (!raw || typeof raw !== 'string') return fallback;\n  try {\n    return JSON.parse(raw);\n  } catch (e) {\n    return fallback;\n  }\n}\n\nfunction readJsonPayload(sheet) {\n  if (!sheet) return [];\n  var lastRow = sheet.getLastRow();\n  if (lastRow < 2) return [];\n  var values = sheet.getRange(2, 1, lastRow - 1, 1).getValues();\n  var joined = values.map(function(r) { return r[0] ? String(r[0]) : ''; }).join('');\n  var parsed = safeJsonParse(joined, []);\n  return Array.isArray(parsed) ? parsed : [];\n}\n\nfunction writeJsonPayload(sheet, items, meta) {\n  var json = JSON.stringify(items || []);\n  var lastRow = sheet.getLastRow();\n  if (lastRow >= 2) {\n    sheet.getRange(2, 1, lastRow - 1, 1).clearContent();\n  }\n  var chunks = [];\n  for (var i = 0; i < json.length; i += CELL_CHUNK_SIZE) {\n    chunks.push([json.slice(i, i + CELL_CHUNK_SIZE)]);\n  }\n  if (chunks.length === 0) {\n    chunks.push(['[]']);\n  }\n  sheet.getRange(2, 1, chunks.length, 1).setValues(chunks);\n  if (meta) {\n    sheet.getRange('B2').setValue(JSON.stringify(meta));\n  }\n}\n\nfunction ensureStoreSheet(ss, sheetName, headers) {\n  var sh = ss.getSheetByName(sheetName);\n  if (!sh) {\n    sh = ss.insertSheet(sheetName);\n    sh.getRange(1, 1, 1, headers.length).setValues([headers]);\n  }\n  return sh;\n}\n\nfunction mergeRecordsById(existingList, incomingList, deletedIds) {\n  var deletedMap = {};\n  (deletedIds || []).forEach(function(id) {\n    if (id) deletedMap[String(id)] = true;\n  });\n\n  var byId = {};\n  var order = [];\n\n  function upsert(item, preferOnTie) {\n    if (!item || !item.id || deletedMap[String(item.id)]) return;\n    var key = String(item.id);\n    if (!byId[key]) {\n      byId[key] = item;\n      order.push(key);\n      return;\n    }\n    var cur = byId[key];\n    var curTs = parseIsoTime(cur.updatedAt || cur.createdAt);\n    var nextTs = parseIsoTime(item.updatedAt || item.createdAt);\n    if (nextTs > curTs || (preferOnTie && nextTs === curTs)) {\n      byId[key] = item;\n    }\n  }\n\n  (existingList || []).forEach(function(c) { upsert(c, false); });\n  (incomingList || []).forEach(function(c) { upsert(c, true); });\n\n  return order.map(function(k) { return byId[k]; }).filter(Boolean);\n}\n\nfunction normalizeMobileStr(val) {\n  var d = String(val || '').replace(/\\D/g, '');\n  if (d.length > 10 && d.indexOf('91') === 0) return d.slice(-10);\n  return d;\n}\n\nfunction isUserLockedFlag(u) {\n  if (!u) return false;\n  return u.isLocked === true || String(u.status || '').toLowerCase() === 'locked';\n}\n\nfunction getPaymentFallbackKeyServer(item) {\n  var instNo = String(item.installmentNo !== undefined && item.installmentNo !== null ? item.installmentNo : (item.index !== undefined && item.index !== null ? item.index : '')).trim();\n  var datePart = String(item.paymentDate || item.date || item.paidDate || '').trim();\n  var amtPart = String(Math.round((Number(item.amount) || 0) * 100) / 100);\n  var collectorPart = String(item.collectedBy || '').trim().toLowerCase();\n  return 'FB_' + instNo + '|' + datePart + '|' + amtPart + '|' + collectorPart;\n}\n\nfunction mergePaymentArrays(listA, listB) {\n  var byPid = {};\n  var order = [];\n\n  function upsertPay(item, preferOnTie) {\n    if (!item) return;\n    var explicitPid = String(item.paymentId || item.id || '').trim();\n    var pid = explicitPid || getPaymentFallbackKeyServer(item);\n    var normalized = {};\n    Object.keys(item).forEach(function(k) { normalized[k] = item[k]; });\n    normalized.id = normalized.id || pid;\n    normalized.paymentId = pid;\n\n    if (!byPid[pid]) {\n      byPid[pid] = normalized;\n      order.push(pid);\n      return;\n    }\n    var cur = byPid[pid];\n    var curTs = parseIsoTime(cur.updatedAt || cur.createdAt || cur.paidAtISO);\n    var nextTs = parseIsoTime(normalized.updatedAt || normalized.createdAt || normalized.paidAtISO);\n    if (nextTs > curTs) {\n      byPid[pid] = normalized;\n    } else if (nextTs === curTs) {\n      // On timestamp tie, prefer deleted tombstone so deletions stick across devices\n      if (normalized.deleted === true && cur.deleted !== true) {\n        byPid[pid] = normalized;\n      } else if (preferOnTie && cur.deleted !== true) {\n        byPid[pid] = normalized;\n      }\n    }\n  }\n\n  (listA || []).forEach(function(p) { upsertPay(p, false); });\n  (listB || []).forEach(function(p) { upsertPay(p, true); });\n\n  return order.map(function(k) { return byPid[k]; }).sort(function(a, b) {\n    var tA = parseIsoTime(a.paidAtISO || a.createdAt || a.date);\n    var tB = parseIsoTime(b.paidAtISO || b.createdAt || b.date);\n    return tA - tB;\n  });\n}\n\nfunction mergeInstallmentArrays(preferredList, otherList) {\n  var byIdx = {};\n  var order = [];\n  function upsertInst(inst, isPreferred) {\n    if (!inst || inst.index === undefined || inst.index === null) return;\n    var key = String(inst.index);\n    if (!byIdx[key]) {\n      byIdx[key] = inst;\n      order.push(Number(inst.index));\n      return;\n    }\n    var cur = byIdx[key];\n    var curTs = parseIsoTime(cur.updatedAt || cur.paidAtISO);\n    var nextTs = parseIsoTime(inst.updatedAt || inst.paidAtISO);\n    if (nextTs > curTs) {\n      byIdx[key] = inst;\n    } else if (nextTs === curTs) {\n      if (cur.status !== 'PAID' && inst.status === 'PAID') {\n        byIdx[key] = inst;\n      } else if (isPreferred && cur.status === inst.status) {\n        byIdx[key] = inst;\n      }\n    }\n  }\n  (otherList || []).forEach(function(i) { upsertInst(i, false); });\n  (preferredList || []).forEach(function(i) { upsertInst(i, true); });\n  order.sort(function(a, b) { return a - b; });\n  return order.map(function(idx) { return byIdx[String(idx)]; });\n}\n\nfunction mergeCustomersForServer(existingList, incomingList, deletedIds) {\n  var deletedMap = {};\n  (deletedIds || []).forEach(function(id) {\n    if (id) deletedMap[String(id)] = true;\n  });\n\n  var byId = {};\n  var order = [];\n\n  function upsertCustomer(item) {\n    if (!item || !item.id || deletedMap[String(item.id)]) return;\n    var key = String(item.id);\n    if (!byId[key]) {\n      byId[key] = item;\n      order.push(key);\n      return;\n    }\n    var cur = byId[key];\n    var curTs = parseIsoTime(cur.updatedAt || cur.createdAt);\n    var nextTs = parseIsoTime(item.updatedAt || item.createdAt);\n    var mergedHistory = mergePaymentArrays(cur.historicalPayments, item.historicalPayments);\n    if (nextTs >= curTs) {\n      var merged = {};\n      Object.keys(item).forEach(function(k) { merged[k] = item[k]; });\n      merged.installments = mergeInstallmentArrays(item.installments, cur.installments);\n      merged.historicalPayments = mergedHistory;\n      byId[key] = merged;\n    } else {\n      var kept = {};\n      Object.keys(cur).forEach(function(k) { kept[k] = cur[k]; });\n      kept.installments = mergeInstallmentArrays(cur.installments, item.installments);\n      kept.historicalPayments = mergedHistory;\n      byId[key] = kept;\n    }\n  }\n\n  (existingList || []).forEach(upsertCustomer);\n  (incomingList || []).forEach(upsertCustomer);\n\n  return order.map(function(k) { return byId[k]; }).filter(Boolean);\n}\n\nfunction mergeUsersForServer(existingList, incomingList, deletedIds) {\n  var rawMerged = mergeRecordsById(existingList, incomingList, deletedIds);\n  var byMobile = {};\n  var noMobile = [];\n\n  rawMerged.forEach(function(u) {\n    if (!u || !u.id) return;\n    var locked = isUserLockedFlag(u);\n    var normalized = {};\n    Object.keys(u).forEach(function(k) { normalized[k] = u[k]; });\n    normalized.isLocked = locked;\n    normalized.status = locked ? 'locked' : 'active';\n    var mob = normalizeMobileStr(u.mobile);\n    if (!mob) {\n      noMobile.push(normalized);\n      return;\n    }\n    normalized.mobile = mob;\n    if (!byMobile[mob]) {\n      byMobile[mob] = normalized;\n      return;\n    }\n    var cur = byMobile[mob];\n    var curTs = parseIsoTime(cur.updatedAt || cur.createdAt);\n    var nextTs = parseIsoTime(normalized.updatedAt || normalized.createdAt);\n    if (nextTs > curTs) {\n      if (!normalized.displayPassword && cur.displayPassword) normalized.displayPassword = cur.displayPassword;\n      byMobile[mob] = normalized;\n    } else if (nextTs === curTs) {\n      var pickLocked = isUserLockedFlag(normalized) || isUserLockedFlag(cur);\n      var pref = (isUserLockedFlag(normalized) && !isUserLockedFlag(cur))\n        ? normalized\n        : (normalized.role === 'ADMIN' && cur.role !== 'ADMIN' ? normalized : cur);\n      pref.isLocked = pickLocked;\n      pref.status = pickLocked ? 'locked' : 'active';\n      if (!pref.displayPassword) pref.displayPassword = normalized.displayPassword || cur.displayPassword || '';\n      byMobile[mob] = pref;\n    } else if (!cur.displayPassword && normalized.displayPassword) {\n      cur.displayPassword = normalized.displayPassword;\n    }\n  });\n\n  var out = [];\n  Object.keys(byMobile).forEach(function(m) { out.push(byMobile[m]); });\n  return out.concat(noMobile);\n}\n\nfunction checkActorBlocked(users, devices, actorMobile, actorDeviceId) {\n  var cleanDev = String(actorDeviceId || '').trim();\n  if (cleanDev) {\n    for (var i = 0; i < (devices || []).length; i++) {\n      var dev = devices[i];\n      if (dev && String(dev.deviceId || dev.id || '').trim() === cleanDev && dev.deviceStatus === 'blocked') {\n        return { blocked: true, reason: 'This device (' + cleanDev + ') has been blocked by Admin.' };\n      }\n    }\n  }\n  var cleanMob = normalizeMobileStr(actorMobile);\n  if (cleanMob) {\n    for (var j = 0; j < (users || []).length; j++) {\n      var u = users[j];\n      if (u && normalizeMobileStr(u.mobile) === cleanMob && isUserLockedFlag(u)) {\n        return { blocked: true, reason: 'Account locked by Admin (' + (u.name || cleanMob) + ').' };\n      }\n    }\n  }\n  return { blocked: false, reason: '' };\n}\n\nfunction mergeDeviceHeartbeat(existingDevices, hb) {\n  if (!hb || !hb.deviceId) return existingDevices || [];\n  var list = (existingDevices || []).slice();\n  var targetId = String(hb.deviceId).trim();\n  var nowIso = new Date().toISOString();\n  var foundIdx = -1;\n  for (var i = 0; i < list.length; i++) {\n    if (list[i] && String(list[i].deviceId || list[i].id || '').trim() === targetId) {\n      foundIdx = i;\n      break;\n    }\n  }\n  if (foundIdx >= 0) {\n    var cur = list[foundIdx];\n    list[foundIdx] = {\n      id: targetId,\n      deviceId: targetId,\n      deviceLabel: hb.deviceLabel || cur.deviceLabel || 'Web Device',\n      userId: hb.userId || cur.userId || '',\n      userMobile: hb.userMobile || cur.userMobile || '',\n      userName: hb.userName || cur.userName || '',\n      lastSeen: hb.lastSeen || nowIso,\n      deviceStatus: cur.deviceStatus === 'blocked' ? 'blocked' : 'active',\n      blockedAt: cur.blockedAt || '',\n      blockedBy: cur.blockedBy || '',\n      createdAt: cur.createdAt || nowIso,\n      updatedAt: cur.updatedAt || nowIso\n    };\n  } else {\n    list.push({\n      id: targetId,\n      deviceId: targetId,\n      deviceLabel: hb.deviceLabel || 'Web Device',\n      userId: hb.userId || '',\n      userMobile: hb.userMobile || '',\n      userName: hb.userName || '',\n      lastSeen: hb.lastSeen || nowIso,\n      deviceStatus: 'active',\n      createdAt: nowIso,\n      updatedAt: nowIso\n    });\n  }\n  return list;\n}\n\nfunction getActorRoleForServer(users, actorMobile) {\n  var cleanMob = normalizeMobileStr(actorMobile);\n  if (!cleanMob) return (users && users.length > 0) ? 'VIEWER' : 'ADMIN';\n  for (var i = 0; i < (users || []).length; i++) {\n    if (users[i] && normalizeMobileStr(users[i].mobile) === cleanMob) {\n      return String(users[i].role || 'COLLECTOR').toUpperCase();\n    }\n  }\n  return 'VIEWER';\n}\n\nfunction canRolePerformAction(users, actorMobile, action) {\n  var role = getActorRoleForServer(users, actorMobile);\n  if (role === 'ADMIN') return true;\n  if (action === 'getStatementSummary') return true;\n  if (action === 'addPurchase' || action === 'addCost') return role === 'MANAGER';\n  if (action === 'addCreditSale' || action === 'addCreditRepayment') {\n    return role === 'MANAGER' || role === 'COLLECTOR' || role === 'STAFF';\n  }\n  return true;\n}\n\nfunction buildStatementSummaryServer(ss, fromDate, toDate) {\n  var purchases = readJsonPayload(ss.getSheetByName(PURCHASES_STORE_SHEET));\n  var sales = readJsonPayload(ss.getSheetByName(SALES_STORE_SHEET));\n  var costs = readJsonPayload(ss.getSheetByName(COSTS_STORE_SHEET));\n  var creditSales = readJsonPayload(ss.getSheetByName(CREDIT_SALES_STORE_SHEET));\n  var creditRepayments = readJsonPayload(ss.getSheetByName(CREDIT_REPAY_STORE_SHEET));\n  var soldByPurch = {};\n  sales.forEach(function(s) {\n    if (s && s.purchaseId) soldByPurch[s.purchaseId] = (soldByPurch[s.purchaseId] || 0) + (Number(s.quantity) || 1);\n  });\n  creditSales.forEach(function(cs) {\n    if (cs && cs.purchaseId) soldByPurch[cs.purchaseId] = (soldByPurch[cs.purchaseId] || 0) + (Number(cs.quantity) || 1);\n  });\n  var stockQty = 0;\n  var stockValue = 0;\n  purchases.forEach(function(p) {\n    var avail = Math.max(0, (Number(p.quantity) || 0) - (soldByPurch[p.id] || 0));\n    stockQty += avail;\n    stockValue += avail * (Number(p.unitPrice) || 0);\n  });\n  var inRange = function(d) {\n    if (!fromDate && !toDate) return true;\n    var s = String(d || '');\n    if (fromDate && s < fromDate) return false;\n    if (toDate && s > toDate) return false;\n    return true;\n  };\n  var totalSales = 0;\n  var totalProfit = 0;\n  sales.forEach(function(s) {\n    if (!inRange(s.date)) return;\n    var amt = Number(s.amount) || 0;\n    var cost = (Number(s.unitCostSnapshot) || 0) * (Number(s.quantity) || 1);\n    totalSales += amt;\n    if (cost > 0) totalProfit += (amt - cost);\n  });\n  var creditDue = 0;\n  creditSales.forEach(function(cs) {\n    var paid = creditRepayments.filter(function(r) { return r && r.creditSaleId === cs.id; })\n      .reduce(function(acc, r) { return acc + (Number(r.amount) || 0); }, 0);\n    var soldAmt = Number(cs.totalAmount) || 0;\n    creditDue += Math.max(0, soldAmt - paid);\n    if (inRange(cs.date)) {\n      totalSales += soldAmt;\n      var cCost = (Number(cs.unitCostSnapshot) || 0) * (Number(cs.quantity) || 1);\n      if (paid > cCost) {\n        totalProfit += Math.min(paid - cCost, Math.max(0, soldAmt - cCost));\n      }\n    }\n  });\n  var totalCost = costs.filter(function(c) { return inRange(c.date); })\n    .reduce(function(acc, c) { return acc + (Number(c.amount) || 0); }, 0);\n  return {\n    stockQty: stockQty,\n    stockValue: stockValue,\n    totalSales: totalSales,\n    totalProfit: totalProfit,\n    totalCost: totalCost,\n    remainingCreditDue: creditDue\n  };\n}\n\nfunction readPricingConfigServer(ss) {\n  var sh = ss.getSheetByName(PRICING_STORE_SHEET);\n  if (!sh) return null;\n  return safeJsonParse(String(sh.getRange('A2').getValue() || ''), null);\n}\n\nfunction writePricingConfigServer(ss, cfg) {\n  if (!cfg) return;\n  var sh = ensureStoreSheet(ss, PRICING_STORE_SHEET, ['PRICING_JSON']);\n  sh.getRange('A2').setValue(JSON.stringify(cfg));\n}\n\nfunction doGet(e) {\n  try {\n    var ss = SpreadsheetApp.getActiveSpreadsheet();\n    var sheet = ss.getSheetByName(DATA_SHEET);\n    var meta = {};\n    if (sheet) {\n      meta = safeJsonParse(String(sheet.getRange('B2').getValue() || ''), {});\n    }\n    var users = readJsonPayload(ss.getSheetByName(USERS_STORE_SHEET));\n    var devices = readJsonPayload(ss.getSheetByName(DEVICES_STORE_SHEET));\n\n    var params = (e && e.parameter) ? e.parameter : {};\n    var authCheck = checkActorBlocked(users, devices, params.userMobile, params.deviceId);\n    if (authCheck.blocked) {\n      return jsonResponse({\n        ok: true,\n        accessDenied: true,\n        deniedReason: authCheck.reason,\n        customers: [],\n        users: users,\n        devices: devices,\n        purchases: [],\n        sales: [],\n        costs: [],\n        creditSales: [],\n        creditRepayments: [],\n        pricingConfig: null,\n        updatedAt: meta.updatedAt || null,\n        deviceLabel: meta.deviceLabel || '',\n        ownerPin: ''\n      });\n    }\n\n    if (params.action === 'getStatementSummary') {\n      if (!canRolePerformAction(users, params.userMobile, 'getStatementSummary')) {\n        return jsonResponse({ ok: false, error: 'Permission denied for statement summary.' });\n      }\n      return jsonResponse({\n        ok: true,\n        summary: buildStatementSummaryServer(ss, params.fromDate || '', params.toDate || '')\n      });\n    }\n\n    var customers = readJsonPayload(sheet);\n    var purchases = readJsonPayload(ss.getSheetByName(PURCHASES_STORE_SHEET));\n    var sales = readJsonPayload(ss.getSheetByName(SALES_STORE_SHEET));\n    var costs = readJsonPayload(ss.getSheetByName(COSTS_STORE_SHEET));\n    var creditSales = readJsonPayload(ss.getSheetByName(CREDIT_SALES_STORE_SHEET));\n    var creditRepayments = readJsonPayload(ss.getSheetByName(CREDIT_REPAY_STORE_SHEET));\n    var pricingConfig = readPricingConfigServer(ss);\n\n    return jsonResponse({\n      ok: true,\n      customers: customers,\n      users: users,\n      devices: devices,\n      purchases: purchases,\n      sales: sales,\n      costs: costs,\n      creditSales: creditSales,\n      creditRepayments: creditRepayments,\n      pricingConfig: pricingConfig,\n      updatedAt: meta.updatedAt || null,\n      deviceLabel: meta.deviceLabel || '',\n      ownerPin: meta.ownerPin || ''\n    });\n  } catch (err) {\n    return jsonResponse({ ok: false, error: err.toString() });\n  }\n}\n\nfunction doPost(e) {\n  var lock = LockService.getScriptLock();\n  try {\n    lock.waitLock(15000);\n    var rawBody = (e && e.postData && e.postData.contents) ? e.postData.contents : '{}';\n    var body = safeJsonParse(rawBody, {});\n\n    var ss = SpreadsheetApp.getActiveSpreadsheet();\n\n    var usersSheetEarly = ensureStoreSheet(ss, USERS_STORE_SHEET, ['USERS_JSON', 'META']);\n    var existingUsersEarly = readJsonPayload(usersSheetEarly);\n    var devicesSheetEarly = ensureStoreSheet(ss, DEVICES_STORE_SHEET, ['DEVICES_JSON', 'META']);\n    var existingDevicesEarly = readJsonPayload(devicesSheetEarly);\n\n    // Block all writes if caller device is blocked or user is locked\n    var postAuth = checkActorBlocked(\n      existingUsersEarly,\n      existingDevicesEarly,\n      body.actorMobile,\n      body.actorDeviceId\n    );\n    if (postAuth.blocked) {\n      return jsonResponse({\n        ok: false,\n        accessDenied: true,\n        deniedReason: postAuth.reason,\n        error: postAuth.reason\n      });\n    }\n\n    // Handle lightweight heartbeat-only POSTs without mutating business sheets\n    if (body.action === 'heartbeat' && body.deviceHeartbeat) {\n      var hbDevices = mergeDeviceHeartbeat(existingDevicesEarly, body.deviceHeartbeat);\n      var hbMeta = { updatedAt: new Date().toISOString(), deviceLabel: body.deviceLabel || 'Web Device' };\n      writeJsonPayload(devicesSheetEarly, hbDevices, hbMeta);\n      writeDevicesSummarySheet(ss, hbDevices);\n      return jsonResponse({ ok: true, devices: hbDevices, users: existingUsersEarly });\n    }\n\n    // Targeted role-checked actions (addPurchase, addCost, addCreditSale, addCreditRepayment, getStatementSummary)\n    var actionMeta = { updatedAt: new Date().toISOString(), deviceLabel: body.deviceLabel || 'Web Device' };\n    if (body.action === 'getStatementSummary') {\n      if (!canRolePerformAction(existingUsersEarly, body.actorMobile, 'getStatementSummary')) {\n        return jsonResponse({ ok: false, error: 'Permission denied.' });\n      }\n      return jsonResponse({ ok: true, summary: buildStatementSummaryServer(ss, body.fromDate || '', body.toDate || '') });\n    }\n    if (body.action === 'addPurchase' && body.record) {\n      if (!canRolePerformAction(existingUsersEarly, body.actorMobile, 'addPurchase')) {\n        return jsonResponse({ ok: false, error: 'Permission denied for addPurchase.' });\n      }\n      var apSh = ensureStoreSheet(ss, PURCHASES_STORE_SHEET, ['PURCHASES_JSON', 'META']);\n      var apList = mergeRecordsById(readJsonPayload(apSh), [body.record], []);\n      writeJsonPayload(apSh, apList, actionMeta);\n      return jsonResponse({ ok: true, purchases: apList });\n    }\n    if (body.action === 'addCost' && body.record) {\n      if (!canRolePerformAction(existingUsersEarly, body.actorMobile, 'addCost')) {\n        return jsonResponse({ ok: false, error: 'Permission denied for addCost.' });\n      }\n      var acSh = ensureStoreSheet(ss, COSTS_STORE_SHEET, ['COSTS_JSON', 'META']);\n      var acList = mergeRecordsById(readJsonPayload(acSh), [body.record], []);\n      writeJsonPayload(acSh, acList, actionMeta);\n      writeCostsSummarySheet(ss, acList);\n      return jsonResponse({ ok: true, costs: acList });\n    }\n    if (body.action === 'addCreditSale' && body.record) {\n      if (!canRolePerformAction(existingUsersEarly, body.actorMobile, 'addCreditSale')) {\n        return jsonResponse({ ok: false, error: 'Permission denied for addCreditSale.' });\n      }\n      var csSh = ensureStoreSheet(ss, CREDIT_SALES_STORE_SHEET, ['CREDIT_SALES_JSON', 'META']);\n      var csList = mergeRecordsById(readJsonPayload(csSh), [body.record], []);\n      writeJsonPayload(csSh, csList, actionMeta);\n      writeCreditSalesSummarySheet(ss, csList);\n      return jsonResponse({ ok: true, creditSales: csList });\n    }\n    if (body.action === 'addCreditRepayment' && body.record) {\n      if (!canRolePerformAction(existingUsersEarly, body.actorMobile, 'addCreditRepayment')) {\n        return jsonResponse({ ok: false, error: 'Permission denied for addCreditRepayment.' });\n      }\n      var crSh = ensureStoreSheet(ss, CREDIT_REPAY_STORE_SHEET, ['CREDIT_REPAY_JSON', 'META']);\n      var crList = mergeRecordsById(readJsonPayload(crSh), [body.record], []);\n      writeJsonPayload(crSh, crList, actionMeta);\n      writeCreditRepaymentsSummarySheet(ss, crList);\n      return jsonResponse({ ok: true, creditRepayments: crList });\n    }\n\n    var incomingCustomers = Array.isArray(body.customers) ? body.customers : [];\n    var deletedCustomerIds = Array.isArray(body.deletedIds) ? body.deletedIds : [];\n\n    var hasUsersField = Array.isArray(body.users);\n    var incomingUsers = hasUsersField ? body.users : [];\n    var deletedUserIds = Array.isArray(body.deletedUserIds) ? body.deletedUserIds : [];\n\n    var hasDevicesField = Array.isArray(body.devices);\n    var incomingDevices = hasDevicesField ? body.devices : [];\n    var deletedDeviceIds = Array.isArray(body.deletedDeviceIds) ? body.deletedDeviceIds : [];\n\n    var hasPurchasesField = Array.isArray(body.purchases);\n    var incomingPurchases = hasPurchasesField ? body.purchases : [];\n    var deletedPurchaseIds = Array.isArray(body.deletedPurchaseIds) ? body.deletedPurchaseIds : [];\n\n    var hasSalesField = Array.isArray(body.sales);\n    var incomingSales = hasSalesField ? body.sales : [];\n    var deletedSaleIds = Array.isArray(body.deletedSaleIds) ? body.deletedSaleIds : [];\n\n    var meta = {\n      updatedAt: body.updatedAt || new Date().toISOString(),\n      deviceLabel: body.deviceLabel || 'Unknown Device',\n      ownerPin: body.ownerPin || ''\n    };\n\n    // 1. Customers Store & Summary (union-merge payments by paymentId)\n    var dataSheet = ensureStoreSheet(ss, DATA_SHEET, ['JSON_PAYLOAD', 'META']);\n    var existingCustomers = readJsonPayload(dataSheet);\n    var customers = mergeCustomersForServer(existingCustomers, incomingCustomers, deletedCustomerIds);\n    writeJsonPayload(dataSheet, customers, meta);\n\n    var sumSheet = ss.getSheetByName(SUMMARY_SHEET) || ss.insertSheet(SUMMARY_SHEET);\n    sumSheet.clearContents();\n    var cRows = [[\n      'Loan Code', 'Customer Name', 'Phone', 'Aadhaar Number', 'Village', 'Product',\n      'Loan Start Date', 'Frequency', 'Package Total', 'Down Payment',\n      'Paid EMIs', 'Remaining Due', 'Updated By Device',\n      'Total Paid (Excl Down)', 'Payments Count', 'CIBIL Score', 'Last Reconciled'\n    ]];\n    customers.forEach(function(c) {\n      var dedupInst = mergeInstallmentArrays(c.installments || [], []);\n      var dedupHist = mergePaymentArrays(c.historicalPayments || [], []).filter(function(h) {\n        return h && !h.deleted;\n      });\n      var paidEmiCount = dedupInst.filter(function(i) { return i.status === 'PAID'; }).length;\n      var emiPaid = dedupInst.reduce(function(acc, i) {\n        return i.status === 'PAID' ? acc + (Number(i.paidBaseAmount !== undefined ? i.paidBaseAmount : i.amount) || 0) : acc;\n      }, 0);\n      var histPaid = dedupHist.reduce(function(acc, h) {\n        return acc + (Number(h.amount) || 0);\n      }, 0);\n      var totalLoanPaid = emiPaid + histPaid;\n      var netLoan = (typeof c.netLoanPrincipal === 'number' && !isNaN(c.netLoanPrincipal))\n        ? Math.max(0, c.netLoanPrincipal)\n        : Math.max(0, (Number(c.packageTotal) || 0) - (Number(c.downPayment) || 0));\n      var remaining = Math.max(0, netLoan - totalLoanPaid);\n      var activePayCount = paidEmiCount + dedupHist.length;\n      cRows.push([\n        String(c.customerCode || ''),\n        String(c.fullName || ''),\n        String(c.phone || ''),\n        String(c.aadhaarNumber || ''),\n        String(c.village || ''),\n        String(c.productName || ''),\n        String(c.registrationDate || ''),\n        String(c.frequency || ''),\n        Number(c.packageTotal) || 0,\n        Number(c.downPayment) || 0,\n        paidEmiCount + '/' + dedupInst.length,\n        remaining,\n        String(meta.deviceLabel || ''),\n        totalLoanPaid,\n        activePayCount,\n        c.cibilScore !== undefined ? Number(c.cibilScore) : '',\n        String(c.lastReconciledAt || '')\n      ]);\n    });\n    if (cRows.length > 1) {\n      sumSheet.getRange(2, 1, cRows.length - 1, 7).setNumberFormat('@');\n    }\n    sumSheet.getRange(1, 1, cRows.length, cRows[0].length).setValues(cRows);\n\n    // 2. Staff Users Store & Readable Summary (deduplicated by mobile, never writes passwords to Staff_Users tab)\n    var usersSheet = ensureStoreSheet(ss, USERS_STORE_SHEET, ['USERS_JSON', 'META']);\n    var existingUsers = readJsonPayload(usersSheet);\n    var users = hasUsersField || deletedUserIds.length > 0\n      ? mergeUsersForServer(existingUsers, incomingUsers, deletedUserIds)\n      : existingUsers;\n    if (hasUsersField || deletedUserIds.length > 0) {\n      writeJsonPayload(usersSheet, users, meta);\n      var uSumSheet = ss.getSheetByName(USERS_SUMMARY_SHEET) || ss.insertSheet(USERS_SUMMARY_SHEET);\n      uSumSheet.clearContents();\n      var uRows = [['Name', 'Mobile', 'Role', 'Status', 'Admin', 'Margin', 'Purchase/Sales', 'Updated At']];\n      users.forEach(function(u) {\n        var p = u.permissions || {};\n        uRows.push([\n          String(u.name || ''),\n          String(u.mobile || ''),\n          String(u.role || 'COLLECTOR'),\n          isUserLockedFlag(u) ? 'LOCKED' : 'ACTIVE',\n          p.canAdminPanel ? 'YES' : 'NO',\n          p.canMarginSheet ? 'YES' : 'NO',\n          p.canPurchaseSales ? 'YES' : 'NO',\n          String(u.updatedAt || '')\n        ]);\n      });\n      if (uRows.length > 1) {\n        uSumSheet.getRange(2, 2, uRows.length - 1, 1).setNumberFormat('@');\n      }\n      uSumSheet.getRange(1, 1, uRows.length, uRows[0].length).setValues(uRows);\n    }\n\n    // 3. Purchases Store & Readable Log\n    var purchSheet = ensureStoreSheet(ss, PURCHASES_STORE_SHEET, ['PURCHASES_JSON', 'META']);\n    var existingPurchases = readJsonPayload(purchSheet);\n    var purchases = hasPurchasesField || deletedPurchaseIds.length > 0\n      ? mergeRecordsById(existingPurchases, incomingPurchases, deletedPurchaseIds)\n      : existingPurchases;\n    if (hasPurchasesField || deletedPurchaseIds.length > 0) {\n      writeJsonPayload(purchSheet, purchases, meta);\n      var pSumSheet = ss.getSheetByName(PURCHASES_SUMMARY_SHEET) || ss.insertSheet(PURCHASES_SUMMARY_SHEET);\n      pSumSheet.clearContents();\n      var pRows = [['Date', 'Supplier / Source', 'Items', 'Quantity', 'Unit Price', 'Total Amount', 'Recorded By', 'Note']];\n      purchases.forEach(function(p) {\n        pRows.push([\n          String(p.date || ''),\n          String(p.supplier || ''),\n          String(p.items || ''),\n          Number(p.quantity) || 0,\n          Number(p.unitPrice) || 0,\n          Number(p.totalAmount) || 0,\n          String(p.recordedBy || ''),\n          String(p.note || '')\n        ]);\n      });\n      if (pRows.length > 1) {\n        pSumSheet.getRange(2, 1, pRows.length - 1, 3).setNumberFormat('@');\n      }\n      pSumSheet.getRange(1, 1, pRows.length, pRows[0].length).setValues(pRows);\n    }\n\n    // 4. Sales Store & Readable Log\n    var salesSheet = ensureStoreSheet(ss, SALES_STORE_SHEET, ['SALES_JSON', 'META']);\n    var existingSales = readJsonPayload(salesSheet);\n    var sales = hasSalesField || deletedSaleIds.length > 0\n      ? mergeRecordsById(existingSales, incomingSales, deletedSaleIds)\n      : existingSales;\n    if (hasSalesField || deletedSaleIds.length > 0) {\n      writeJsonPayload(salesSheet, sales, meta);\n      var sSumSheet = ss.getSheetByName(SALES_SUMMARY_SHEET) || ss.insertSheet(SALES_SUMMARY_SHEET);\n      sSumSheet.clearContents();\n      var sRows = [['Date', 'Item / Description', 'Customer', 'Payment Mode', 'Amount', 'Recorded By', 'Note']];\n      sales.forEach(function(s) {\n        sRows.push([\n          String(s.date || ''),\n          String(s.itemDescription || ''),\n          String(s.customerName || ''),\n          String(s.paymentMode || 'CASH'),\n          Number(s.amount) || 0,\n          String(s.recordedBy || ''),\n          String(s.note || '')\n        ]);\n      });\n      if (sRows.length > 1) {\n        sSumSheet.getRange(2, 1, sRows.length - 1, 4).setNumberFormat('@');\n      }\n      sSumSheet.getRange(1, 1, sRows.length, sRows[0].length).setValues(sRows);\n    }\n\n    // 5. Devices Store & Readable Summary\n    var devices = hasDevicesField || deletedDeviceIds.length > 0\n      ? mergeRecordsById(existingDevicesEarly, incomingDevices, deletedDeviceIds)\n      : existingDevicesEarly;\n    if (body.deviceHeartbeat) {\n      devices = mergeDeviceHeartbeat(devices, body.deviceHeartbeat);\n    }\n    if (hasDevicesField || deletedDeviceIds.length > 0 || body.deviceHeartbeat) {\n      writeJsonPayload(devicesSheetEarly, devices, meta);\n      writeDevicesSummarySheet(ss, devices);\n    }\n\n    // 6. Costs Store & Readable Summary\n    var hasCostsField = Array.isArray(body.costs);\n    var incomingCosts = hasCostsField ? body.costs : [];\n    var deletedCostIds = Array.isArray(body.deletedCostIds) ? body.deletedCostIds : [];\n    var costsSheet = ensureStoreSheet(ss, COSTS_STORE_SHEET, ['COSTS_JSON', 'META']);\n    var existingCosts = readJsonPayload(costsSheet);\n    var costs = hasCostsField || deletedCostIds.length > 0\n      ? mergeRecordsById(existingCosts, incomingCosts, deletedCostIds)\n      : existingCosts;\n    if (hasCostsField || deletedCostIds.length > 0) {\n      writeJsonPayload(costsSheet, costs, meta);\n      writeCostsSummarySheet(ss, costs);\n    }\n\n    // 7. CreditSales Store & Readable Summary\n    var hasCreditSalesField = Array.isArray(body.creditSales);\n    var incomingCreditSales = hasCreditSalesField ? body.creditSales : [];\n    var deletedCreditSaleIds = Array.isArray(body.deletedCreditSaleIds) ? body.deletedCreditSaleIds : [];\n    var csStoreSheet = ensureStoreSheet(ss, CREDIT_SALES_STORE_SHEET, ['CREDIT_SALES_JSON', 'META']);\n    var existingCreditSales = readJsonPayload(csStoreSheet);\n    var creditSales = hasCreditSalesField || deletedCreditSaleIds.length > 0\n      ? mergeRecordsById(existingCreditSales, incomingCreditSales, deletedCreditSaleIds)\n      : existingCreditSales;\n    if (hasCreditSalesField || deletedCreditSaleIds.length > 0) {\n      writeJsonPayload(csStoreSheet, creditSales, meta);\n      writeCreditSalesSummarySheet(ss, creditSales);\n    }\n\n    // 8. CreditRepayments Store & Readable Summary\n    var hasCreditRepayField = Array.isArray(body.creditRepayments);\n    var incomingCreditRepay = hasCreditRepayField ? body.creditRepayments : [];\n    var deletedCreditRepayIds = Array.isArray(body.deletedCreditRepaymentIds) ? body.deletedCreditRepaymentIds : [];\n    var crStoreSheet = ensureStoreSheet(ss, CREDIT_REPAY_STORE_SHEET, ['CREDIT_REPAY_JSON', 'META']);\n    var existingCreditRepay = readJsonPayload(crStoreSheet);\n    var creditRepayments = hasCreditRepayField || deletedCreditRepayIds.length > 0\n      ? mergeRecordsById(existingCreditRepay, incomingCreditRepay, deletedCreditRepayIds)\n      : existingCreditRepay;\n    if (hasCreditRepayField || deletedCreditRepayIds.length > 0) {\n      writeJsonPayload(crStoreSheet, creditRepayments, meta);\n      writeCreditRepaymentsSummarySheet(ss, creditRepayments);\n    }\n\n    // 9. Pricing Config (Admin only, future entries only)\n    var savedPricing = readPricingConfigServer(ss);\n    if (body.pricingConfig && typeof body.pricingConfig === 'object') {\n      var curPTs = parseIsoTime(savedPricing && savedPricing.updatedAt);\n      var nextPTs = parseIsoTime(body.pricingConfig.updatedAt);\n      if (nextPTs >= curPTs) {\n        writePricingConfigServer(ss, body.pricingConfig);\n        savedPricing = body.pricingConfig;\n      }\n    }\n\n    return jsonResponse({\n      ok: true,\n      count: customers.length,\n      customers: customers,\n      users: users,\n      devices: devices,\n      purchases: purchases,\n      sales: sales,\n      costs: costs,\n      creditSales: creditSales,\n      creditRepayments: creditRepayments,\n      pricingConfig: savedPricing,\n      updatedAt: meta.updatedAt,\n      deviceLabel: meta.deviceLabel\n    });\n  } catch (err) {\n    return jsonResponse({ ok: false, error: err.toString() });\n  } finally {\n    try { lock.releaseLock(); } catch (ignore) {}\n  }\n}\n\nfunction writeCostsSummarySheet(ss, costs) {\n  var sh = ss.getSheetByName(COSTS_SUMMARY_SHEET) || ss.insertSheet(COSTS_SUMMARY_SHEET);\n  sh.clearContents();\n  var rows = [['Date', 'Purpose', 'Amount', 'Paid By', 'Status', 'Note']];\n  (costs || []).forEach(function(c) {\n    rows.push([\n      String(c.date || ''),\n      String(c.purpose || ''),\n      Number(c.amount) || 0,\n      String(c.paidBy || ''),\n      String(c.status || 'Paid'),\n      String(c.note || '')\n    ]);\n  });\n  sh.getRange(1, 1, rows.length, rows[0].length).setValues(rows);\n}\n\nfunction writeCreditSalesSummarySheet(ss, creditSales) {\n  var sh = ss.getSheetByName(CREDIT_SALES_SUMMARY_SHEET) || ss.insertSheet(CREDIT_SALES_SUMMARY_SHEET);\n  sh.clearContents();\n  var rows = [['Date', 'Customer Name', 'Address', 'Mobile', 'Item', 'Qty', 'Total Amount', 'Repayment Date', 'Recorded By']];\n  (creditSales || []).forEach(function(cs) {\n    rows.push([\n      String(cs.date || ''),\n      String(cs.customerName || ''),\n      String(cs.customerAddress || ''),\n      String(cs.customerMobile || ''),\n      String(cs.itemName || ''),\n      Number(cs.quantity) || 1,\n      Number(cs.totalAmount) || 0,\n      String(cs.repaymentDate || ''),\n      String(cs.recordedBy || '')\n    ]);\n  });\n  sh.getRange(1, 1, rows.length, rows[0].length).setValues(rows);\n}\n\nfunction writeCreditRepaymentsSummarySheet(ss, list) {\n  var sh = ss.getSheetByName(CREDIT_REPAY_SUMMARY_SHEET) || ss.insertSheet(CREDIT_REPAY_SUMMARY_SHEET);\n  sh.clearContents();\n  var rows = [['Date', 'Credit Sale ID', 'Amount', 'Mode', 'Recorded By', 'Note']];\n  (list || []).forEach(function(r) {\n    rows.push([\n      String(r.date || ''),\n      String(r.creditSaleId || ''),\n      Number(r.amount) || 0,\n      String(r.paymentMode || 'CASH'),\n      String(r.recordedBy || ''),\n      String(r.note || '')\n    ]);\n  });\n  sh.getRange(1, 1, rows.length, rows[0].length).setValues(rows);\n}\n\nfunction writeDevicesSummarySheet(ss, devices) {\n  var dSumSheet = ss.getSheetByName(DEVICES_SUMMARY_SHEET) || ss.insertSheet(DEVICES_SUMMARY_SHEET);\n  dSumSheet.clearContents();\n  var dRows = [['Device ID', 'Device Label', 'User Name', 'User Mobile', 'Status', 'Last Seen', 'Updated At']];\n  (devices || []).forEach(function(d) {\n    dRows.push([\n      String(d.deviceId || d.id || ''),\n      String(d.deviceLabel || ''),\n      String(d.userName || ''),\n      String(d.userMobile || ''),\n      String(d.deviceStatus || 'active').toUpperCase(),\n      String(d.lastSeen || ''),\n      String(d.updatedAt || '')\n    ]);\n  });\n  if (dRows.length > 1) {\n    dSumSheet.getRange(2, 1, dRows.length - 1, 4).setNumberFormat('@');\n  }\n  dSumSheet.getRange(1, 1, dRows.length, dRows[0].length).setValues(dRows);\n}\n\nfunction jsonResponse(obj) {\n  return ContentService\n    .createTextOutput(JSON.stringify(obj))\n    .setMimeType(ContentService.MimeType.JSON);\n}\n"
+							children: "// আমাৰ ঘৰ সংসাৰ — Akand Enterprise (Multi-Device Google Sheets Sync)\n// Paste this entire script into Extensions -> Apps Script in your Google Sheet,\n// then Deploy -> New deployment -> Web app (Execute as: Me, Who has access: Anyone).\n\nconst DATA_SHEET = 'AGS_JSON_Store';\nconst SUMMARY_SHEET = 'Customers_Summary';\nconst USERS_STORE_SHEET = 'AGS_Users_Store';\nconst USERS_SUMMARY_SHEET = 'Staff_Users';\nconst DEVICES_STORE_SHEET = 'AGS_Devices_Store';\nconst DEVICES_SUMMARY_SHEET = 'Registered_Devices';\nconst PURCHASES_STORE_SHEET = 'AGS_Purchases_Store';\nconst PURCHASES_SUMMARY_SHEET = 'Purchases_Log';\nconst SALES_STORE_SHEET = 'AGS_Sales_Store';\nconst SALES_SUMMARY_SHEET = 'Sales_Log';\nconst COSTS_STORE_SHEET = 'AGS_Costs_Store';\nconst COSTS_SUMMARY_SHEET = 'Costs';\nconst CREDIT_SALES_STORE_SHEET = 'AGS_CreditSales_Store';\nconst CREDIT_SALES_SUMMARY_SHEET = 'CreditSales';\nconst CREDIT_REPAY_STORE_SHEET = 'AGS_CreditRepayments_Store';\nconst CREDIT_REPAY_SUMMARY_SHEET = 'CreditRepayments';\nconst PRICING_STORE_SHEET = 'AGS_Pricing_Config';\nconst CELL_CHUNK_SIZE = 45000;\n\n// One-time auto-clear migration (STRICT SCOPE: Purchases, Sales/Credit/Installment, Costs ONLY)\nconst MIGRATION_ID = 'WIPE_PSC_2027_01_02';\nconst MIGRATION_FLAG_KEY = 'done_' + MIGRATION_ID;\n\n// Script Properties keys for Global Kill-Switch & Revoked Devices\nconst PROP_GLOBAL_LOCKED = 'GLOBAL_LOCKED';\nconst PROP_GLOBAL_LOCK_REASON = 'GLOBAL_LOCK_REASON';\nconst PROP_GLOBAL_LOCK_BY = 'GLOBAL_LOCK_BY';\nconst PROP_GLOBAL_LOCK_AT = 'GLOBAL_LOCK_AT';\nconst PROP_REVOKED_DEVICES = 'REVOKED_DEVICES';\n\nfunction clearSheetDataRowsPreserveHeader_(ss, sheetName) {\n  var sh = ss.getSheetByName(sheetName);\n  if (!sh) return false;\n  var lastRow = sh.getLastRow();\n  var lastCol = Math.max(1, sh.getLastColumn());\n  if (lastRow >= 2) {\n    sh.getRange(2, 1, lastRow - 1, lastCol).clearContent();\n  }\n  return true;\n}\n\n/**\n * Executes ONCE per spreadsheet (guarded by Script Properties flag done_WIPE_PSC_2027_01_02).\n * Clears ONLY Purchases, Sales (Cash/Credit/Installment), and Costs data rows (keeps headers).\n * NEVER touches Customers, Users, Devices, CreditRepayments/CreditPayments, PricingConfig, PIN, or Web App URL.\n */\nfunction runOneTimeWipeMigration_(ss) {\n  var props = PropertiesService.getScriptProperties();\n  if (props.getProperty(MIGRATION_FLAG_KEY) === 'true') {\n    return false;\n  }\n  var targetSheets = [\n    PURCHASES_STORE_SHEET,\n    PURCHASES_SUMMARY_SHEET,\n    SALES_STORE_SHEET,\n    SALES_SUMMARY_SHEET,\n    CREDIT_SALES_STORE_SHEET,\n    CREDIT_SALES_SUMMARY_SHEET,\n    'Credit_Sales',\n    'CreditSales_Log',\n    'Installment_Sales',\n    'Installments_Log',\n    'InstallmentSales',\n    COSTS_STORE_SHEET,\n    COSTS_SUMMARY_SHEET,\n    'Costs_Log'\n  ];\n  for (var i = 0; i < targetSheets.length; i++) {\n    clearSheetDataRowsPreserveHeader_(ss, targetSheets[i]);\n  }\n  props.setProperty(MIGRATION_FLAG_KEY, 'true');\n  return true;\n}\n\nfunction readRevokedDeviceIds_() {\n  var props = PropertiesService.getScriptProperties();\n  var raw = props.getProperty(PROP_REVOKED_DEVICES) || '[]';\n  var arr = safeJsonParse(raw, []);\n  return Array.isArray(arr) ? arr : [];\n}\n\nfunction writeRevokedDeviceIds_(ids) {\n  var unique = {};\n  var out = [];\n  (ids || []).forEach(function(id) {\n    var clean = String(id || '').trim();\n    if (clean && !unique[clean]) {\n      unique[clean] = true;\n      out.push(clean);\n    }\n  });\n  PropertiesService.getScriptProperties().setProperty(PROP_REVOKED_DEVICES, JSON.stringify(out));\n  return out;\n}\n\nfunction readGlobalSecurityState_() {\n  var props = PropertiesService.getScriptProperties();\n  var flags = {};\n  flags[MIGRATION_FLAG_KEY] = props.getProperty(MIGRATION_FLAG_KEY) === 'true';\n  return {\n    globalLocked: props.getProperty(PROP_GLOBAL_LOCKED) === 'true',\n    globalLockInfo: {\n      reason: props.getProperty(PROP_GLOBAL_LOCK_REASON) || '',\n      lockedBy: props.getProperty(PROP_GLOBAL_LOCK_BY) || '',\n      lockedAt: props.getProperty(PROP_GLOBAL_LOCK_AT) || ''\n    },\n    revokedDeviceIds: readRevokedDeviceIds_(),\n    migrationFlags: flags\n  };\n}\n\nfunction isOwnerRoleServer_(role) {\n  var r = String(role || '').toUpperCase();\n  return r === 'OWNER' || r === 'ADMIN';\n}\n\nfunction isCoAdminRoleServer_(role) {\n  return String(role || '').toUpperCase() === 'CO_ADMIN';\n}\n\nfunction isPrivilegedAdminServer_(role) {\n  return isOwnerRoleServer_(role) || isCoAdminRoleServer_(role);\n}\n\nfunction parseIsoTime(val) {\n  if (!val) return 0;\n  var t = Date.parse(val);\n  return isNaN(t) ? 0 : t;\n}\n\nfunction safeJsonParse(raw, fallback) {\n  if (!raw || typeof raw !== 'string') return fallback;\n  try {\n    return JSON.parse(raw);\n  } catch (e) {\n    return fallback;\n  }\n}\n\nfunction readJsonPayload(sheet) {\n  if (!sheet) return [];\n  var lastRow = sheet.getLastRow();\n  if (lastRow < 2) return [];\n  var values = sheet.getRange(2, 1, lastRow - 1, 1).getValues();\n  var joined = values.map(function(r) { return r[0] ? String(r[0]) : ''; }).join('');\n  var parsed = safeJsonParse(joined, []);\n  return Array.isArray(parsed) ? parsed : [];\n}\n\nfunction writeJsonPayload(sheet, items, meta) {\n  var json = JSON.stringify(items || []);\n  var lastRow = sheet.getLastRow();\n  if (lastRow >= 2) {\n    sheet.getRange(2, 1, lastRow - 1, 1).clearContent();\n  }\n  var chunks = [];\n  for (var i = 0; i < json.length; i += CELL_CHUNK_SIZE) {\n    chunks.push([json.slice(i, i + CELL_CHUNK_SIZE)]);\n  }\n  if (chunks.length === 0) {\n    chunks.push(['[]']);\n  }\n  sheet.getRange(2, 1, chunks.length, 1).setValues(chunks);\n  if (meta) {\n    sheet.getRange('B2').setValue(JSON.stringify(meta));\n  }\n}\n\nfunction ensureStoreSheet(ss, sheetName, headers) {\n  var sh = ss.getSheetByName(sheetName);\n  if (!sh) {\n    sh = ss.insertSheet(sheetName);\n    sh.getRange(1, 1, 1, headers.length).setValues([headers]);\n  }\n  return sh;\n}\n\nfunction mergeRecordsById(existingList, incomingList, deletedIds) {\n  var deletedMap = {};\n  (deletedIds || []).forEach(function(id) {\n    if (id) deletedMap[String(id)] = true;\n  });\n\n  var byId = {};\n  var order = [];\n\n  function upsert(item, preferOnTie) {\n    if (!item || !item.id || deletedMap[String(item.id)]) return;\n    var key = String(item.id);\n    if (!byId[key]) {\n      byId[key] = item;\n      order.push(key);\n      return;\n    }\n    var cur = byId[key];\n    var curTs = parseIsoTime(cur.updatedAt || cur.createdAt);\n    var nextTs = parseIsoTime(item.updatedAt || item.createdAt);\n    if (nextTs > curTs || (preferOnTie && nextTs === curTs)) {\n      byId[key] = item;\n    }\n  }\n\n  (existingList || []).forEach(function(c) { upsert(c, false); });\n  (incomingList || []).forEach(function(c) { upsert(c, true); });\n\n  return order.map(function(k) { return byId[k]; }).filter(Boolean);\n}\n\nfunction normalizeMobileStr(val) {\n  var d = String(val || '').replace(/\\D/g, '');\n  if (d.length > 10 && d.indexOf('91') === 0) return d.slice(-10);\n  return d;\n}\n\nfunction isUserLockedFlag(u) {\n  if (!u) return false;\n  return u.isLocked === true || String(u.status || '').toLowerCase() === 'locked';\n}\n\nfunction getPaymentFallbackKeyServer(item) {\n  var instNo = String(item.installmentNo !== undefined && item.installmentNo !== null ? item.installmentNo : (item.index !== undefined && item.index !== null ? item.index : '')).trim();\n  var datePart = String(item.paymentDate || item.date || item.paidDate || '').trim();\n  var amtPart = String(Math.round((Number(item.amount) || 0) * 100) / 100);\n  var collectorPart = String(item.collectedBy || '').trim().toLowerCase();\n  return 'FB_' + instNo + '|' + datePart + '|' + amtPart + '|' + collectorPart;\n}\n\nfunction mergePaymentArrays(listA, listB) {\n  var byPid = {};\n  var order = [];\n\n  function upsertPay(item, preferOnTie) {\n    if (!item) return;\n    var explicitPid = String(item.paymentId || item.id || '').trim();\n    var pid = explicitPid || getPaymentFallbackKeyServer(item);\n    var normalized = {};\n    Object.keys(item).forEach(function(k) { normalized[k] = item[k]; });\n    normalized.id = normalized.id || pid;\n    normalized.paymentId = pid;\n\n    if (!byPid[pid]) {\n      byPid[pid] = normalized;\n      order.push(pid);\n      return;\n    }\n    var cur = byPid[pid];\n    var curTs = parseIsoTime(cur.updatedAt || cur.createdAt || cur.paidAtISO);\n    var nextTs = parseIsoTime(normalized.updatedAt || normalized.createdAt || normalized.paidAtISO);\n    if (nextTs > curTs) {\n      byPid[pid] = normalized;\n    } else if (nextTs === curTs) {\n      // On timestamp tie, prefer deleted tombstone so deletions stick across devices\n      if (normalized.deleted === true && cur.deleted !== true) {\n        byPid[pid] = normalized;\n      } else if (preferOnTie && cur.deleted !== true) {\n        byPid[pid] = normalized;\n      }\n    }\n  }\n\n  (listA || []).forEach(function(p) { upsertPay(p, false); });\n  (listB || []).forEach(function(p) { upsertPay(p, true); });\n\n  return order.map(function(k) { return byPid[k]; }).sort(function(a, b) {\n    var tA = parseIsoTime(a.paidAtISO || a.createdAt || a.date);\n    var tB = parseIsoTime(b.paidAtISO || b.createdAt || b.date);\n    return tA - tB;\n  });\n}\n\nfunction mergeInstallmentArrays(preferredList, otherList) {\n  var byIdx = {};\n  var order = [];\n  function upsertInst(inst, isPreferred) {\n    if (!inst || inst.index === undefined || inst.index === null) return;\n    var key = String(inst.index);\n    if (!byIdx[key]) {\n      byIdx[key] = inst;\n      order.push(Number(inst.index));\n      return;\n    }\n    var cur = byIdx[key];\n    var curTs = parseIsoTime(cur.updatedAt || cur.paidAtISO);\n    var nextTs = parseIsoTime(inst.updatedAt || inst.paidAtISO);\n    if (nextTs > curTs) {\n      byIdx[key] = inst;\n    } else if (nextTs === curTs) {\n      if (cur.status !== 'PAID' && inst.status === 'PAID') {\n        byIdx[key] = inst;\n      } else if (isPreferred && cur.status === inst.status) {\n        byIdx[key] = inst;\n      }\n    }\n  }\n  (otherList || []).forEach(function(i) { upsertInst(i, false); });\n  (preferredList || []).forEach(function(i) { upsertInst(i, true); });\n  order.sort(function(a, b) { return a - b; });\n  return order.map(function(idx) { return byIdx[String(idx)]; });\n}\n\nfunction mergeCustomersForServer(existingList, incomingList, deletedIds) {\n  var deletedMap = {};\n  (deletedIds || []).forEach(function(id) {\n    if (id) deletedMap[String(id)] = true;\n  });\n\n  var byId = {};\n  var order = [];\n\n  function upsertCustomer(item) {\n    if (!item || !item.id || deletedMap[String(item.id)]) return;\n    var key = String(item.id);\n    if (!byId[key]) {\n      byId[key] = item;\n      order.push(key);\n      return;\n    }\n    var cur = byId[key];\n    var curTs = parseIsoTime(cur.updatedAt || cur.createdAt);\n    var nextTs = parseIsoTime(item.updatedAt || item.createdAt);\n    var mergedHistory = mergePaymentArrays(cur.historicalPayments, item.historicalPayments);\n    if (nextTs >= curTs) {\n      var merged = {};\n      Object.keys(item).forEach(function(k) { merged[k] = item[k]; });\n      merged.installments = mergeInstallmentArrays(item.installments, cur.installments);\n      merged.historicalPayments = mergedHistory;\n      byId[key] = merged;\n    } else {\n      var kept = {};\n      Object.keys(cur).forEach(function(k) { kept[k] = cur[k]; });\n      kept.installments = mergeInstallmentArrays(cur.installments, item.installments);\n      kept.historicalPayments = mergedHistory;\n      byId[key] = kept;\n    }\n  }\n\n  (existingList || []).forEach(upsertCustomer);\n  (incomingList || []).forEach(upsertCustomer);\n\n  return order.map(function(k) { return byId[k]; }).filter(Boolean);\n}\n\nfunction mergeUsersForServer(existingList, incomingList, deletedIds) {\n  var rawMerged = mergeRecordsById(existingList, incomingList, deletedIds);\n  var byMobile = {};\n  var noMobile = [];\n\n  rawMerged.forEach(function(u) {\n    if (!u || !u.id) return;\n    var locked = isUserLockedFlag(u);\n    var normalized = {};\n    Object.keys(u).forEach(function(k) { normalized[k] = u[k]; });\n    normalized.isLocked = locked;\n    normalized.status = locked ? 'locked' : 'active';\n    var mob = normalizeMobileStr(u.mobile);\n    if (!mob) {\n      noMobile.push(normalized);\n      return;\n    }\n    normalized.mobile = mob;\n    if (!byMobile[mob]) {\n      byMobile[mob] = normalized;\n      return;\n    }\n    var cur = byMobile[mob];\n    var curTs = parseIsoTime(cur.updatedAt || cur.createdAt);\n    var nextTs = parseIsoTime(normalized.updatedAt || normalized.createdAt);\n    if (nextTs > curTs) {\n      if (!normalized.displayPassword && cur.displayPassword) normalized.displayPassword = cur.displayPassword;\n      byMobile[mob] = normalized;\n    } else if (nextTs === curTs) {\n      var roleRankS = function(r) {\n        var u = String(r || '').toUpperCase();\n        if (u === 'OWNER') return 5;\n        if (u === 'ADMIN') return 4;\n        if (u === 'CO_ADMIN') return 3;\n        if (u === 'MANAGER') return 2;\n        if (u === 'COLLECTOR') return 1;\n        return 0;\n      };\n      var pickLocked = isUserLockedFlag(normalized) || isUserLockedFlag(cur);\n      var pref = (isUserLockedFlag(normalized) && !isUserLockedFlag(cur))\n        ? normalized\n        : (roleRankS(normalized.role) > roleRankS(cur.role) ? normalized : cur);\n      pref.isLocked = pickLocked;\n      pref.status = pickLocked ? 'locked' : 'active';\n      if (!pref.displayPassword) pref.displayPassword = normalized.displayPassword || cur.displayPassword || '';\n      byMobile[mob] = pref;\n    } else if (!cur.displayPassword && normalized.displayPassword) {\n      cur.displayPassword = normalized.displayPassword;\n    }\n  });\n\n  var out = [];\n  Object.keys(byMobile).forEach(function(m) { out.push(byMobile[m]); });\n  return out.concat(noMobile);\n}\n\nfunction checkActorBlocked(users, devices, actorMobile, actorDeviceId, revokedDeviceIds) {\n  var cleanDev = String(actorDeviceId || '').trim();\n  if (cleanDev) {\n    if (Array.isArray(revokedDeviceIds) && revokedDeviceIds.indexOf(cleanDev) >= 0) {\n      return { blocked: true, reason: 'This device (' + cleanDev + ') has been revoked by Admin.' };\n    }\n    for (var i = 0; i < (devices || []).length; i++) {\n      var dev = devices[i];\n      if (dev && String(dev.deviceId || dev.id || '').trim() === cleanDev && dev.deviceStatus === 'blocked') {\n        return { blocked: true, reason: 'This device (' + cleanDev + ') has been blocked by Admin.' };\n      }\n    }\n  }\n  var cleanMob = normalizeMobileStr(actorMobile);\n  if (cleanMob) {\n    for (var j = 0; j < (users || []).length; j++) {\n      var u = users[j];\n      if (u && normalizeMobileStr(u.mobile) === cleanMob && isUserLockedFlag(u)) {\n        return { blocked: true, reason: 'Account locked by Admin (' + (u.name || cleanMob) + ').' };\n      }\n    }\n  }\n  return { blocked: false, reason: '' };\n}\n\nfunction mergeDeviceHeartbeat(existingDevices, hb) {\n  if (!hb || !hb.deviceId) return existingDevices || [];\n  var list = (existingDevices || []).slice();\n  var targetId = String(hb.deviceId).trim();\n  var nowIso = new Date().toISOString();\n  var foundIdx = -1;\n  for (var i = 0; i < list.length; i++) {\n    if (list[i] && String(list[i].deviceId || list[i].id || '').trim() === targetId) {\n      foundIdx = i;\n      break;\n    }\n  }\n  if (foundIdx >= 0) {\n    var cur = list[foundIdx];\n    list[foundIdx] = {\n      id: targetId,\n      deviceId: targetId,\n      deviceLabel: hb.deviceLabel || cur.deviceLabel || 'Web Device',\n      userId: hb.userId || cur.userId || '',\n      userMobile: hb.userMobile || cur.userMobile || '',\n      userName: hb.userName || cur.userName || '',\n      lastSeen: hb.lastSeen || nowIso,\n      deviceStatus: cur.deviceStatus === 'blocked' ? 'blocked' : 'active',\n      blockedAt: cur.blockedAt || '',\n      blockedBy: cur.blockedBy || '',\n      createdAt: cur.createdAt || nowIso,\n      updatedAt: cur.updatedAt || nowIso\n    };\n  } else {\n    list.push({\n      id: targetId,\n      deviceId: targetId,\n      deviceLabel: hb.deviceLabel || 'Web Device',\n      userId: hb.userId || '',\n      userMobile: hb.userMobile || '',\n      userName: hb.userName || '',\n      lastSeen: hb.lastSeen || nowIso,\n      deviceStatus: 'active',\n      createdAt: nowIso,\n      updatedAt: nowIso\n    });\n  }\n  return list;\n}\n\nfunction getActorRoleForServer(users, actorMobile) {\n  var cleanMob = normalizeMobileStr(actorMobile);\n  if (!cleanMob) return (users && users.length > 0) ? 'VIEWER' : 'ADMIN';\n  for (var i = 0; i < (users || []).length; i++) {\n    if (users[i] && normalizeMobileStr(users[i].mobile) === cleanMob) {\n      return String(users[i].role || 'COLLECTOR').toUpperCase();\n    }\n  }\n  return 'VIEWER';\n}\n\nfunction canRolePerformAction(users, actorMobile, action) {\n  var role = getActorRoleForServer(users, actorMobile);\n  if (isOwnerRoleServer_(role)) return true;\n  if (isCoAdminRoleServer_(role)) {\n    if (action === 'unlockGlobalLock' || action === 'changeOwnerPin') return false;\n    return true;\n  }\n  if (action === 'getStatementSummary') return true;\n  if (action === 'addPurchase' || action === 'addCost') return role === 'MANAGER';\n  if (action === 'addCreditSale' || action === 'addCreditRepayment') {\n    return role === 'MANAGER' || role === 'COLLECTOR' || role === 'STAFF';\n  }\n  if (action === 'setGlobalLock' || action === 'revokeDevice') return false;\n  return true;\n}\n\nfunction buildStatementSummaryServer(ss, fromDate, toDate) {\n  var purchases = readJsonPayload(ss.getSheetByName(PURCHASES_STORE_SHEET));\n  var sales = readJsonPayload(ss.getSheetByName(SALES_STORE_SHEET));\n  var costs = readJsonPayload(ss.getSheetByName(COSTS_STORE_SHEET));\n  var creditSales = readJsonPayload(ss.getSheetByName(CREDIT_SALES_STORE_SHEET));\n  var creditRepayments = readJsonPayload(ss.getSheetByName(CREDIT_REPAY_STORE_SHEET));\n  var soldByPurch = {};\n  sales.forEach(function(s) {\n    if (s && s.purchaseId) soldByPurch[s.purchaseId] = (soldByPurch[s.purchaseId] || 0) + (Number(s.quantity) || 1);\n  });\n  creditSales.forEach(function(cs) {\n    if (cs && cs.purchaseId) soldByPurch[cs.purchaseId] = (soldByPurch[cs.purchaseId] || 0) + (Number(cs.quantity) || 1);\n  });\n  var stockQty = 0;\n  var stockValue = 0;\n  purchases.forEach(function(p) {\n    var avail = Math.max(0, (Number(p.quantity) || 0) - (soldByPurch[p.id] || 0));\n    stockQty += avail;\n    stockValue += avail * (Number(p.unitPrice) || 0);\n  });\n  var inRange = function(d) {\n    if (!fromDate && !toDate) return true;\n    var s = String(d || '');\n    if (fromDate && s < fromDate) return false;\n    if (toDate && s > toDate) return false;\n    return true;\n  };\n  var totalSales = 0;\n  var totalProfit = 0;\n  sales.forEach(function(s) {\n    if (!inRange(s.date)) return;\n    var amt = Number(s.amount) || 0;\n    var cost = (Number(s.unitCostSnapshot) || 0) * (Number(s.quantity) || 1);\n    totalSales += amt;\n    if (cost > 0) totalProfit += (amt - cost);\n  });\n  var creditDue = 0;\n  creditSales.forEach(function(cs) {\n    var paid = creditRepayments.filter(function(r) { return r && r.creditSaleId === cs.id; })\n      .reduce(function(acc, r) { return acc + (Number(r.amount) || 0); }, 0);\n    var soldAmt = Number(cs.totalAmount) || 0;\n    creditDue += Math.max(0, soldAmt - paid);\n    if (inRange(cs.date)) {\n      totalSales += soldAmt;\n      var cCost = (Number(cs.unitCostSnapshot) || 0) * (Number(cs.quantity) || 1);\n      if (paid > cCost) {\n        totalProfit += Math.min(paid - cCost, Math.max(0, soldAmt - cCost));\n      }\n    }\n  });\n  var totalCost = costs.filter(function(c) { return inRange(c.date); })\n    .reduce(function(acc, c) { return acc + (Number(c.amount) || 0); }, 0);\n  return {\n    stockQty: stockQty,\n    stockValue: stockValue,\n    totalSales: totalSales,\n    totalProfit: totalProfit,\n    totalCost: totalCost,\n    remainingCreditDue: creditDue\n  };\n}\n\nfunction readPricingConfigServer(ss) {\n  var sh = ss.getSheetByName(PRICING_STORE_SHEET);\n  if (!sh) return null;\n  return safeJsonParse(String(sh.getRange('A2').getValue() || ''), null);\n}\n\nfunction writePricingConfigServer(ss, cfg) {\n  if (!cfg) return;\n  var sh = ensureStoreSheet(ss, PRICING_STORE_SHEET, ['PRICING_JSON']);\n  sh.getRange('A2').setValue(JSON.stringify(cfg));\n}\n\nfunction doGet(e) {\n  try {\n    var ss = SpreadsheetApp.getActiveSpreadsheet();\n    // Execute WIPE_PSC_2027_01_02 strictly once (guarded by Script Properties flag)\n    runOneTimeWipeMigration_(ss);\n    var secState = readGlobalSecurityState_();\n\n    var sheet = ss.getSheetByName(DATA_SHEET);\n    var meta = {};\n    if (sheet) {\n      meta = safeJsonParse(String(sheet.getRange('B2').getValue() || ''), {});\n    }\n    var users = readJsonPayload(ss.getSheetByName(USERS_STORE_SHEET));\n    var devices = readJsonPayload(ss.getSheetByName(DEVICES_STORE_SHEET));\n\n    var params = (e && e.parameter) ? e.parameter : {};\n    var actorRole = getActorRoleForServer(users, params.userMobile);\n\n    // Check global kill-switch first\n    if (secState.globalLocked && !isOwnerRoleServer_(actorRole)) {\n      return jsonResponse({\n        ok: true,\n        accessDenied: true,\n        globalLocked: true,\n        globalLockInfo: secState.globalLockInfo,\n        revokedDeviceIds: secState.revokedDeviceIds,\n        migrationFlags: secState.migrationFlags,\n        deniedReason: secState.globalLockInfo.reason || 'Global Kill-Switch Active: All access and sync paused by Admin.',\n        customers: [],\n        users: users,\n        devices: devices,\n        purchases: [],\n        sales: [],\n        costs: [],\n        creditSales: [],\n        creditRepayments: [],\n        pricingConfig: null,\n        updatedAt: meta.updatedAt || null,\n        deviceLabel: meta.deviceLabel || '',\n        ownerPin: ''\n      });\n    }\n\n    var authCheck = checkActorBlocked(users, devices, params.userMobile, params.deviceId, secState.revokedDeviceIds);\n    if (authCheck.blocked) {\n      return jsonResponse({\n        ok: true,\n        accessDenied: true,\n        globalLocked: secState.globalLocked,\n        globalLockInfo: secState.globalLockInfo,\n        revokedDeviceIds: secState.revokedDeviceIds,\n        migrationFlags: secState.migrationFlags,\n        deniedReason: authCheck.reason,\n        customers: [],\n        users: users,\n        devices: devices,\n        purchases: [],\n        sales: [],\n        costs: [],\n        creditSales: [],\n        creditRepayments: [],\n        pricingConfig: null,\n        updatedAt: meta.updatedAt || null,\n        deviceLabel: meta.deviceLabel || '',\n        ownerPin: ''\n      });\n    }\n\n    if (params.action === 'getStatementSummary') {\n      if (!canRolePerformAction(users, params.userMobile, 'getStatementSummary')) {\n        return jsonResponse({ ok: false, error: 'Permission denied for statement summary.' });\n      }\n      return jsonResponse({\n        ok: true,\n        summary: buildStatementSummaryServer(ss, params.fromDate || '', params.toDate || '')\n      });\n    }\n\n    var customers = readJsonPayload(sheet);\n    var purchases = readJsonPayload(ss.getSheetByName(PURCHASES_STORE_SHEET));\n    var sales = readJsonPayload(ss.getSheetByName(SALES_STORE_SHEET));\n    var costs = readJsonPayload(ss.getSheetByName(COSTS_STORE_SHEET));\n    var creditSales = readJsonPayload(ss.getSheetByName(CREDIT_SALES_STORE_SHEET));\n    var creditRepayments = readJsonPayload(ss.getSheetByName(CREDIT_REPAY_STORE_SHEET));\n    var pricingConfig = readPricingConfigServer(ss);\n\n    return jsonResponse({\n      ok: true,\n      globalLocked: secState.globalLocked,\n      globalLockInfo: secState.globalLockInfo,\n      revokedDeviceIds: secState.revokedDeviceIds,\n      migrationFlags: secState.migrationFlags,\n      customers: customers,\n      users: users,\n      devices: devices,\n      purchases: purchases,\n      sales: sales,\n      costs: costs,\n      creditSales: creditSales,\n      creditRepayments: creditRepayments,\n      pricingConfig: pricingConfig,\n      updatedAt: meta.updatedAt || null,\n      deviceLabel: meta.deviceLabel || '',\n      ownerPin: meta.ownerPin || ''\n    });\n  } catch (err) {\n    return jsonResponse({ ok: false, error: err.toString() });\n  }\n}\n\nfunction doPost(e) {\n  var lock = LockService.getScriptLock();\n  try {\n    lock.waitLock(15000);\n    var rawBody = (e && e.postData && e.postData.contents) ? e.postData.contents : '{}';\n    var body = safeJsonParse(rawBody, {});\n\n    var ss = SpreadsheetApp.getActiveSpreadsheet();\n    // Execute WIPE_PSC_2027_01_02 strictly once inside ScriptLock\n    runOneTimeWipeMigration_(ss);\n    var secState = readGlobalSecurityState_();\n\n    var usersSheetEarly = ensureStoreSheet(ss, USERS_STORE_SHEET, ['USERS_JSON', 'META']);\n    var existingUsersEarly = readJsonPayload(usersSheetEarly);\n    var devicesSheetEarly = ensureStoreSheet(ss, DEVICES_STORE_SHEET, ['DEVICES_JSON', 'META']);\n    var existingDevicesEarly = readJsonPayload(devicesSheetEarly);\n    var actorRoleEarly = getActorRoleForServer(existingUsersEarly, body.actorMobile);\n\n    // Handle Global Kill-Switch action (Owner/Co-Admin can LOCK; only Owner/Admin can UNLOCK)\n    if (body.action === 'setGlobalLock') {\n      var wantLocked = Boolean(body.locked);\n      if (wantLocked && !isPrivilegedAdminServer_(actorRoleEarly)) {\n        return jsonResponse({ ok: false, error: 'Only Owner or Co-Admin can activate Global Kill-Switch.' });\n      }\n      if (!wantLocked && !isOwnerRoleServer_(actorRoleEarly)) {\n        return jsonResponse({ ok: false, error: 'Only Owner can lift Global Kill-Switch.' });\n      }\n      var props = PropertiesService.getScriptProperties();\n      props.setProperty(PROP_GLOBAL_LOCKED, wantLocked ? 'true' : 'false');\n      if (wantLocked) {\n        props.setProperty(PROP_GLOBAL_LOCK_REASON, String(body.reason || 'Emergency Global Kill-Switch activated.'));\n        props.setProperty(PROP_GLOBAL_LOCK_BY, String(body.actorName || body.actorMobile || actorRoleEarly));\n        props.setProperty(PROP_GLOBAL_LOCK_AT, new Date().toISOString());\n      } else {\n        props.deleteProperty(PROP_GLOBAL_LOCK_REASON);\n        props.deleteProperty(PROP_GLOBAL_LOCK_BY);\n        props.deleteProperty(PROP_GLOBAL_LOCK_AT);\n      }\n      var updatedSec = readGlobalSecurityState_();\n      return jsonResponse({\n        ok: true,\n        globalLocked: updatedSec.globalLocked,\n        globalLockInfo: updatedSec.globalLockInfo,\n        revokedDeviceIds: updatedSec.revokedDeviceIds,\n        migrationFlags: updatedSec.migrationFlags\n      });\n    }\n\n    // Handle explicit Device Revoke / Restore action\n    if (body.action === 'revokeDevice' && body.targetDeviceId) {\n      if (!isPrivilegedAdminServer_(actorRoleEarly)) {\n        return jsonResponse({ ok: false, error: 'Permission denied: Admin access required to revoke device.' });\n      }\n      var targetId = String(body.targetDeviceId).trim();\n      var doRevoke = body.revoked !== false;\n      var curRevoked = readRevokedDeviceIds_();\n      var nextRevoked = doRevoke\n        ? curRevoked.concat([targetId])\n        : curRevoked.filter(function(id) { return id !== targetId; });\n      var savedRevoked = writeRevokedDeviceIds_(nextRevoked);\n      var updatedDevs = existingDevicesEarly.map(function(d) {\n        if (d && String(d.deviceId || d.id || '').trim() === targetId) {\n          var copy = {};\n          Object.keys(d).forEach(function(k) { copy[k] = d[k]; });\n          copy.deviceStatus = doRevoke ? 'blocked' : 'active';\n          copy.blockedAt = doRevoke ? new Date().toISOString() : '';\n          copy.blockedBy = doRevoke ? String(body.actorName || body.actorMobile || actorRoleEarly) : '';\n          copy.updatedAt = new Date().toISOString();\n          return copy;\n        }\n        return d;\n      });\n      writeJsonPayload(devicesSheetEarly, updatedDevs, { updatedAt: new Date().toISOString(), deviceLabel: body.deviceLabel || 'Admin Action' });\n      writeDevicesSummarySheet(ss, updatedDevs);\n      return jsonResponse({\n        ok: true,\n        devices: updatedDevs,\n        revokedDeviceIds: savedRevoked,\n        globalLocked: secState.globalLocked,\n        globalLockInfo: secState.globalLockInfo\n      });\n    }\n\n    // Block all writes if Global Kill-Switch is active (unless Owner unlocking via setGlobalLock above)\n    if (secState.globalLocked && !isOwnerRoleServer_(actorRoleEarly)) {\n      return jsonResponse({\n        ok: false,\n        accessDenied: true,\n        globalLocked: true,\n        globalLockInfo: secState.globalLockInfo,\n        deniedReason: secState.globalLockInfo.reason || 'Global Kill-Switch Active: All writes halted.',\n        error: 'Global Kill-Switch Active'\n      });\n    }\n\n    // Block all writes if caller device is blocked/revoked or user is locked\n    var postAuth = checkActorBlocked(\n      existingUsersEarly,\n      existingDevicesEarly,\n      body.actorMobile,\n      body.actorDeviceId,\n      secState.revokedDeviceIds\n    );\n    if (postAuth.blocked) {\n      return jsonResponse({\n        ok: false,\n        accessDenied: true,\n        deniedReason: postAuth.reason,\n        error: postAuth.reason\n      });\n    }\n\n    // Handle lightweight heartbeat-only POSTs without mutating business sheets\n    if (body.action === 'heartbeat' && body.deviceHeartbeat) {\n      var hbDevices = mergeDeviceHeartbeat(existingDevicesEarly, body.deviceHeartbeat);\n      var hbMeta = { updatedAt: new Date().toISOString(), deviceLabel: body.deviceLabel || 'Web Device' };\n      writeJsonPayload(devicesSheetEarly, hbDevices, hbMeta);\n      writeDevicesSummarySheet(ss, hbDevices);\n      return jsonResponse({ ok: true, devices: hbDevices, users: existingUsersEarly });\n    }\n\n    // Targeted role-checked actions (addPurchase, addCost, addCreditSale, addCreditRepayment, getStatementSummary)\n    var actionMeta = { updatedAt: new Date().toISOString(), deviceLabel: body.deviceLabel || 'Web Device' };\n    if (body.action === 'getStatementSummary') {\n      if (!canRolePerformAction(existingUsersEarly, body.actorMobile, 'getStatementSummary')) {\n        return jsonResponse({ ok: false, error: 'Permission denied.' });\n      }\n      return jsonResponse({ ok: true, summary: buildStatementSummaryServer(ss, body.fromDate || '', body.toDate || '') });\n    }\n    if (body.action === 'addPurchase' && body.record) {\n      if (!canRolePerformAction(existingUsersEarly, body.actorMobile, 'addPurchase')) {\n        return jsonResponse({ ok: false, error: 'Permission denied for addPurchase.' });\n      }\n      var apSh = ensureStoreSheet(ss, PURCHASES_STORE_SHEET, ['PURCHASES_JSON', 'META']);\n      var apList = mergeRecordsById(readJsonPayload(apSh), [body.record], []);\n      writeJsonPayload(apSh, apList, actionMeta);\n      return jsonResponse({ ok: true, purchases: apList });\n    }\n    if (body.action === 'addCost' && body.record) {\n      if (!canRolePerformAction(existingUsersEarly, body.actorMobile, 'addCost')) {\n        return jsonResponse({ ok: false, error: 'Permission denied for addCost.' });\n      }\n      var acSh = ensureStoreSheet(ss, COSTS_STORE_SHEET, ['COSTS_JSON', 'META']);\n      var acList = mergeRecordsById(readJsonPayload(acSh), [body.record], []);\n      writeJsonPayload(acSh, acList, actionMeta);\n      writeCostsSummarySheet(ss, acList);\n      return jsonResponse({ ok: true, costs: acList });\n    }\n    if (body.action === 'addCreditSale' && body.record) {\n      if (!canRolePerformAction(existingUsersEarly, body.actorMobile, 'addCreditSale')) {\n        return jsonResponse({ ok: false, error: 'Permission denied for addCreditSale.' });\n      }\n      var csSh = ensureStoreSheet(ss, CREDIT_SALES_STORE_SHEET, ['CREDIT_SALES_JSON', 'META']);\n      var csList = mergeRecordsById(readJsonPayload(csSh), [body.record], []);\n      writeJsonPayload(csSh, csList, actionMeta);\n      writeCreditSalesSummarySheet(ss, csList);\n      return jsonResponse({ ok: true, creditSales: csList });\n    }\n    if (body.action === 'addCreditRepayment' && body.record) {\n      if (!canRolePerformAction(existingUsersEarly, body.actorMobile, 'addCreditRepayment')) {\n        return jsonResponse({ ok: false, error: 'Permission denied for addCreditRepayment.' });\n      }\n      var crSh = ensureStoreSheet(ss, CREDIT_REPAY_STORE_SHEET, ['CREDIT_REPAY_JSON', 'META']);\n      var crList = mergeRecordsById(readJsonPayload(crSh), [body.record], []);\n      writeJsonPayload(crSh, crList, actionMeta);\n      writeCreditRepaymentsSummarySheet(ss, crList);\n      return jsonResponse({ ok: true, creditRepayments: crList });\n    }\n\n    var incomingCustomers = Array.isArray(body.customers) ? body.customers : [];\n    var deletedCustomerIds = Array.isArray(body.deletedIds) ? body.deletedIds : [];\n\n    var hasUsersField = Array.isArray(body.users);\n    var incomingUsers = hasUsersField ? body.users : [];\n    var deletedUserIds = Array.isArray(body.deletedUserIds) ? body.deletedUserIds : [];\n\n    var hasDevicesField = Array.isArray(body.devices);\n    var incomingDevices = hasDevicesField ? body.devices : [];\n    var deletedDeviceIds = Array.isArray(body.deletedDeviceIds) ? body.deletedDeviceIds : [];\n\n    var hasPurchasesField = Array.isArray(body.purchases);\n    var incomingPurchases = hasPurchasesField ? body.purchases : [];\n    var deletedPurchaseIds = Array.isArray(body.deletedPurchaseIds) ? body.deletedPurchaseIds : [];\n\n    var hasSalesField = Array.isArray(body.sales);\n    var incomingSales = hasSalesField ? body.sales : [];\n    var deletedSaleIds = Array.isArray(body.deletedSaleIds) ? body.deletedSaleIds : [];\n\n    var existingMeta = {};\n    var dataSheetPre = ss.getSheetByName(DATA_SHEET);\n    if (dataSheetPre) {\n      existingMeta = safeJsonParse(String(dataSheetPre.getRange('B2').getValue() || ''), {});\n    }\n    var meta = {\n      updatedAt: body.updatedAt || new Date().toISOString(),\n      deviceLabel: body.deviceLabel || 'Unknown Device',\n      // Only Owner/Admin can change Owner PIN\n      ownerPin: isOwnerRoleServer_(actorRoleEarly) && body.ownerPin ? body.ownerPin : (existingMeta.ownerPin || '')\n    };\n\n    // 1. Customers Store & Summary (union-merge payments by paymentId)\n    var dataSheet = ensureStoreSheet(ss, DATA_SHEET, ['JSON_PAYLOAD', 'META']);\n    var existingCustomers = readJsonPayload(dataSheet);\n    var customers = mergeCustomersForServer(existingCustomers, incomingCustomers, deletedCustomerIds);\n    writeJsonPayload(dataSheet, customers, meta);\n\n    var sumSheet = ss.getSheetByName(SUMMARY_SHEET) || ss.insertSheet(SUMMARY_SHEET);\n    sumSheet.clearContents();\n    var cRows = [[\n      'Loan Code', 'Customer Name', 'Phone', 'Aadhaar Number', 'Village', 'Product',\n      'Loan Start Date', 'Frequency', 'Package Total', 'Down Payment',\n      'Paid EMIs', 'Remaining Due', 'Updated By Device',\n      'Total Paid (Excl Down)', 'Payments Count', 'CIBIL Score', 'Last Reconciled'\n    ]];\n    customers.forEach(function(c) {\n      var dedupInst = mergeInstallmentArrays(c.installments || [], []);\n      var dedupHist = mergePaymentArrays(c.historicalPayments || [], []).filter(function(h) {\n        return h && !h.deleted;\n      });\n      var paidEmiCount = dedupInst.filter(function(i) { return i.status === 'PAID'; }).length;\n      var emiPaid = dedupInst.reduce(function(acc, i) {\n        return i.status === 'PAID' ? acc + (Number(i.paidBaseAmount !== undefined ? i.paidBaseAmount : i.amount) || 0) : acc;\n      }, 0);\n      var histPaid = dedupHist.reduce(function(acc, h) {\n        return acc + (Number(h.amount) || 0);\n      }, 0);\n      var totalLoanPaid = emiPaid + histPaid;\n      var netLoan = (typeof c.netLoanPrincipal === 'number' && !isNaN(c.netLoanPrincipal))\n        ? Math.max(0, c.netLoanPrincipal)\n        : Math.max(0, (Number(c.packageTotal) || 0) - (Number(c.downPayment) || 0));\n      var remaining = Math.max(0, netLoan - totalLoanPaid);\n      var activePayCount = paidEmiCount + dedupHist.length;\n      cRows.push([\n        String(c.customerCode || ''),\n        String(c.fullName || ''),\n        String(c.phone || ''),\n        String(c.aadhaarNumber || ''),\n        String(c.village || ''),\n        String(c.productName || ''),\n        String(c.registrationDate || ''),\n        String(c.frequency || ''),\n        Number(c.packageTotal) || 0,\n        Number(c.downPayment) || 0,\n        paidEmiCount + '/' + dedupInst.length,\n        remaining,\n        String(meta.deviceLabel || ''),\n        totalLoanPaid,\n        activePayCount,\n        c.cibilScore !== undefined ? Number(c.cibilScore) : '',\n        String(c.lastReconciledAt || '')\n      ]);\n    });\n    if (cRows.length > 1) {\n      sumSheet.getRange(2, 1, cRows.length - 1, 7).setNumberFormat('@');\n    }\n    sumSheet.getRange(1, 1, cRows.length, cRows[0].length).setValues(cRows);\n\n    // 2. Staff Users Store & Readable Summary (deduplicated by mobile, protects OWNER from CO_ADMIN edits/deletes)\n    var usersSheet = ensureStoreSheet(ss, USERS_STORE_SHEET, ['USERS_JSON', 'META']);\n    var existingUsers = readJsonPayload(usersSheet);\n    var safeIncomingUsers = incomingUsers;\n    var safeDeletedUserIds = deletedUserIds;\n    if (!isOwnerRoleServer_(actorRoleEarly)) {\n      var protectedOwnerIds = {};\n      existingUsers.forEach(function(eu) {\n        if (eu && eu.id && isOwnerRoleServer_(eu.role)) protectedOwnerIds[String(eu.id)] = true;\n      });\n      safeDeletedUserIds = (deletedUserIds || []).filter(function(id) { return !protectedOwnerIds[String(id)]; });\n      safeIncomingUsers = (incomingUsers || []).filter(function(iu) {\n        if (!iu || !iu.id) return false;\n        if (protectedOwnerIds[String(iu.id)]) return false;\n        if (isOwnerRoleServer_(iu.role)) return false;\n        return true;\n      });\n    }\n    var users = hasUsersField || safeDeletedUserIds.length > 0\n      ? mergeUsersForServer(existingUsers, safeIncomingUsers, safeDeletedUserIds)\n      : existingUsers;\n    if (hasUsersField || deletedUserIds.length > 0) {\n      writeJsonPayload(usersSheet, users, meta);\n      var uSumSheet = ss.getSheetByName(USERS_SUMMARY_SHEET) || ss.insertSheet(USERS_SUMMARY_SHEET);\n      uSumSheet.clearContents();\n      var uRows = [['Name', 'Mobile', 'Role', 'Status', 'Admin', 'Margin', 'Purchase/Sales', 'Updated At']];\n      users.forEach(function(u) {\n        var p = u.permissions || {};\n        uRows.push([\n          String(u.name || ''),\n          String(u.mobile || ''),\n          String(u.role || 'COLLECTOR'),\n          isUserLockedFlag(u) ? 'LOCKED' : 'ACTIVE',\n          p.canAdminPanel ? 'YES' : 'NO',\n          p.canMarginSheet ? 'YES' : 'NO',\n          p.canPurchaseSales ? 'YES' : 'NO',\n          String(u.updatedAt || '')\n        ]);\n      });\n      if (uRows.length > 1) {\n        uSumSheet.getRange(2, 2, uRows.length - 1, 1).setNumberFormat('@');\n      }\n      uSumSheet.getRange(1, 1, uRows.length, uRows[0].length).setValues(uRows);\n    }\n\n    // 3. Purchases Store & Readable Log\n    var purchSheet = ensureStoreSheet(ss, PURCHASES_STORE_SHEET, ['PURCHASES_JSON', 'META']);\n    var existingPurchases = readJsonPayload(purchSheet);\n    var purchases = hasPurchasesField || deletedPurchaseIds.length > 0\n      ? mergeRecordsById(existingPurchases, incomingPurchases, deletedPurchaseIds)\n      : existingPurchases;\n    if (hasPurchasesField || deletedPurchaseIds.length > 0) {\n      writeJsonPayload(purchSheet, purchases, meta);\n      var pSumSheet = ss.getSheetByName(PURCHASES_SUMMARY_SHEET) || ss.insertSheet(PURCHASES_SUMMARY_SHEET);\n      pSumSheet.clearContents();\n      var pRows = [['Date', 'Supplier / Source', 'Items', 'Quantity', 'Unit Price', 'Total Amount', 'Recorded By', 'Note']];\n      purchases.forEach(function(p) {\n        pRows.push([\n          String(p.date || ''),\n          String(p.supplier || ''),\n          String(p.items || ''),\n          Number(p.quantity) || 0,\n          Number(p.unitPrice) || 0,\n          Number(p.totalAmount) || 0,\n          String(p.recordedBy || ''),\n          String(p.note || '')\n        ]);\n      });\n      if (pRows.length > 1) {\n        pSumSheet.getRange(2, 1, pRows.length - 1, 3).setNumberFormat('@');\n      }\n      pSumSheet.getRange(1, 1, pRows.length, pRows[0].length).setValues(pRows);\n    }\n\n    // 4. Sales Store & Readable Log\n    var salesSheet = ensureStoreSheet(ss, SALES_STORE_SHEET, ['SALES_JSON', 'META']);\n    var existingSales = readJsonPayload(salesSheet);\n    var sales = hasSalesField || deletedSaleIds.length > 0\n      ? mergeRecordsById(existingSales, incomingSales, deletedSaleIds)\n      : existingSales;\n    if (hasSalesField || deletedSaleIds.length > 0) {\n      writeJsonPayload(salesSheet, sales, meta);\n      var sSumSheet = ss.getSheetByName(SALES_SUMMARY_SHEET) || ss.insertSheet(SALES_SUMMARY_SHEET);\n      sSumSheet.clearContents();\n      var sRows = [['Date', 'Item / Description', 'Customer', 'Payment Mode', 'Amount', 'Recorded By', 'Note']];\n      sales.forEach(function(s) {\n        sRows.push([\n          String(s.date || ''),\n          String(s.itemDescription || ''),\n          String(s.customerName || ''),\n          String(s.paymentMode || 'CASH'),\n          Number(s.amount) || 0,\n          String(s.recordedBy || ''),\n          String(s.note || '')\n        ]);\n      });\n      if (sRows.length > 1) {\n        sSumSheet.getRange(2, 1, sRows.length - 1, 4).setNumberFormat('@');\n      }\n      sSumSheet.getRange(1, 1, sRows.length, sRows[0].length).setValues(sRows);\n    }\n\n    // 5. Devices Store & Readable Summary\n    var devices = hasDevicesField || deletedDeviceIds.length > 0\n      ? mergeRecordsById(existingDevicesEarly, incomingDevices, deletedDeviceIds)\n      : existingDevicesEarly;\n    if (body.deviceHeartbeat) {\n      devices = mergeDeviceHeartbeat(devices, body.deviceHeartbeat);\n    }\n    if (hasDevicesField || deletedDeviceIds.length > 0 || body.deviceHeartbeat) {\n      writeJsonPayload(devicesSheetEarly, devices, meta);\n      writeDevicesSummarySheet(ss, devices);\n    }\n\n    // 6. Costs Store & Readable Summary\n    var hasCostsField = Array.isArray(body.costs);\n    var incomingCosts = hasCostsField ? body.costs : [];\n    var deletedCostIds = Array.isArray(body.deletedCostIds) ? body.deletedCostIds : [];\n    var costsSheet = ensureStoreSheet(ss, COSTS_STORE_SHEET, ['COSTS_JSON', 'META']);\n    var existingCosts = readJsonPayload(costsSheet);\n    var costs = hasCostsField || deletedCostIds.length > 0\n      ? mergeRecordsById(existingCosts, incomingCosts, deletedCostIds)\n      : existingCosts;\n    if (hasCostsField || deletedCostIds.length > 0) {\n      writeJsonPayload(costsSheet, costs, meta);\n      writeCostsSummarySheet(ss, costs);\n    }\n\n    // 7. CreditSales Store & Readable Summary\n    var hasCreditSalesField = Array.isArray(body.creditSales);\n    var incomingCreditSales = hasCreditSalesField ? body.creditSales : [];\n    var deletedCreditSaleIds = Array.isArray(body.deletedCreditSaleIds) ? body.deletedCreditSaleIds : [];\n    var csStoreSheet = ensureStoreSheet(ss, CREDIT_SALES_STORE_SHEET, ['CREDIT_SALES_JSON', 'META']);\n    var existingCreditSales = readJsonPayload(csStoreSheet);\n    var creditSales = hasCreditSalesField || deletedCreditSaleIds.length > 0\n      ? mergeRecordsById(existingCreditSales, incomingCreditSales, deletedCreditSaleIds)\n      : existingCreditSales;\n    if (hasCreditSalesField || deletedCreditSaleIds.length > 0) {\n      writeJsonPayload(csStoreSheet, creditSales, meta);\n      writeCreditSalesSummarySheet(ss, creditSales);\n    }\n\n    // 8. CreditRepayments Store & Readable Summary\n    var hasCreditRepayField = Array.isArray(body.creditRepayments);\n    var incomingCreditRepay = hasCreditRepayField ? body.creditRepayments : [];\n    var deletedCreditRepayIds = Array.isArray(body.deletedCreditRepaymentIds) ? body.deletedCreditRepaymentIds : [];\n    var crStoreSheet = ensureStoreSheet(ss, CREDIT_REPAY_STORE_SHEET, ['CREDIT_REPAY_JSON', 'META']);\n    var existingCreditRepay = readJsonPayload(crStoreSheet);\n    var creditRepayments = hasCreditRepayField || deletedCreditRepayIds.length > 0\n      ? mergeRecordsById(existingCreditRepay, incomingCreditRepay, deletedCreditRepayIds)\n      : existingCreditRepay;\n    if (hasCreditRepayField || deletedCreditRepayIds.length > 0) {\n      writeJsonPayload(crStoreSheet, creditRepayments, meta);\n      writeCreditRepaymentsSummarySheet(ss, creditRepayments);\n    }\n\n    // 9. Pricing Config (Admin only, future entries only)\n    var savedPricing = readPricingConfigServer(ss);\n    if (body.pricingConfig && typeof body.pricingConfig === 'object') {\n      var curPTs = parseIsoTime(savedPricing && savedPricing.updatedAt);\n      var nextPTs = parseIsoTime(body.pricingConfig.updatedAt);\n      if (nextPTs >= curPTs) {\n        writePricingConfigServer(ss, body.pricingConfig);\n        savedPricing = body.pricingConfig;\n      }\n    }\n\n    return jsonResponse({\n      ok: true,\n      globalLocked: secState.globalLocked,\n      globalLockInfo: secState.globalLockInfo,\n      revokedDeviceIds: secState.revokedDeviceIds,\n      migrationFlags: secState.migrationFlags,\n      count: customers.length,\n      customers: customers,\n      users: users,\n      devices: devices,\n      purchases: purchases,\n      sales: sales,\n      costs: costs,\n      creditSales: creditSales,\n      creditRepayments: creditRepayments,\n      pricingConfig: savedPricing,\n      updatedAt: meta.updatedAt,\n      deviceLabel: meta.deviceLabel\n    });\n  } catch (err) {\n    return jsonResponse({ ok: false, error: err.toString() });\n  } finally {\n    try { lock.releaseLock(); } catch (ignore) {}\n  }\n}\n\nfunction writeCostsSummarySheet(ss, costs) {\n  var rows = [['Date', 'Purpose', 'Amount', 'Paid By', 'Status', 'Note']];\n  (costs || []).forEach(function(c) {\n    rows.push([\n      String(c.date || ''),\n      String(c.purpose || ''),\n      Number(c.amount) || 0,\n      String(c.paidBy || ''),\n      String(c.status || 'Paid'),\n      String(c.note || '')\n    ]);\n  });\n  var sh = ss.getSheetByName(COSTS_SUMMARY_SHEET) || ss.insertSheet(COSTS_SUMMARY_SHEET);\n  sh.clearContents();\n  sh.getRange(1, 1, rows.length, rows[0].length).setValues(rows);\n  var logSh = ss.getSheetByName('Costs_Log');\n  if (logSh) {\n    logSh.clearContents();\n    logSh.getRange(1, 1, rows.length, rows[0].length).setValues(rows);\n  }\n}\n\nfunction writeCreditSalesSummarySheet(ss, creditSales) {\n  var sh = ss.getSheetByName(CREDIT_SALES_SUMMARY_SHEET) || ss.insertSheet(CREDIT_SALES_SUMMARY_SHEET);\n  sh.clearContents();\n  var rows = [['Date', 'Customer Name', 'Address', 'Mobile', 'Item', 'Qty', 'Total Amount', 'Repayment Date', 'Recorded By']];\n  (creditSales || []).forEach(function(cs) {\n    rows.push([\n      String(cs.date || ''),\n      String(cs.customerName || ''),\n      String(cs.customerAddress || ''),\n      String(cs.customerMobile || ''),\n      String(cs.itemName || ''),\n      Number(cs.quantity) || 1,\n      Number(cs.totalAmount) || 0,\n      String(cs.repaymentDate || ''),\n      String(cs.recordedBy || '')\n    ]);\n  });\n  sh.getRange(1, 1, rows.length, rows[0].length).setValues(rows);\n}\n\nfunction writeCreditRepaymentsSummarySheet(ss, list) {\n  var sh = ss.getSheetByName(CREDIT_REPAY_SUMMARY_SHEET) || ss.insertSheet(CREDIT_REPAY_SUMMARY_SHEET);\n  sh.clearContents();\n  var rows = [['Date', 'Credit Sale ID', 'Amount', 'Mode', 'Recorded By', 'Note']];\n  (list || []).forEach(function(r) {\n    rows.push([\n      String(r.date || ''),\n      String(r.creditSaleId || ''),\n      Number(r.amount) || 0,\n      String(r.paymentMode || 'CASH'),\n      String(r.recordedBy || ''),\n      String(r.note || '')\n    ]);\n  });\n  sh.getRange(1, 1, rows.length, rows[0].length).setValues(rows);\n}\n\nfunction writeDevicesSummarySheet(ss, devices) {\n  var dSumSheet = ss.getSheetByName(DEVICES_SUMMARY_SHEET) || ss.insertSheet(DEVICES_SUMMARY_SHEET);\n  dSumSheet.clearContents();\n  var dRows = [['Device ID', 'Device Label', 'User Name', 'User Mobile', 'Status', 'Last Seen', 'Updated At']];\n  (devices || []).forEach(function(d) {\n    dRows.push([\n      String(d.deviceId || d.id || ''),\n      String(d.deviceLabel || ''),\n      String(d.userName || ''),\n      String(d.userMobile || ''),\n      String(d.deviceStatus || 'active').toUpperCase(),\n      String(d.lastSeen || ''),\n      String(d.updatedAt || '')\n    ]);\n  });\n  if (dRows.length > 1) {\n    dSumSheet.getRange(2, 1, dRows.length - 1, 4).setNumberFormat('@');\n  }\n  dSumSheet.getRange(1, 1, dRows.length, dRows[0].length).setValues(dRows);\n}\n\nfunction jsonResponse(obj) {\n  return ContentService\n    .createTextOutput(JSON.stringify(obj))\n    .setMimeType(ContentService.MimeType.JSON);\n}\n"
 						})]
 					})]
 				})]
@@ -29404,7 +29971,7 @@ var StatementsView = ({ purchases = [], sales = [], costs = [], creditSales = []
 	});
 };
 // src/components/AuthGateScreen.tsx
-var AuthGateScreen = ({ users, devices, currentDeviceId, syncSettings, isSyncing, initialCloudCheckState, lockedNotice, onRetryCloudCheck, onSaveSyncUrlAndPull, onCreateInitialAdmin, onLoginSuccess, onBlockedByLock }) => {
+var AuthGateScreen = ({ users, devices, currentDeviceId, syncSettings, isSyncing, initialCloudCheckState, lockedNotice, globalLocked = false, globalLockReason = "", onRetryCloudCheck, onSaveSyncUrlAndPull, onCreateInitialAdmin, onLoginSuccess, onBlockedByLock }) => {
 	const [step, setStep] = (0, import_react.useState)("MOBILE");
 	const [mobileInput, setMobileInput] = (0, import_react.useState)("");
 	const [verifiedUser, setVerifiedUser] = (0, import_react.useState)(null);
@@ -29580,7 +30147,7 @@ var AuthGateScreen = ({ users, devices, currentDeviceId, syncSettings, isSyncing
 			name: cleanName,
 			mobile: cleanMobile,
 			password: adminPassword,
-			role: "ADMIN"
+			role: "OWNER"
 		}));
 	};
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
@@ -29617,11 +30184,21 @@ var AuthGateScreen = ({ users, devices, currentDeviceId, syncSettings, isSyncing
 						})
 					]
 				}),
+				globalLocked && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "rounded-xl border-2 border-rose-600 bg-rose-100 p-3.5 text-xs text-rose-900 flex items-start gap-2.5",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TriangleAlert, { className: "w-4 h-4 text-rose-700 shrink-0 mt-0.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "font-extrabold text-rose-950 uppercase tracking-wide",
+						children: "Global Kill-Switch Active"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "mt-0.5 leading-relaxed",
+						children: globalLockReason || "All sync and staff access are halted globally. Only the Owner can log in to lift the kill-switch."
+					})] })]
+				}),
 				lockedNotice && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "rounded-xl border border-rose-300 bg-rose-50 p-3.5 text-xs text-rose-800 flex items-start gap-2.5",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TriangleAlert, { className: "w-4 h-4 text-rose-600 shrink-0 mt-0.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 						className: "font-bold text-rose-900",
-						children: "Device Access Blocked"
+						children: "Device Access Notice"
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 						className: "mt-0.5 leading-relaxed",
 						children: lockedNotice
@@ -29695,9 +30272,9 @@ var AuthGateScreen = ({ users, devices, currentDeviceId, syncSettings, isSyncing
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
 										className: "text-xs text-slate-600 leading-relaxed",
 										children: [
-											"Enter your registered ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Mobile Number" }),
-											" first. Active team members stay logged in until Logout or Admin Lock."
+											"Enter your ",
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "allowlisted Mobile Number" }),
+											" first. Password/PIN is required on every open & reload (no auto-login). App locks instantly when hidden or unfocused."
 										]
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
@@ -29950,6 +30527,7 @@ var PurchaseSalesView = ({ mode, purchases, sales, creditSales = [], currentUser
 	const [pQtyStr, setPQtyStr] = (0, import_react.useState)("1");
 	const [pUnitPriceStr, setPUnitPriceStr] = (0, import_react.useState)("");
 	const [pBatchCode, setPBatchCode] = (0, import_react.useState)("");
+	const [pCodeManual, setPCodeManual] = (0, import_react.useState)(false);
 	const [pExpectedSellStr, setPExpectedSellStr] = (0, import_react.useState)("");
 	const [pTotalStr, setPTotalStr] = (0, import_react.useState)("");
 	const [pManualTotal, setPManualTotal] = (0, import_react.useState)(false);
@@ -30054,6 +30632,7 @@ var PurchaseSalesView = ({ mode, purchases, sales, creditSales = [], currentUser
 		setPQtyStr("1");
 		setPUnitPriceStr("");
 		setPBatchCode("");
+		setPCodeManual(false);
 		setPExpectedSellStr("");
 		setPTotalStr("");
 		setPManualTotal(false);
@@ -30067,7 +30646,8 @@ var PurchaseSalesView = ({ mode, purchases, sales, creditSales = [], currentUser
 		setPItems(p.items);
 		setPQtyStr(String(p.quantity));
 		setPUnitPriceStr(String(p.unitPrice));
-		setPBatchCode(p.batchCode || "");
+		setPBatchCode(p.batchCode || generateCostCode(p.unitPrice, p.date));
+		setPCodeManual(Boolean(p.batchCode));
 		setPExpectedSellStr(p.expectedSellPrice ? String(p.expectedSellPrice) : "");
 		setPTotalStr(String(p.totalAmount));
 		setPManualTotal(true);
@@ -30077,10 +30657,18 @@ var PurchaseSalesView = ({ mode, purchases, sales, creditSales = [], currentUser
 	const handleQtyOrPriceChange = (nextQtyStr, nextUnitStr) => {
 		setPQtyStr(nextQtyStr);
 		setPUnitPriceStr(nextUnitStr);
+		const u = Math.max(0, Number(nextUnitStr) || 0);
 		if (!pManualTotal) {
 			const q = Math.max(0, Number(nextQtyStr) || 0);
-			const u = Math.max(0, Number(nextUnitStr) || 0);
 			setPTotalStr(q > 0 && u > 0 ? String(Math.round(q * u)) : "");
+		}
+		if (!pCodeManual) setPBatchCode(u > 0 ? generateCostCode(u, pDate || getTodayISO()) : "");
+	};
+	const handlePurchaseDateChange = (nextDate) => {
+		setPDate(nextDate);
+		if (!pCodeManual) {
+			const u = Math.max(0, Number(pUnitPriceStr) || 0);
+			if (u > 0) setPBatchCode(generateCostCode(u, nextDate || getTodayISO()));
 		}
 	};
 	const handlePurchaseSubmit = (e) => {
@@ -30091,7 +30679,8 @@ var PurchaseSalesView = ({ mode, purchases, sales, creditSales = [], currentUser
 		const finalTotal = pManualTotal ? Math.max(0, Number(pTotalStr) || 0) : computedTotal;
 		const expectedSell = Math.max(0, Number(pExpectedSellStr) || 0);
 		const nowIso = (/* @__PURE__ */ new Date()).toISOString();
-		const finalCode = pBatchCode.trim() || generateBatchCode(pItems, purchases.length);
+		const autoCostCode = generateCostCode(unit, pDate || getTodayISO());
+		const finalCode = pBatchCode.trim() || autoCostCode || generateBatchCode(pItems, purchases.length);
 		const record = {
 			id: editingPurchase?.id || `PUR-${Date.now()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`,
 			date: pDate || getTodayISO(),
@@ -30399,27 +30988,31 @@ var PurchaseSalesView = ({ mode, purchases, sales, creditSales = [], currentUser
 						children: searchableStock.map(({ purchase: p, stock }) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "rounded-lg border border-slate-200 bg-slate-50 p-3 flex items-center justify-between gap-2",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "min-w-0 text-xs",
+								className: "min-w-0 text-xs space-y-0.5",
 								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
 										className: "text-slate-900 block truncate",
 										children: p.items
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-										className: "text-[11px] font-mono-num text-slate-600 block",
+										className: "text-[11px] font-mono-num text-indigo-900 block",
 										children: [
-											"Code: ",
-											p.batchCode || "—",
-											" · ",
-											formatDateDDMMYYYY(p.date)
+											"Expected: ",
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: p.expectedSellPrice ? formatINR(p.expectedSellPrice) : "—" }),
+											" · Cost Code: ",
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+												className: "text-slate-900",
+												children: p.batchCode || generateCostCode(p.unitPrice, p.date) || "—"
+											})
 										]
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-										className: "text-[11px] font-mono-num text-indigo-900 block",
+										className: "text-[11px] font-mono-num text-slate-600 block",
 										children: [
 											"Stock: ",
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: stock.remainingQty }),
-											p.expectedSellPrice ? ` · Expected: ${formatINR(p.expectedSellPrice)}` : ""
+											" · ",
+											formatDateDDMMYYYY(p.date)
 										]
 									})
 								]
@@ -30459,7 +31052,7 @@ var PurchaseSalesView = ({ mode, purchases, sales, creditSales = [], currentUser
 									type: "date",
 									required: true,
 									value: pDate,
-									onChange: (e) => setPDate(e.target.value),
+									onChange: (e) => handlePurchaseDateChange(e.target.value),
 									className: "w-full rounded-lg border border-slate-300 px-3 py-2 text-xs sm:text-sm font-mono-num focus:border-indigo-700 focus:outline-none"
 								})] }),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
@@ -30484,15 +31077,30 @@ var PurchaseSalesView = ({ mode, purchases, sales, creditSales = [], currentUser
 									placeholder: "Item name",
 									className: "w-full rounded-lg border border-slate-300 px-3 py-2 text-xs sm:text-sm focus:border-indigo-700 focus:outline-none"
 								})] }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-									className: "block text-xs font-semibold text-slate-700 mb-1",
-									children: "Batch / Item Code"
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center justify-between mb-1",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+										className: "block text-xs font-semibold text-slate-700",
+										children: "Cost Code (Auto)"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: () => {
+											const u = Math.max(0, Number(pUnitPriceStr) || 0);
+											setPCodeManual(false);
+											setPBatchCode(u > 0 ? generateCostCode(u, pDate || getTodayISO()) : "");
+										},
+										className: "text-[10px] font-bold text-indigo-800 hover:underline cursor-pointer",
+										children: "Auto"
+									})]
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 									type: "text",
 									value: pBatchCode,
-									onChange: (e) => setPBatchCode(e.target.value),
-									placeholder: "Auto-generated if blank",
-									className: "w-full rounded-lg border border-slate-300 px-3 py-2 text-xs sm:text-sm font-mono-num focus:border-indigo-700 focus:outline-none"
+									onChange: (e) => {
+										setPCodeManual(true);
+										setPBatchCode(e.target.value);
+									},
+									placeholder: "e.g. 03-027-7",
+									className: "w-full rounded-lg border border-indigo-200 bg-indigo-50/40 px-3 py-2 text-xs sm:text-sm font-mono-num font-bold text-indigo-950 focus:border-indigo-700 focus:outline-none"
 								})] }),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 									className: "block text-xs font-semibold text-slate-700 mb-1",
@@ -32062,7 +32670,11 @@ var CreditSalesView = ({ creditSales, repayments, purchases = [], currentUserNam
 	})] });
 };
 // src/components/AdminPanelView.tsx
-var AdminPanelView = ({ users, devices, currentUserId, currentDeviceId, queuedOfflineCount, isCloudConnected, onSaveUser, onToggleLockUser, onToggleBlockDevice, onDeleteUser, onOpenCloudSync, onOpenOwnerPin, pricingConfig, onSavePricingConfig }) => {
+var AdminPanelView = ({ users, devices, currentUserId, currentUserRole, currentDeviceId, queuedOfflineCount, isCloudConnected, globalSecurity, onSaveUser, onToggleLockUser, onToggleBlockDevice, onRevokeDevice, onToggleGlobalLock, onDeleteUser, onOpenCloudSync, onOpenOwnerPin, pricingConfig, onSavePricingConfig }) => {
+	const actorIsOwner = isOwnerRole(currentUserRole);
+	const canEditCloudAndPin = canEditSensitiveCloudSettings({ role: currentUserRole });
+	const [globalLockReasonInput, setGlobalLockReasonInput] = (0, import_react.useState)("Emergency lock — halting sync & access across all devices.");
+	const [pendingGlobalLock, setPendingGlobalLock] = (0, import_react.useState)(null);
 	const [editingUser, setEditingUser] = (0, import_react.useState)(null);
 	const [showForm, setShowForm] = (0, import_react.useState)(false);
 	const [name, setName] = (0, import_react.useState)("");
@@ -32124,7 +32736,8 @@ var AdminPanelView = ({ users, devices, currentUserId, currentDeviceId, queuedOf
 	const lockedCount = users.filter((u) => isUserAccountLocked(u)).length;
 	const activeDeviceCount = devices.filter((d) => d.deviceStatus !== "blocked").length;
 	const blockedDeviceCount = devices.filter((d) => d.deviceStatus === "blocked").length;
-	const activeAdminCount = users.filter((u) => !isUserAccountLocked(u) && (u.role === "ADMIN" || u.permissions.canAdminPanel)).length;
+	const activeAdminCount = users.filter((u) => !isUserAccountLocked(u) && (isOwnerRole(u.role) || u.role === "CO_ADMIN" || u.permissions.canAdminPanel)).length;
+	const revokedIdSet = new Set(globalSecurity?.revokedDeviceIds || []);
 	const userMobileSet = new Set(users.map((u) => normalizeMobile(u.mobile)));
 	const userIdSet = new Set(users.map((u) => u.id));
 	const unassignedDevices = devices.filter((d) => (!d.userId || !userIdSet.has(d.userId)) && (!d.userMobile || !userMobileSet.has(normalizeMobile(d.userMobile))));
@@ -32139,6 +32752,7 @@ var AdminPanelView = ({ users, devices, currentUserId, currentDeviceId, queuedOf
 		setShowForm(true);
 	};
 	const openEditForm = (u) => {
+		if (!canModifyTargetUser({ role: currentUserRole }, u)) return;
 		setEditingUser(u);
 		setName(u.name);
 		setMobile(u.mobile);
@@ -32149,6 +32763,7 @@ var AdminPanelView = ({ users, devices, currentUserId, currentDeviceId, queuedOf
 		setShowForm(true);
 	};
 	const handleRoleChange = (nextRole) => {
+		if (!actorIsOwner && isOwnerRole(nextRole)) return;
 		setRole(nextRole);
 		setPermissions(getDefaultPermissionsForRole(nextRole));
 	};
@@ -32236,26 +32851,79 @@ var AdminPanelView = ({ users, devices, currentUserId, currentDeviceId, queuedOf
 						children: "Add staff collectors, managers, or viewers, control module permissions, and remotely lock devices."
 					})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "flex flex-wrap items-center gap-2",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-								type: "button",
-								onClick: onOpenOwnerPin,
-								className: "inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(KeyRound, { className: "w-3.5 h-3.5 text-amber-600" }), "Owner PIN"]
+						children: [canEditCloudAndPin ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: onOpenOwnerPin,
+							className: "inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(KeyRound, { className: "w-3.5 h-3.5 text-amber-600" }), "Owner PIN"]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: onOpenCloudSync,
+							className: "inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-semibold text-indigo-950 hover:bg-indigo-100 cursor-pointer",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Cloud, { className: "w-3.5 h-3.5 text-indigo-700" }), isCloudConnected ? "Cloud Sync Settings" : "Connect Google Sheet"]
+						})] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+							className: "inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-100 px-3 py-2 text-[11px] font-bold text-slate-600",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, { className: "w-3 h-3" }), "PIN & Cloud URL: Owner Only"]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: openAddForm,
+							className: "inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-3.5 py-2 text-xs font-bold text-indigo-950 hover:bg-amber-400 cursor-pointer",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(UserPlus, { className: "w-3.5 h-3.5" }), "Add Collector / User"]
+						})]
+					})]
+				}),
+				onToggleGlobalLock && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: `rounded-xl border-2 p-4 space-y-3 ${globalSecurity.globalLocked ? "border-rose-600 bg-rose-50" : "border-rose-200 bg-white"}`,
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex flex-wrap items-start justify-between gap-3",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h3", {
+								className: "text-sm font-extrabold text-rose-900 flex items-center gap-2",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldBan, { className: "w-4 h-4 text-rose-700" }),
+									"Global Kill-Switch & Remote Lock",
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: `rounded px-2 py-0.5 text-[10px] font-extrabold uppercase ${globalSecurity.globalLocked ? "bg-rose-700 text-white" : "bg-emerald-100 text-emerald-900"}`,
+										children: globalSecurity.globalLocked ? "LOCKED GLOBALLY" : "NORMAL"
+									})
+								]
 							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-								type: "button",
-								onClick: onOpenCloudSync,
-								className: "inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-semibold text-indigo-950 hover:bg-indigo-100 cursor-pointer",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Cloud, { className: "w-3.5 h-3.5 text-indigo-700" }), isCloudConnected ? "Cloud Sync Settings" : "Connect Google Sheet"]
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "text-xs text-slate-600 mt-1",
+								children: "If the Owner's phone is lost or compromised, either Owner or Co-Admin can halt all cloud sync and staff access immediately. Only the Owner can lift the kill-switch."
 							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-								type: "button",
-								onClick: openAddForm,
-								className: "inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-3.5 py-2 text-xs font-bold text-indigo-950 hover:bg-amber-400 cursor-pointer",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(UserPlus, { className: "w-3.5 h-3.5" }), "Add Collector / User"]
+							globalSecurity.globalLocked && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+								className: "text-[11px] font-semibold text-rose-800 mt-1",
+								children: [
+									"Active: ",
+									globalSecurity.reason || "Global Kill-Switch enabled",
+									globalSecurity.lockedBy ? ` · By ${globalSecurity.lockedBy}` : "",
+									globalSecurity.lockedAt ? ` · ${formatExactDateTime(new Date(globalSecurity.lockedAt))}` : ""
+								]
 							})
-						]
+						] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "flex flex-wrap items-center gap-2",
+							children: !globalSecurity.globalLocked ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => setPendingGlobalLock(true),
+								className: "inline-flex items-center gap-1.5 rounded-lg bg-rose-700 px-3.5 py-2 text-xs font-extrabold text-white hover:bg-rose-800 cursor-pointer",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldBan, { className: "w-3.5 h-3.5" }), "Activate Global Lock"]
+							}) : actorIsOwner ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => setPendingGlobalLock(false),
+								className: "inline-flex items-center gap-1.5 rounded-lg bg-indigo-950 px-3.5 py-2 text-xs font-extrabold text-amber-300 hover:bg-indigo-900 cursor-pointer",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LockOpen, { className: "w-3.5 h-3.5" }), "Lift Global Lock (Owner)"]
+							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "text-[11px] font-bold text-rose-800 bg-rose-100 border border-rose-300 rounded-lg px-3 py-1.5",
+								children: "Owner Only to Unlock"
+							})
+						})]
+					}), !globalSecurity.globalLocked && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+						type: "text",
+						value: globalLockReasonInput,
+						onChange: (e) => setGlobalLockReasonInput(e.target.value),
+						placeholder: "Reason shown on locked devices (optional)",
+						className: "w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-rose-600 focus:outline-none"
 					})]
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -32440,7 +33108,7 @@ var AdminPanelView = ({ users, devices, currentUserId, currentDeviceId, queuedOf
 									children: [
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
 											value: "COLLECTOR",
-											children: "Staff"
+											children: "Staff (Collector)"
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
 											value: "MANAGER",
@@ -32451,8 +33119,16 @@ var AdminPanelView = ({ users, devices, currentUserId, currentDeviceId, queuedOf
 											children: "Viewer"
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+											value: "CO_ADMIN",
+											children: "Co-Admin"
+										}),
+										actorIsOwner && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+											value: "OWNER",
+											children: "Owner (Full Control)"
+										}),
+										actorIsOwner && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
 											value: "ADMIN",
-											children: "Admin"
+											children: "Admin (Owner-Level)"
 										})
 									]
 								})] })
@@ -32561,7 +33237,9 @@ var AdminPanelView = ({ users, devices, currentUserId, currentDeviceId, queuedOf
 							const isLocked = isUserAccountLocked(u);
 							const isPasswordVisible = Boolean(revealedPasswordIds[u.id]);
 							const isCopied = copiedUserId === u.id;
-							const isLastAdmin = !isLocked && (u.role === "ADMIN" || u.permissions.canAdminPanel) && activeAdminCount <= 1;
+							const isLastAdmin = !isLocked && (isOwnerRole(u.role) || u.role === "CO_ADMIN" || u.permissions.canAdminPanel) && activeAdminCount <= 1;
+							const targetIsOwner = isOwnerRole(u.role);
+							const canModifyThisUser = canModifyTargetUser({ role: currentUserRole }, u);
 							const permLabels = [
 								u.permissions.canManageLoans ? "Collect" : null,
 								u.permissions.canPurchaseSales ? "Purchase/Sales" : null,
@@ -32593,12 +33271,16 @@ var AdminPanelView = ({ users, devices, currentUserId, currentDeviceId, queuedOf
 														children: u.mobile
 													}),
 													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-														className: "text-xs font-semibold text-amber-800",
+														className: `text-xs font-extrabold ${targetIsOwner ? "text-indigo-900" : "text-amber-800"}`,
 														children: u.role
 													}),
 													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 														className: `text-xs font-bold ${isLocked ? "text-rose-700" : "text-indigo-800"}`,
 														children: isLocked ? "LOCKED" : "ACTIVE"
+													}),
+													!canModifyThisUser && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+														className: "inline-flex items-center gap-1 rounded bg-indigo-100 px-2 py-0.5 text-[10px] font-bold text-indigo-950",
+														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, { className: "w-2.5 h-2.5" }), "Owner Protected"]
 													})
 												]
 											}),
@@ -32612,7 +33294,7 @@ var AdminPanelView = ({ users, devices, currentUserId, currentDeviceId, queuedOf
 													formatExactDateTime(new Date(u.updatedAt || u.createdAt))
 												]
 											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											canModifyThisUser && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 												className: "flex flex-wrap items-center gap-2 pt-1 text-xs",
 												children: [
 													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
@@ -32640,12 +33322,12 @@ var AdminPanelView = ({ users, devices, currentUserId, currentDeviceId, queuedOf
 										]
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 										className: "flex flex-wrap items-center gap-2 shrink-0",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										children: [canModifyThisUser && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 											type: "button",
 											onClick: () => openEditForm(u),
 											className: "inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer",
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PenLine, { className: "w-3.5 h-3.5" }), "Edit"]
-										}), !isSelf && !isLastAdmin && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										}), canModifyThisUser && !isSelf && !isLastAdmin && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 											type: "button",
 											onClick: () => setLockTargetUser(u),
 											className: `inline-flex items-center gap-1 rounded-lg px-3 py-2 text-xs font-bold cursor-pointer ${isLocked ? "bg-indigo-950 text-amber-300 hover:bg-indigo-900" : "border border-rose-300 bg-rose-50 text-rose-700 hover:bg-rose-100"}`,
@@ -32661,7 +33343,7 @@ var AdminPanelView = ({ users, devices, currentUserId, currentDeviceId, queuedOf
 									className: "rounded-lg border border-slate-200 bg-slate-50/80 divide-y divide-slate-200/70",
 									children: userDevices.map((dev) => {
 										const isThisDevice = dev.deviceId === currentDeviceId;
-										const isBlocked = dev.deviceStatus === "blocked";
+										const isBlocked = dev.deviceStatus === "blocked" || revokedIdSet.has(dev.deviceId);
 										const lastSeenDate = dev.lastSeen ? new Date(dev.lastSeen) : null;
 										const lastSeenText = lastSeenDate && !Number.isNaN(lastSeenDate.getTime()) ? formatExactDateTime(lastSeenDate) : "—";
 										return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -32683,7 +33365,7 @@ var AdminPanelView = ({ users, devices, currentUserId, currentDeviceId, queuedOf
 															}),
 															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 																className: `text-[10px] font-bold ${isBlocked ? "text-rose-700" : "text-indigo-700"}`,
-																children: isBlocked ? "BLOCKED" : "ACTIVE"
+																children: isBlocked ? "REVOKED" : "ACTIVE"
 															})
 														]
 													}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
@@ -32696,11 +33378,11 @@ var AdminPanelView = ({ users, devices, currentUserId, currentDeviceId, queuedOf
 														]
 													})]
 												})]
-											}), !isThisDevice && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											}), !isThisDevice && canModifyThisUser && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 												type: "button",
 												onClick: () => setBlockTargetDevice(dev),
 												className: `inline-flex items-center justify-center gap-1 rounded-md px-2.5 py-1.5 text-[11px] font-bold shrink-0 cursor-pointer ${isBlocked ? "bg-indigo-950 text-amber-300 hover:bg-indigo-900" : "border border-rose-300 bg-white text-rose-700 hover:bg-rose-50"}`,
-												children: isBlocked ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LockOpen, { className: "w-3 h-3" }), "Unblock Device"] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldBan, { className: "w-3 h-3" }), "Block Device"] })
+												children: isBlocked ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LockOpen, { className: "w-3 h-3" }), "Restore Device"] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldBan, { className: "w-3 h-3" }), "Revoke Device"] })
 											})]
 										}, dev.deviceId);
 									})
@@ -32845,8 +33527,25 @@ var AdminPanelView = ({ users, devices, currentUserId, currentDeviceId, queuedOf
 			cancelLabel: "Cancel",
 			onCancel: () => setBlockTargetDevice(null),
 			onConfirm: () => {
-				if (blockTargetDevice) onToggleBlockDevice(blockTargetDevice);
+				if (blockTargetDevice) {
+					const isRevoked = blockTargetDevice.deviceStatus === "blocked" || revokedIdSet.has(blockTargetDevice.deviceId);
+					if (onRevokeDevice) onRevokeDevice(blockTargetDevice, !isRevoked);
+					else onToggleBlockDevice(blockTargetDevice);
+				}
 				setBlockTargetDevice(null);
+			}
+		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ConfirmActionModal, {
+			isOpen: pendingGlobalLock !== null,
+			variant: pendingGlobalLock ? "delete" : "confirm",
+			title: pendingGlobalLock ? "Activate Global Kill-Switch" : "Lift Global Kill-Switch",
+			message: pendingGlobalLock ? "Immediately halt cloud sync and block staff devices globally? Only the Owner can lift this lock afterwards." : "Restore normal cloud sync and access for all authorized devices?",
+			confirmLabel: pendingGlobalLock ? "Lock Globally" : "Unlock",
+			cancelLabel: "Cancel",
+			onCancel: () => setPendingGlobalLock(null),
+			onConfirm: () => {
+				if (pendingGlobalLock !== null && onToggleGlobalLock) onToggleGlobalLock(pendingGlobalLock, pendingGlobalLock ? globalLockReasonInput.trim() || "Emergency Global Kill-Switch activated." : "");
+				setPendingGlobalLock(null);
 			}
 		})
 	] });
@@ -32898,6 +33597,11 @@ function countQueuedItems(q) {
 	return q.dirtyCustomerIds.length + q.deletedCustomerIds.length + q.dirtyPurchaseIds.length + q.deletedPurchaseIds.length + q.dirtySaleIds.length + q.deletedSaleIds.length + (q.dirtyCostIds?.length || 0) + (q.deletedCostIds?.length || 0) + (q.dirtyCreditSaleIds?.length || 0) + (q.deletedCreditSaleIds?.length || 0) + (q.dirtyCreditRepaymentIds?.length || 0) + (q.deletedCreditRepaymentIds?.length || 0) + q.dirtyUserIds.length + q.deletedUserIds.length + q.dirtyDeviceIds.length + q.deletedDeviceIds.length;
 }
 function App() {
+	(0, import_react.useState)(() => {
+		const initialCfg = loadPersistedSyncSettings();
+		runOneTimeAutoClearMigration(Boolean(initialCfg.webAppUrl.trim()));
+		return true;
+	});
 	const [currentDeviceId] = (0, import_react.useState)(getOrCreateDeviceId);
 	const [customers, setCustomers] = (0, import_react.useState)(loadCachedCustomers);
 	const [purchases, setPurchases] = (0, import_react.useState)(loadCachedPurchases);
@@ -32909,6 +33613,7 @@ function App() {
 	const [staffUsers, setStaffUsers] = (0, import_react.useState)(loadCachedUsers);
 	const [devices, setDevices] = (0, import_react.useState)(loadCachedDevices);
 	const [dirtyQueue, setDirtyQueue] = (0, import_react.useState)(loadDirtyQueue);
+	const [globalSecurity, setGlobalSecurity] = (0, import_react.useState)(loadGlobalSecurityState);
 	const [activeSession, setActiveSession] = (0, import_react.useState)(loadActiveSession);
 	const [lockedNotice, setLockedNotice] = (0, import_react.useState)(readLockedNotice);
 	const [syncSettings, setSyncSettings] = (0, import_react.useState)(loadPersistedSyncSettings);
@@ -32919,10 +33624,7 @@ function App() {
 		return "CHECKING";
 	});
 	const [ownerPin, setOwnerPin] = (0, import_react.useState)(loadCachedOwnerPin);
-	const [isOwnerUnlocked, setIsOwnerUnlocked] = (0, import_react.useState)(() => {
-		const s = loadActiveSession();
-		return Boolean(s?.permissions?.canMarginSheet);
-	});
+	const [isOwnerUnlocked, setIsOwnerUnlocked] = (0, import_react.useState)(false);
 	const [pendingMarginOpen, setPendingMarginOpen] = (0, import_react.useState)(false);
 	const [activeSection, setActiveSection] = (0, import_react.useState)("DASHBOARD");
 	const [isDrawerOpen, setIsDrawerOpen] = (0, import_react.useState)(false);
@@ -32986,8 +33688,9 @@ function App() {
 	const canCredit = canAccessModule(effectiveUser, "credit");
 	const canStatements = canAccessModule(effectiveUser, "statements");
 	const canMarginSheet = Boolean(effectivePermissions?.canMarginSheet);
-	const canAdminPanel = Boolean(effectivePermissions?.canAdminPanel);
-	const isAdmin = Boolean(activeSession?.role === "ADMIN" || canAdminPanel);
+	const canAdminPanel = Boolean(isOwnerRole(effectiveUser?.role) || effectiveUser?.role === "CO_ADMIN" || effectivePermissions?.canAdminPanel);
+	const isAdmin = Boolean(isOwnerRole(activeSession?.role) || canAdminPanel);
+	const canEditCloudAndPin = canEditSensitiveCloudSettings(activeSession);
 	const effectiveOwnerUnlocked = Boolean(canMarginSheet && isOwnerUnlocked);
 	const showToast = (0, import_react.useCallback)((msg) => {
 		setToastMsg(msg);
@@ -33052,11 +33755,60 @@ function App() {
 		setOwnerPin(pin);
 		saveCachedOwnerPin(pin);
 	}, []);
+	const setAndPersistGlobalSecurity = (0, import_react.useCallback)((next) => {
+		setGlobalSecurity(next);
+		saveGlobalSecurityState(next);
+	}, []);
 	const setAndPersistSession = (0, import_react.useCallback)((next) => {
 		sessionRef.current = next;
 		setActiveSession(next);
 		saveActiveSession(next);
 	}, []);
+	/**
+	* Instant Auto-Lock: immediately clears active session from memory, closes sensitive
+	* modals/prints, and hides all business data. Re-entering requires Password/PIN again.
+	*/
+	const lockAppNow = (0, import_react.useCallback)(() => {
+		if (!sessionRef.current) return;
+		sessionRef.current = null;
+		saveActiveSession(null);
+		setActiveSession(null);
+		setIsOwnerUnlocked(false);
+		setPendingMarginOpen(false);
+		setSelectedCustomerId(null);
+		setCollectingPayment(null);
+		setRecordPaymentCustomer(null);
+		setIsRegOpen(false);
+		setIsMarginSheetOpen(false);
+		setIsCloudModalOpen(false);
+		setIsOwnerPinModalOpen(false);
+		setIsDrawerOpen(false);
+		setPrintDocType(null);
+		setPrintCustomer(null);
+		setPrintReceiptInstIndex(null);
+		setPrintPeriodData(null);
+		setDueModalMode(null);
+		setActiveSection("DASHBOARD");
+	}, []);
+	(0, import_react.useEffect)(() => {
+		const handleVisibility = () => {
+			if (document.hidden || document.visibilityState === "hidden") lockAppNow();
+		};
+		const handlePageHide = () => {
+			lockAppNow();
+		};
+		const handleWindowBlur = () => {
+			lockAppNow();
+		};
+		document.addEventListener("visibilitychange", handleVisibility);
+		window.addEventListener("pagehide", handlePageHide);
+		window.addEventListener("blur", handleWindowBlur);
+		return () => {
+			document.removeEventListener("visibilitychange", handleVisibility);
+			window.removeEventListener("pagehide", handlePageHide);
+			window.removeEventListener("blur", handleWindowBlur);
+		};
+	}, [lockAppNow]);
 	const triggerDeviceLockWipe = (0, import_react.useCallback)((reason) => {
 		isAccessRevokedRef.current = true;
 		wipeDeviceBusinessDataOnLock(reason);
@@ -33165,6 +33917,84 @@ function App() {
 		const persisted = persistSyncSettings(next, { explicitDisconnect });
 		setSyncSettings(persisted);
 	}, []);
+	/**
+	* Executes one-time strict-scope cloud wipe for WIPE_PSC_2027_01_02.
+	* Works on BOTH old and new Google Apps Script deployments:
+	* - Sends explicit deletedPurchaseIds / deletedSaleIds / deletedCreditSaleIds / deletedCostIds.
+	* - NEVER touches Customers, Users, Devices, CreditRepayments, PricingConfig, PIN, or Web App URL.
+	* - Sets done_WIPE_PSC_2027_01_02_cloud = 'true' ONLY once the cloud confirms all 4 collections are empty.
+	*/
+	const executeCloudWipeIfPending = (0, import_react.useCallback)(async (cfg, pulledRes) => {
+		if (!cfg.webAppUrl.trim() || isMigrationCloudConfirmed()) return false;
+		const pulledPurchases = Array.isArray(pulledRes.purchases) ? pulledRes.purchases : [];
+		const pulledSales = Array.isArray(pulledRes.sales) ? pulledRes.sales : [];
+		const pulledCreditSales = Array.isArray(pulledRes.creditSales) ? pulledRes.creditSales : [];
+		const pulledCosts = Array.isArray(pulledRes.costs) ? pulledRes.costs : [];
+		const collected = mergeAndSavePendingWipeIds({
+			purchaseIds: [...pulledPurchases.map((p) => p?.id || ""), ...purchasesRef.current.map((p) => p?.id || "")],
+			saleIds: [...pulledSales.map((s) => s?.id || ""), ...salesRef.current.map((s) => s?.id || "")],
+			creditSaleIds: [...pulledCreditSales.map((cs) => cs?.id || ""), ...creditSalesRef.current.map((cs) => cs?.id || "")],
+			costIds: [...pulledCosts.map((c) => c?.id || ""), ...costsRef.current.map((c) => c?.id || "")]
+		});
+		setAndPersistPurchases([]);
+		setAndPersistSales([]);
+		setAndPersistCreditSales([]);
+		setAndPersistCosts([]);
+		updateDirtyQueue((prev) => ({
+			...prev,
+			dirtyPurchaseIds: [],
+			deletedPurchaseIds: [],
+			dirtySaleIds: [],
+			deletedSaleIds: [],
+			dirtyCreditSaleIds: [],
+			deletedCreditSaleIds: [],
+			dirtyCostIds: [],
+			deletedCostIds: []
+		}));
+		const serverFlagDone = Boolean(pulledRes.migrationFlags?.done_WIPE_PSC_2027_01_02);
+		const allServerEmpty = pulledPurchases.length === 0 && pulledSales.length === 0 && pulledCreditSales.length === 0 && pulledCosts.length === 0;
+		if (serverFlagDone && allServerEmpty) {
+			markMigrationFullyDone();
+			return true;
+		}
+		const nothingToDelete = collected.purchaseIds.length === 0 && collected.saleIds.length === 0 && collected.creditSaleIds.length === 0 && collected.costIds.length === 0;
+		if (allServerEmpty && nothingToDelete) {
+			markMigrationFullyDone();
+			return true;
+		}
+		if (!navigator.onLine) return true;
+		const wipeRes = await pushCustomersToCloud(cfg, [], String(pulledRes.ownerPin ?? "").trim() || ownerPinRef.current, [], {
+			purchases: [],
+			sales: [],
+			creditSales: [],
+			costs: [],
+			deletedPurchaseIds: collected.purchaseIds,
+			deletedSaleIds: collected.saleIds,
+			deletedCreditSaleIds: collected.creditSaleIds,
+			deletedCostIds: collected.costIds,
+			actorDeviceId: currentDeviceId,
+			actorMobile: sessionRef.current?.mobile || ""
+		});
+		if (wipeRes.ok) {
+			const remP = Array.isArray(wipeRes.purchases) ? wipeRes.purchases.length : 0;
+			const remS = Array.isArray(wipeRes.sales) ? wipeRes.sales.length : 0;
+			const remCS = Array.isArray(wipeRes.creditSales) ? wipeRes.creditSales.length : 0;
+			const remC = Array.isArray(wipeRes.costs) ? wipeRes.costs.length : 0;
+			if (remP === 0 && remS === 0 && remCS === 0 && remC === 0) {
+				markMigrationFullyDone();
+				showToast("এককালীন ক্লিনআপ সম্পন্ন: Purchases, Sales ও Costs মুছে ফেলা হয়েছে (Customers ও Admin অক্ষত)।");
+			}
+		}
+		return true;
+	}, [
+		currentDeviceId,
+		setAndPersistPurchases,
+		setAndPersistSales,
+		setAndPersistCreditSales,
+		setAndPersistCosts,
+		updateDirtyQueue,
+		showToast
+	]);
 	const performFullCloudSync = (0, import_react.useCallback)(async (settingsOverride, options = {}) => {
 		const { silent = false, forcePushAll = false } = options;
 		const cfg = settingsOverride || syncSettings;
@@ -33201,20 +34031,23 @@ function App() {
 		const shouldSendHeartbeat = Boolean(heartbeat) && Date.now() - lastHeartbeatTsRef.current >= HEARTBEAT_MIN_INTERVAL_MS;
 		const shouldPush = hasDirtyChanges || forcePushAll && (custSnap.length > 0 || purchSnap.length > 0 || salesSnap.length > 0 || costsSnap.length > 0 || creditSalesSnap.length > 0 || creditRepaySnap.length > 0 || usersSnap.length > 0 || devicesSnap.length > 0);
 		try {
+			const cloudWipePending = !isMigrationCloudConfirmed();
 			if (shouldPush) {
 				const postRes = await pushCustomersToCloud(cfg, custSnap, ownerPinRef.current, queueSnap.deletedCustomerIds, {
-					purchases: purchSnap,
-					sales: salesSnap,
-					costs: costsSnap,
-					creditSales: creditSalesSnap,
+					...cloudWipePending ? {} : {
+						purchases: purchSnap,
+						sales: salesSnap,
+						costs: costsSnap,
+						creditSales: creditSalesSnap,
+						deletedPurchaseIds: queueSnap.deletedPurchaseIds,
+						deletedSaleIds: queueSnap.deletedSaleIds,
+						deletedCostIds: queueSnap.deletedCostIds || [],
+						deletedCreditSaleIds: queueSnap.deletedCreditSaleIds || []
+					},
 					creditRepayments: creditRepaySnap,
 					pricingConfig: pricingConfigRef.current,
 					users: usersSnap,
 					devices: devicesSnap,
-					deletedPurchaseIds: queueSnap.deletedPurchaseIds,
-					deletedSaleIds: queueSnap.deletedSaleIds,
-					deletedCostIds: queueSnap.deletedCostIds || [],
-					deletedCreditSaleIds: queueSnap.deletedCreditSaleIds || [],
 					deletedCreditRepaymentIds: queueSnap.deletedCreditRepaymentIds || [],
 					deletedUserIds: queueSnap.deletedUserIds,
 					deletedDeviceIds: queueSnap.deletedDeviceIds,
@@ -33263,29 +34096,45 @@ function App() {
 				deviceId: currentDeviceId,
 				userMobile: activeSess?.mobile || ""
 			});
+			if (getRes.globalLocked !== void 0 || Array.isArray(getRes.revokedDeviceIds)) setAndPersistGlobalSecurity({
+				globalLocked: Boolean(getRes.globalLocked),
+				reason: getRes.globalLockInfo?.reason || "",
+				lockedBy: getRes.globalLockInfo?.lockedBy || "",
+				lockedAt: getRes.globalLockInfo?.lockedAt || "",
+				revokedDeviceIds: Array.isArray(getRes.revokedDeviceIds) ? getRes.revokedDeviceIds : [],
+				migrationDone: getRes.migrationFlags || {}
+			});
 			if (getRes.accessDenied) {
-				triggerDeviceLockWipe(getRes.deniedReason || `Access blocked on this device (${currentDeviceId}). Local data wiped.`);
-				return "Access denied";
+				if (getRes.globalLocked && isOwnerRole(activeSess?.role)) {} else {
+					triggerDeviceLockWipe(getRes.deniedReason || `Access blocked on this device (${currentDeviceId}). Local data wiped.`);
+					return "Access denied";
+				}
 			}
 			if (getRes.ok && Array.isArray(getRes.customers)) {
 				const curQueue = dirtyQueueRef.current;
 				const mergedDevices = Array.isArray(getRes.devices) ? mergeDevicesById(devicesRef.current, getRes.devices, new Set(curQueue.dirtyDeviceIds), new Set(curQueue.deletedDeviceIds)) : devicesRef.current;
 				const mergedUsers = Array.isArray(getRes.users) ? mergeUsersById(usersRef.current, getRes.users, new Set(curQueue.dirtyUserIds), new Set(curQueue.deletedUserIds)) : usersRef.current;
+				if (Array.isArray(getRes.revokedDeviceIds) && getRes.revokedDeviceIds.includes(currentDeviceId)) {
+					triggerDeviceLockWipe(`This device (${currentDeviceId}) has been revoked by Admin. Local business data wiped.`);
+					return "Access denied";
+				}
 				if (!enforceSessionLockStatus(mergedUsers, mergedDevices)) return "Access denied";
 				if (Array.isArray(getRes.devices)) setAndPersistDevices(mergedDevices);
 				if (Array.isArray(getRes.users)) setAndPersistUsers(mergedUsers);
 				const mergedCustomers = mergeCustomersById(customersRef.current, getRes.customers, new Set(curQueue.dirtyCustomerIds), new Set(curQueue.deletedCustomerIds));
 				setAndPersistCustomers(mergedCustomers);
-				if (Array.isArray(getRes.purchases)) {
-					const mergedPurchases = mergeEntitiesById(purchasesRef.current, getRes.purchases, new Set(curQueue.dirtyPurchaseIds), new Set(curQueue.deletedPurchaseIds));
-					setAndPersistPurchases(mergedPurchases);
+				if (!await executeCloudWipeIfPending(cfg, getRes)) {
+					if (Array.isArray(getRes.purchases)) {
+						const mergedPurchases = mergeEntitiesById(purchasesRef.current, getRes.purchases, new Set(curQueue.dirtyPurchaseIds), new Set(curQueue.deletedPurchaseIds));
+						setAndPersistPurchases(mergedPurchases);
+					}
+					if (Array.isArray(getRes.sales)) {
+						const mergedSales = mergeEntitiesById(salesRef.current, getRes.sales, new Set(curQueue.dirtySaleIds), new Set(curQueue.deletedSaleIds));
+						setAndPersistSales(mergedSales);
+					}
+					if (Array.isArray(getRes.costs)) setAndPersistCosts(mergeEntitiesById(costsRef.current, getRes.costs, new Set(curQueue.dirtyCostIds || []), new Set(curQueue.deletedCostIds || [])));
+					if (Array.isArray(getRes.creditSales)) setAndPersistCreditSales(mergeEntitiesById(creditSalesRef.current, getRes.creditSales, new Set(curQueue.dirtyCreditSaleIds || []), new Set(curQueue.deletedCreditSaleIds || [])));
 				}
-				if (Array.isArray(getRes.sales)) {
-					const mergedSales = mergeEntitiesById(salesRef.current, getRes.sales, new Set(curQueue.dirtySaleIds), new Set(curQueue.deletedSaleIds));
-					setAndPersistSales(mergedSales);
-				}
-				if (Array.isArray(getRes.costs)) setAndPersistCosts(mergeEntitiesById(costsRef.current, getRes.costs, new Set(curQueue.dirtyCostIds || []), new Set(curQueue.deletedCostIds || [])));
-				if (Array.isArray(getRes.creditSales)) setAndPersistCreditSales(mergeEntitiesById(creditSalesRef.current, getRes.creditSales, new Set(curQueue.dirtyCreditSaleIds || []), new Set(curQueue.deletedCreditSaleIds || [])));
 				if (Array.isArray(getRes.creditRepayments)) setAndPersistCreditRepayments(mergeEntitiesById(creditRepaymentsRef.current, getRes.creditRepayments, new Set(curQueue.dirtyCreditRepaymentIds || []), new Set(curQueue.deletedCreditRepaymentIds || [])));
 				if (getRes.pricingConfig && typeof getRes.pricingConfig === "object") {
 					const curTs = Date.parse(pricingConfigRef.current.updatedAt || "") || 0;
@@ -33329,6 +34178,8 @@ function App() {
 		setAndPersistPricingConfig,
 		setAndPersistUsers,
 		setAndPersistDevices,
+		setAndPersistGlobalSecurity,
+		executeCloudWipeIfPending,
 		enforceSessionLockStatus,
 		buildCurrentDeviceHeartbeat,
 		triggerDeviceLockWipe,
@@ -33365,11 +34216,19 @@ function App() {
 				deviceId: currentDeviceId,
 				userMobile: sessionRef.current?.mobile || ""
 			});
+			if (res.globalLocked !== void 0 || Array.isArray(res.revokedDeviceIds)) setAndPersistGlobalSecurity({
+				globalLocked: Boolean(res.globalLocked),
+				reason: res.globalLockInfo?.reason || "",
+				lockedBy: res.globalLockInfo?.lockedBy || "",
+				lockedAt: res.globalLockInfo?.lockedAt || "",
+				revokedDeviceIds: Array.isArray(res.revokedDeviceIds) ? res.revokedDeviceIds : [],
+				migrationDone: res.migrationFlags || {}
+			});
 			if (res.accessDenied) {
 				setInitialCloudCheckState("CONFIRMED_LOADED");
 				if (Array.isArray(res.users)) setAndPersistUsers(res.users);
 				if (Array.isArray(res.devices)) setAndPersistDevices(res.devices);
-				triggerDeviceLockWipe(res.deniedReason || `Account or device access blocked by Admin (${currentDeviceId}).`);
+				if (!res.globalLocked) triggerDeviceLockWipe(res.deniedReason || `Account or device access blocked by Admin (${currentDeviceId}).`);
 				return;
 			}
 			if (res.ok) {
@@ -33378,10 +34237,12 @@ function App() {
 				setAndPersistDevices(mergedDevices);
 				setAndPersistUsers(mergedUsers);
 				if (Array.isArray(res.customers)) setAndPersistCustomers(mergeCustomersById(customersRef.current, res.customers));
-				if (Array.isArray(res.purchases)) setAndPersistPurchases(mergeEntitiesById(purchasesRef.current, res.purchases));
-				if (Array.isArray(res.sales)) setAndPersistSales(mergeEntitiesById(salesRef.current, res.sales));
-				if (Array.isArray(res.costs)) setAndPersistCosts(mergeEntitiesById(costsRef.current, res.costs));
-				if (Array.isArray(res.creditSales)) setAndPersistCreditSales(mergeEntitiesById(creditSalesRef.current, res.creditSales));
+				if (!await executeCloudWipeIfPending(cfg, res)) {
+					if (Array.isArray(res.purchases)) setAndPersistPurchases(mergeEntitiesById(purchasesRef.current, res.purchases));
+					if (Array.isArray(res.sales)) setAndPersistSales(mergeEntitiesById(salesRef.current, res.sales));
+					if (Array.isArray(res.costs)) setAndPersistCosts(mergeEntitiesById(costsRef.current, res.costs));
+					if (Array.isArray(res.creditSales)) setAndPersistCreditSales(mergeEntitiesById(creditSalesRef.current, res.creditSales));
+				}
 				if (Array.isArray(res.creditRepayments)) setAndPersistCreditRepayments(mergeEntitiesById(creditRepaymentsRef.current, res.creditRepayments));
 				if (res.pricingConfig && typeof res.pricingConfig === "object") setAndPersistPricingConfig(res.pricingConfig);
 				const pulledPin = String(res.ownerPin ?? "").trim();
@@ -33405,6 +34266,8 @@ function App() {
 		setAndPersistCreditRepayments,
 		setAndPersistPricingConfig,
 		setAndPersistPin,
+		setAndPersistGlobalSecurity,
+		executeCloudWipeIfPending,
 		enforceSessionLockStatus,
 		triggerDeviceLockWipe
 	]);
@@ -33603,10 +34466,19 @@ function App() {
 				deviceId: currentDeviceId,
 				userMobile: checkMobile || ""
 			});
+			if (res.globalLocked !== void 0 || Array.isArray(res.revokedDeviceIds)) setAndPersistGlobalSecurity({
+				globalLocked: Boolean(res.globalLocked),
+				reason: res.globalLockInfo?.reason || "",
+				lockedBy: res.globalLockInfo?.lockedBy || "",
+				lockedAt: res.globalLockInfo?.lockedAt || "",
+				revokedDeviceIds: Array.isArray(res.revokedDeviceIds) ? res.revokedDeviceIds : [],
+				migrationDone: res.migrationFlags || {}
+			});
 			if (res.accessDenied) return {
 				users: Array.isArray(res.users) ? res.users : usersRef.current,
 				devices: Array.isArray(res.devices) ? res.devices : devicesRef.current,
 				accessDenied: true,
+				globalLocked: Boolean(res.globalLocked),
 				deniedReason: res.deniedReason
 			};
 			if (res.ok) {
@@ -33625,16 +34497,18 @@ function App() {
 					const mergedCust = mergeCustomersById(customersRef.current, res.customers, new Set(dirtyQueueRef.current.dirtyCustomerIds), new Set(dirtyQueueRef.current.deletedCustomerIds));
 					setAndPersistCustomers(mergedCust);
 				}
-				if (Array.isArray(res.purchases)) {
-					const mergedPurch = mergeEntitiesById(purchasesRef.current, res.purchases, new Set(dirtyQueueRef.current.dirtyPurchaseIds), new Set(dirtyQueueRef.current.deletedPurchaseIds));
-					setAndPersistPurchases(mergedPurch);
+				if (!await executeCloudWipeIfPending(nextCfg, res)) {
+					if (Array.isArray(res.purchases)) {
+						const mergedPurch = mergeEntitiesById(purchasesRef.current, res.purchases, new Set(dirtyQueueRef.current.dirtyPurchaseIds), new Set(dirtyQueueRef.current.deletedPurchaseIds));
+						setAndPersistPurchases(mergedPurch);
+					}
+					if (Array.isArray(res.sales)) {
+						const mergedSales = mergeEntitiesById(salesRef.current, res.sales, new Set(dirtyQueueRef.current.dirtySaleIds), new Set(dirtyQueueRef.current.deletedSaleIds));
+						setAndPersistSales(mergedSales);
+					}
+					if (Array.isArray(res.costs)) setAndPersistCosts(mergeEntitiesById(costsRef.current, res.costs, new Set(dirtyQueueRef.current.dirtyCostIds || []), new Set(dirtyQueueRef.current.deletedCostIds || [])));
+					if (Array.isArray(res.creditSales)) setAndPersistCreditSales(mergeEntitiesById(creditSalesRef.current, res.creditSales, new Set(dirtyQueueRef.current.dirtyCreditSaleIds || []), new Set(dirtyQueueRef.current.deletedCreditSaleIds || [])));
 				}
-				if (Array.isArray(res.sales)) {
-					const mergedSales = mergeEntitiesById(salesRef.current, res.sales, new Set(dirtyQueueRef.current.dirtySaleIds), new Set(dirtyQueueRef.current.deletedSaleIds));
-					setAndPersistSales(mergedSales);
-				}
-				if (Array.isArray(res.costs)) setAndPersistCosts(mergeEntitiesById(costsRef.current, res.costs, new Set(dirtyQueueRef.current.dirtyCostIds || []), new Set(dirtyQueueRef.current.deletedCostIds || [])));
-				if (Array.isArray(res.creditSales)) setAndPersistCreditSales(mergeEntitiesById(creditSalesRef.current, res.creditSales, new Set(dirtyQueueRef.current.dirtyCreditSaleIds || []), new Set(dirtyQueueRef.current.deletedCreditSaleIds || [])));
 				if (Array.isArray(res.creditRepayments)) setAndPersistCreditRepayments(mergeEntitiesById(creditRepaymentsRef.current, res.creditRepayments, new Set(dirtyQueueRef.current.dirtyCreditRepaymentIds || []), new Set(dirtyQueueRef.current.deletedCreditRepaymentIds || [])));
 				if (res.pricingConfig && typeof res.pricingConfig === "object") setAndPersistPricingConfig(res.pricingConfig);
 				const pulledPin = String(res.ownerPin ?? "").trim();
@@ -33682,9 +34556,9 @@ function App() {
 			showToast(`An account for ${existingMatch.mobile} already exists. Please sign in instead.`);
 			return;
 		}
-		const existingAdmin = usersRef.current.find((u) => u.role === "ADMIN");
+		const existingAdmin = usersRef.current.find((u) => isOwnerRole(u.role));
 		if (existingAdmin) {
-			showToast(`Admin account (${existingAdmin.name}) already exists. Please sign in instead.`);
+			showToast(`Owner account (${existingAdmin.name}) already exists. Please sign in instead.`);
 			return;
 		}
 		isAccessRevokedRef.current = false;
@@ -34212,6 +35086,17 @@ function App() {
 	};
 	const handleSaveStaffUser = (user, isEdit) => {
 		if (!canAdminPanel || isAccessRevokedRef.current) return;
+		if (!canModifyTargetUser(activeSession, user)) {
+			showToast("Permission denied: Only Owner can create or modify Owner accounts.");
+			return;
+		}
+		if (isEdit) {
+			const existing = usersRef.current.find((u) => u.id === user.id);
+			if (existing && !canModifyTargetUser(activeSession, existing)) {
+				showToast("Permission denied: Co-Admin cannot edit Owner account.");
+				return;
+			}
+		}
 		const next = isEdit ? usersRef.current.map((u) => u.id === user.id ? user : u) : [...usersRef.current, user];
 		setAndPersistUsers(next);
 		updateDirtyQueue((prev) => ({
@@ -34225,6 +35110,10 @@ function App() {
 	};
 	const handleToggleLockUser = (target) => {
 		if (!canAdminPanel || isAccessRevokedRef.current) return;
+		if (!canModifyTargetUser(activeSession, target)) {
+			showToast("Permission denied: Co-Admin cannot lock or unlock Owner.");
+			return;
+		}
 		const nowIso = (/* @__PURE__ */ new Date()).toISOString();
 		const nextLocked = !isUserAccountLocked(target);
 		const updated = {
@@ -34265,8 +35154,79 @@ function App() {
 		pushMutationNow();
 		showToast(nextStatus === "blocked" ? `Device "${updated.deviceLabel}" blocked — local data will wipe on its next sync.` : `Device "${updated.deviceLabel}" unblocked and allowed.`);
 	};
+	const handleRevokeDevice = async (target, revoked) => {
+		if (!canAdminPanel || isAccessRevokedRef.current) return;
+		const targetId = target.deviceId || target.id;
+		const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+		const nextDevices = devicesRef.current.map((d) => (d.deviceId || d.id) === targetId ? {
+			...d,
+			deviceStatus: revoked ? "blocked" : "active",
+			blockedAt: revoked ? nowIso : void 0,
+			blockedBy: revoked ? activeSession?.name || "Admin" : void 0,
+			updatedAt: nowIso
+		} : d);
+		setAndPersistDevices(nextDevices);
+		const nextRevokedList = revoked ? Array.from(/* @__PURE__ */ new Set([...globalSecurity.revokedDeviceIds || [], targetId])) : (globalSecurity.revokedDeviceIds || []).filter((id) => id !== targetId);
+		setAndPersistGlobalSecurity({
+			...globalSecurity,
+			revokedDeviceIds: nextRevokedList
+		});
+		updateDirtyQueue((prev) => ({
+			...prev,
+			dirtyDeviceIds: addUniqueId(prev.dirtyDeviceIds, targetId)
+		}));
+		if (syncSettings.webAppUrl.trim() && navigator.onLine && activeSession) {
+			const res = await revokeCloudDevice(syncSettings, {
+				targetDeviceId: targetId,
+				revoked,
+				actorMobile: activeSession.mobile,
+				actorName: activeSession.name,
+				actorDeviceId: currentDeviceId
+			});
+			if (res.ok && Array.isArray(res.revokedDeviceIds)) setAndPersistGlobalSecurity({
+				...globalSecurity,
+				revokedDeviceIds: res.revokedDeviceIds
+			});
+		}
+		showToast(revoked ? `Device "${target.deviceLabel}" revoked globally.` : `Device "${target.deviceLabel}" restored.`);
+	};
+	const handleToggleGlobalLock = async (locked, reason) => {
+		if (!canAdminPanel || !activeSession) return;
+		if (!locked && !isOwnerRole(activeSession.role)) {
+			showToast("Permission denied: Only Owner can lift the Global Kill-Switch.");
+			return;
+		}
+		const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+		const nextSec = {
+			...globalSecurity,
+			globalLocked: locked,
+			reason: locked ? reason : "",
+			lockedBy: locked ? activeSession.name : "",
+			lockedAt: locked ? nowIso : ""
+		};
+		setAndPersistGlobalSecurity(nextSec);
+		if (syncSettings.webAppUrl.trim() && navigator.onLine) {
+			const res = await setCloudGlobalLock(syncSettings, {
+				locked,
+				reason,
+				actorMobile: activeSession.mobile,
+				actorName: activeSession.name,
+				actorDeviceId: currentDeviceId
+			});
+			if (!res.ok) {
+				showToast(res.error || "Could not update Global Kill-Switch on server.");
+				return;
+			}
+		}
+		showToast(locked ? "Global Kill-Switch ACTIVATED — all staff sync & access halted." : "Global Kill-Switch lifted — normal access restored.");
+	};
 	const handleDeleteStaffUser = (userId) => {
 		if (!canAdminPanel || isAccessRevokedRef.current) return;
+		const target = usersRef.current.find((u) => u.id === userId);
+		if (target && !canModifyTargetUser(activeSession, target)) {
+			showToast("Permission denied: Co-Admin cannot remove Owner account.");
+			return;
+		}
 		const next = usersRef.current.filter((u) => u.id !== userId);
 		setAndPersistUsers(next);
 		updateDirtyQueue((prev) => ({
@@ -34377,6 +35337,10 @@ function App() {
 		setPrintPeriodData(null);
 	};
 	const handleSetInitialPin = (newPin) => {
+		if (!canEditCloudAndPin) {
+			showToast("Permission denied: Only Owner can change Owner PIN.");
+			return;
+		}
 		setAndPersistPin(newPin);
 		if (canMarginSheet) setIsOwnerUnlocked(true);
 		setIsOwnerPinModalOpen(false);
@@ -34388,6 +35352,10 @@ function App() {
 		showToast("Owner PIN set & synced.");
 	};
 	const handleUpdatePin = (newPin) => {
+		if (!canEditCloudAndPin) {
+			showToast("Permission denied: Only Owner can change Owner PIN.");
+			return;
+		}
 		setAndPersistPin(newPin);
 		pushMutationNow(newPin);
 		showToast("Owner PIN updated.");
@@ -34428,6 +35396,8 @@ function App() {
 		isSyncing,
 		initialCloudCheckState,
 		lockedNotice,
+		globalLocked: globalSecurity.globalLocked,
+		globalLockReason: globalSecurity.reason,
 		onRetryCloudCheck: () => void runInitialCloudUserCheck(syncSettings),
 		onSaveSyncUrlAndPull: handleSaveSyncUrlAndPullFromAuth,
 		onCreateInitialAdmin: handleCreateInitialAdmin,
@@ -35079,17 +36049,33 @@ function App() {
 									users: staffUsers,
 									devices,
 									currentUserId: activeSession.userId,
+									currentUserRole: activeSession.role,
 									currentDeviceId,
 									queuedOfflineCount,
 									isCloudConnected,
+									globalSecurity,
 									pricingConfig,
 									onSavePricingConfig: handleSavePricingConfig,
 									onSaveUser: handleSaveStaffUser,
 									onToggleLockUser: handleToggleLockUser,
 									onToggleBlockDevice: handleToggleBlockDevice,
+									onRevokeDevice: (dev, rev) => void handleRevokeDevice(dev, rev),
+									onToggleGlobalLock: (locked, reason) => void handleToggleGlobalLock(locked, reason),
 									onDeleteUser: handleDeleteStaffUser,
-									onOpenCloudSync: () => setIsCloudModalOpen(true),
-									onOpenOwnerPin: () => setIsOwnerPinModalOpen(true)
+									onOpenCloudSync: () => {
+										if (!canEditCloudAndPin) {
+											showToast("Only Owner can modify Cloud Sync URL.");
+											return;
+										}
+										setIsCloudModalOpen(true);
+									},
+									onOpenOwnerPin: () => {
+										if (!canEditCloudAndPin) {
+											showToast("Only Owner can modify Owner PIN.");
+											return;
+										}
+										setIsOwnerPinModalOpen(true);
+									}
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AgNavBar, {
 									activeView: "ADMIN",
@@ -35865,16 +36851,26 @@ function App() {
 			}
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CloudSyncModal, {
-			isOpen: isCloudModalOpen,
+			isOpen: Boolean(isCloudModalOpen && canEditCloudAndPin),
 			settings: syncSettings,
 			isSyncing,
 			onClose: () => setIsCloudModalOpen(false),
-			onSaveSettings: (next) => saveSyncSettings(next, false),
+			onSaveSettings: (next) => {
+				if (!canEditCloudAndPin) {
+					showToast("Only Owner can modify Cloud Sync URL.");
+					return;
+				}
+				saveSyncSettings(next, false);
+			},
 			onSyncNow: (override) => performFullCloudSync(override, {
 				silent: false,
 				forcePushAll: true
 			}),
 			onDisconnect: () => {
+				if (!canEditCloudAndPin) {
+					showToast("Only Owner can disconnect Cloud Sync.");
+					return;
+				}
 				lastPulledUrlRef.current = "";
 				saveSyncSettings({
 					...syncSettings,
