@@ -15,18 +15,14 @@
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#1E1B4B" />
+    <meta name="theme-color" content="#0F172A" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="আমাৰ ঘৰ সংসাৰ" />
     <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
     <link rel="icon" type="image/png" sizes="192x192" href="./pwa-192x192.png" />
-    <link
-      rel="icon"
-      type="image/svg+xml"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512' fill='none'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='512' y2='512' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%230F172A'/%3E%3Cstop offset='55%25' stop-color='%231E1B4B'/%3E%3Cstop offset='100%25' stop-color='%23312E81'/%3E%3C/linearGradient%3E%3ClinearGradient id='roof' x1='112' y1='110' x2='400' y2='260' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%23FEF08A'/%3E%3Cstop offset='45%25' stop-color='%23F59E0B'/%3E%3Cstop offset='100%25' stop-color='%23B45309'/%3E%3C/linearGradient%3E%3ClinearGradient id='wall' x1='150' y1='150' x2='362' y2='396' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%23FFFBEB'/%3E%3Cstop offset='65%25' stop-color='%23FEF3C7'/%3E%3Cstop offset='100%25' stop-color='%23FDE68A'/%3E%3C/linearGradient%3E%3ClinearGradient id='glow' x1='256' y1='264' x2='256' y2='394' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%23FDE047'/%3E%3Cstop offset='100%25' stop-color='%23D97706'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='116' fill='url(%23bg)'/%3E%3Crect x='20' y='20' width='472' height='472' rx='98' stroke='%23FBBF24' stroke-opacity='0.32' stroke-width='5'/%3E%3Crect x='318' y='138' width='34' height='72' rx='7' fill='%23D97706'/%3E%3Crect x='312' y='134' width='46' height='14' rx='5' fill='%23FBBF24'/%3E%3Cpath d='M150 228L256 144L362 228V382C362 390 356 396 348 396H164C156 396 150 390 150 382V228Z' fill='url(%23wall)'/%3E%3Cpath d='M106 236L256 114L406 236' stroke='url(%23roof)' stroke-width='30' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='256' cy='206' r='19' fill='%231E1B4B' stroke='%23D97706' stroke-width='4'/%3E%3Ccircle cx='256' cy='206' r='9' fill='%23FBBF24'/%3E%3Cpath d='M222 396V304C222 285 237 270 256 270C275 270 290 285 290 304V396H222Z' fill='%231E1B4B'/%3E%3Cpath d='M230 396V306C230 291 241 280 256 280C271 280 282 291 282 306V396H230Z' fill='url(%23glow)'/%3E%3Crect x='170' y='268' width='36' height='40' rx='6' fill='%231E1B4B'/%3E%3Crect x='175' y='273' width='26' height='30' rx='3' fill='%23FBBF24'/%3E%3Crect x='306' y='268' width='36' height='40' rx='6' fill='%231E1B4B'/%3E%3Crect x='311' y='273' width='26' height='30' rx='3' fill='%23FBBF24'/%3E%3Crect x='122' y='392' width='268' height='16' rx='8' fill='url(%23roof)'/%3E%3C/svg%3E"
-    />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -20066,6 +20062,7 @@ async function pullCustomersFromCloud(settings, actor) {
 		if (actor?.userMobile) qs.set("userMobile", actor.userMobile);
 		const res = await fetch(`${url}${sep}${qs.toString()}`, {
 			method: "GET",
+			cache: "no-store",
 			signal: controller.signal
 		});
 		const text = await res.text();
@@ -21046,12 +21043,6 @@ var BRAND_INFO = {
 	gstin: "18BBFPA2728G2ZY"
 };
 var BrandLogo = ({ size = 40, className = "" }) => {
-	const uid = (0, import_react.useId)().replace(/:/g, "");
-	const bgId = `agsBg-${uid}`;
-	const haloId = `agsHalo-${uid}`;
-	const roofId = `agsRoof-${uid}`;
-	const wallId = `agsWall-${uid}`;
-	const glowId = `agsGlow-${uid}`;
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
 		width: size,
 		height: size,
@@ -21061,245 +21052,129 @@ var BrandLogo = ({ size = 40, className = "" }) => {
 		className,
 		"aria-label": "আমাৰ ঘৰ সংসাৰ Brand Logo",
 		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("defs", { children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("linearGradient", {
-					id: bgId,
-					x1: "0",
-					y1: "0",
-					x2: "512",
-					y2: "512",
-					gradientUnits: "userSpaceOnUse",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
-							offset: "0%",
-							stopColor: "#0F172A"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
-							offset: "55%",
-							stopColor: "#1E1B4B"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
-							offset: "100%",
-							stopColor: "#312E81"
-						})
-					]
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("radialGradient", {
-					id: haloId,
-					cx: "0",
-					cy: "0",
-					r: "1",
-					gradientUnits: "userSpaceOnUse",
-					gradientTransform: "translate(256 244) rotate(90) scale(170)",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
-						offset: "0%",
-						stopColor: "#FBBF24",
-						stopOpacity: "0.34"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
-						offset: "100%",
-						stopColor: "#FBBF24",
-						stopOpacity: "0"
-					})]
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("linearGradient", {
-					id: roofId,
-					x1: "112",
-					y1: "110",
-					x2: "400",
-					y2: "260",
-					gradientUnits: "userSpaceOnUse",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
-							offset: "0%",
-							stopColor: "#FEF08A"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
-							offset: "45%",
-							stopColor: "#F59E0B"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
-							offset: "100%",
-							stopColor: "#B45309"
-						})
-					]
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("linearGradient", {
-					id: wallId,
-					x1: "150",
-					y1: "150",
-					x2: "362",
-					y2: "396",
-					gradientUnits: "userSpaceOnUse",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
-							offset: "0%",
-							stopColor: "#FFFBEB"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
-							offset: "65%",
-							stopColor: "#FEF3C7"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
-							offset: "100%",
-							stopColor: "#FDE68A"
-						})
-					]
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("linearGradient", {
-					id: glowId,
-					x1: "256",
-					y1: "264",
-					x2: "256",
-					y2: "394",
-					gradientUnits: "userSpaceOnUse",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
-						offset: "0%",
-						stopColor: "#FDE047"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
-						offset: "100%",
-						stopColor: "#D97706"
-					})]
-				})
-			] }),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
 				width: "512",
 				height: "512",
-				rx: "116",
-				fill: `url(#${bgId})`
+				rx: "112",
+				fill: "#0F172A"
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
-				x: "20",
-				y: "20",
-				width: "472",
-				height: "472",
-				rx: "98",
-				stroke: "#FBBF24",
-				strokeOpacity: "0.32",
-				strokeWidth: "5"
+				x: "24",
+				y: "24",
+				width: "464",
+				height: "464",
+				rx: "88",
+				stroke: "#FFFFFF",
+				strokeOpacity: "0.18",
+				strokeWidth: "6"
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-				cx: "256",
-				cy: "244",
-				r: "170",
-				fill: `url(#${haloId})`
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+				d: "M92 240L256 104L420 240",
+				stroke: "#FFFFFF",
+				strokeWidth: "34",
+				strokeLinecap: "round",
+				strokeLinejoin: "round"
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+				d: "M336 140V178",
+				stroke: "#FFFFFF",
+				strokeWidth: "26",
+				strokeLinecap: "round"
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+				d: "M138 228V384C138 397.255 148.745 408 162 408H350C363.255 408 374 397.255 374 384V228",
+				stroke: "#FFFFFF",
+				strokeWidth: "24",
+				strokeLinecap: "round",
+				strokeLinejoin: "round"
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+				d: "M174 268C174 260 180 254 188 254H244C250.627 254 256 259.373 256 266V374C244 366 226 362 206 362H184C178.477 362 174 357.523 174 352V268Z",
+				fill: "#FFFFFF"
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+				d: "M338 268C338 260 332 254 324 254H268C261.373 254 256 259.373 256 266V374C268 366 286 362 306 362H328C333.523 362 338 357.523 338 352V268Z",
+				fill: "#E2E8F0"
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
-				x: "318",
-				y: "138",
-				width: "34",
-				height: "72",
-				rx: "7",
-				fill: "#D97706"
+				x: "252",
+				y: "262",
+				width: "8",
+				height: "114",
+				rx: "4",
+				fill: "#0F172A"
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
-				x: "312",
-				y: "134",
-				width: "46",
-				height: "14",
+				x: "190",
+				y: "280",
+				width: "48",
+				height: "10",
 				rx: "5",
-				fill: "#FBBF24"
+				fill: "#0F172A"
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
-				d: "M150 228L256 144L362 228V382C362 390 356 396 348 396H164C156 396 150 390 150 382V228Z",
-				fill: `url(#${wallId})`
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
+				x: "190",
+				y: "304",
+				width: "42",
+				height: "10",
+				rx: "5",
+				fill: "#0F172A",
+				fillOpacity: "0.72"
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
-				d: "M304 182L362 228V382C362 390 356 396 348 396H304V182Z",
-				fill: "#F59E0B",
-				fillOpacity: "0.14"
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
+				x: "190",
+				y: "328",
+				width: "34",
+				height: "10",
+				rx: "5",
+				fill: "#0F172A",
+				fillOpacity: "0.52"
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
-				d: "M112 246L256 128L400 246",
-				stroke: "#0F172A",
-				strokeOpacity: "0.35",
-				strokeWidth: "30",
-				strokeLinecap: "round",
-				strokeLinejoin: "round"
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
+				x: "274",
+				y: "280",
+				width: "48",
+				height: "10",
+				rx: "5",
+				fill: "#0F172A"
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
-				d: "M106 236L256 114L406 236",
-				stroke: `url(#${roofId})`,
-				strokeWidth: "30",
-				strokeLinecap: "round",
-				strokeLinejoin: "round"
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
+				x: "274",
+				y: "304",
+				width: "40",
+				height: "10",
+				rx: "5",
+				fill: "#0F172A",
+				fillOpacity: "0.72"
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
+				x: "274",
+				y: "328",
+				width: "46",
+				height: "10",
+				rx: "5",
+				fill: "#0F172A",
+				fillOpacity: "0.52"
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
 				cx: "256",
-				cy: "206",
-				r: "19",
-				fill: "#1E1B4B",
-				stroke: "#D97706",
-				strokeWidth: "4"
+				cy: "196",
+				r: "18",
+				fill: "#FFFFFF"
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
 				cx: "256",
-				cy: "206",
-				r: "9",
-				fill: "#FBBF24"
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
-				d: "M222 396V304C222 285 237 270 256 270C275 270 290 285 290 304V396H222Z",
-				fill: "#1E1B4B"
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
-				d: "M230 396V306C230 291 241 280 256 280C271 280 282 291 282 306V396H230Z",
-				fill: `url(#${glowId})`
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-				cx: "271",
-				cy: "342",
-				r: "4.5",
-				fill: "#1E1B4B"
+				cy: "196",
+				r: "8",
+				fill: "#0F172A"
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
-				x: "170",
-				y: "268",
-				width: "36",
-				height: "40",
-				rx: "6",
-				fill: "#1E1B4B"
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
-				x: "175",
-				y: "273",
-				width: "26",
-				height: "30",
-				rx: "3",
-				fill: "#FBBF24"
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
-				d: "M188 273V303M175 288H201",
-				stroke: "#1E1B4B",
-				strokeWidth: "3"
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
-				x: "306",
-				y: "268",
-				width: "36",
-				height: "40",
-				rx: "6",
-				fill: "#1E1B4B"
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
-				x: "311",
-				y: "273",
-				width: "26",
-				height: "30",
-				rx: "3",
-				fill: "#FBBF24"
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
-				d: "M324 273V303M311 288H337",
-				stroke: "#1E1B4B",
-				strokeWidth: "3"
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
-				x: "122",
-				y: "392",
-				width: "268",
-				height: "16",
-				rx: "8",
-				fill: `url(#${roofId})`
+				x: "116",
+				y: "402",
+				width: "280",
+				height: "18",
+				rx: "9",
+				fill: "#FFFFFF"
 			})
 		]
 	});
@@ -34051,6 +33926,10 @@ function App() {
 		const pulledSales = Array.isArray(pulledRes.sales) ? pulledRes.sales : [];
 		const pulledCreditSales = Array.isArray(pulledRes.creditSales) ? pulledRes.creditSales : [];
 		const pulledCosts = Array.isArray(pulledRes.costs) ? pulledRes.costs : [];
+		if (Boolean(pulledRes.migrationFlags?.done_WIPE_PSC_2027_01_02)) {
+			markMigrationFullyDone();
+			return false;
+		}
 		const toId = (item) => item && typeof item === "object" && "id" in item ? String(item.id ?? "").trim() : "";
 		const collected = mergeAndSavePendingWipeIds({
 			purchaseIds: [...pulledPurchases.map(toId), ...purchasesRef.current.map(toId)],
@@ -34073,12 +33952,7 @@ function App() {
 			dirtyCostIds: [],
 			deletedCostIds: []
 		}));
-		const serverFlagDone = Boolean(pulledRes.migrationFlags?.done_WIPE_PSC_2027_01_02);
 		const allServerEmpty = pulledPurchases.length === 0 && pulledSales.length === 0 && pulledCreditSales.length === 0 && pulledCosts.length === 0;
-		if (serverFlagDone && allServerEmpty) {
-			markMigrationFullyDone();
-			return true;
-		}
 		const nothingToDelete = collected.purchaseIds.length === 0 && collected.saleIds.length === 0 && collected.creditSaleIds.length === 0 && collected.costIds.length === 0;
 		if (allServerEmpty && nothingToDelete) {
 			markMigrationFullyDone();
@@ -34163,9 +34037,10 @@ function App() {
 		const shouldPush = hasDirtyChanges || forcePushAll && (custSnap.length > 0 || purchSnap.length > 0 || salesSnap.length > 0 || costsSnap.length > 0 || creditSalesSnap.length > 0 || creditRepaySnap.length > 0 || usersSnap.length > 0 || devicesSnap.length > 0);
 		try {
 			const cloudWipePending = !isMigrationCloudConfirmed();
+			const hasDirtyPsc = queueSnap.dirtyPurchaseIds.length > 0 || queueSnap.deletedPurchaseIds.length > 0 || queueSnap.dirtySaleIds.length > 0 || queueSnap.deletedSaleIds.length > 0 || (queueSnap.dirtyCostIds?.length || 0) > 0 || (queueSnap.deletedCostIds?.length || 0) > 0 || (queueSnap.dirtyCreditSaleIds?.length || 0) > 0 || (queueSnap.deletedCreditSaleIds?.length || 0) > 0;
 			if (shouldPush) {
 				const postRes = await pushCustomersToCloud(cfg, custSnap, ownerPinRef.current, queueSnap.deletedCustomerIds, {
-					...cloudWipePending ? {} : {
+					...!cloudWipePending || hasDirtyPsc ? {
 						purchases: purchSnap,
 						sales: salesSnap,
 						costs: costsSnap,
@@ -34174,7 +34049,7 @@ function App() {
 						deletedSaleIds: queueSnap.deletedSaleIds,
 						deletedCostIds: queueSnap.deletedCostIds || [],
 						deletedCreditSaleIds: queueSnap.deletedCreditSaleIds || []
-					},
+					} : {},
 					creditRepayments: creditRepaySnap,
 					pricingConfig: pricingConfigRef.current,
 					users: usersSnap,
@@ -35087,6 +34962,7 @@ function App() {
 		if (expandedCustomerId === customerId) setExpandedCustomerId(null);
 		showToast("Customer record deleted.");
 	};
+	const getPendingSyncSuffix = () => !syncSettings.webAppUrl.trim() ? " (saved locally — connect Cloud Sync to push)." : !navigator.onLine ? " (offline — pending cloud sync)." : " — syncing to Cloud.";
 	const handleSavePurchase = (record, isEdit) => {
 		if (!canPurchases || isAccessRevokedRef.current) return;
 		const next = isEdit ? purchasesRef.current.map((p) => p.id === record.id ? record : p) : [record, ...purchasesRef.current];
@@ -35097,7 +34973,7 @@ function App() {
 			deletedPurchaseIds: removeId(prev.deletedPurchaseIds, record.id)
 		}));
 		pushMutationNow();
-		showToast(isEdit ? "Purchase entry updated." : "Purchase entry logged.");
+		showToast(`${isEdit ? "Purchase entry updated" : "Purchase entry logged"}${getPendingSyncSuffix()}`);
 	};
 	const handleDeletePurchase = (id) => {
 		if (!canPurchases || isAccessRevokedRef.current) return;
@@ -35109,7 +34985,7 @@ function App() {
 			deletedPurchaseIds: addUniqueId(prev.deletedPurchaseIds, id)
 		}));
 		pushMutationNow();
-		showToast("Purchase entry deleted.");
+		showToast(`Purchase entry deleted${getPendingSyncSuffix()}`);
 	};
 	const handleSaveSale = (record, isEdit) => {
 		if (!canSales || isAccessRevokedRef.current) return;
@@ -35121,7 +34997,7 @@ function App() {
 			deletedSaleIds: removeId(prev.deletedSaleIds, record.id)
 		}));
 		pushMutationNow();
-		showToast(isEdit ? "Sale entry updated." : "Sale entry logged.");
+		showToast(`${isEdit ? "Sale entry updated" : "Sale entry logged"}${getPendingSyncSuffix()}`);
 	};
 	const handleDeleteSale = (id) => {
 		if (!canSales || isAccessRevokedRef.current) return;
@@ -35133,7 +35009,7 @@ function App() {
 			deletedSaleIds: addUniqueId(prev.deletedSaleIds, id)
 		}));
 		pushMutationNow();
-		showToast("Sale entry deleted.");
+		showToast(`Sale entry deleted${getPendingSyncSuffix()}`);
 	};
 	const handleSaveCost = (record, isEdit) => {
 		if (!canCosts || isAccessRevokedRef.current) return;
@@ -35145,7 +35021,7 @@ function App() {
 			deletedCostIds: removeId(prev.deletedCostIds || [], record.id)
 		}));
 		pushMutationNow();
-		showToast(isEdit ? "Cost entry updated." : "Cost entry logged.");
+		showToast(`${isEdit ? "Cost entry updated" : "Cost entry logged"}${getPendingSyncSuffix()}`);
 	};
 	const handleDeleteCost = (id) => {
 		if (!canCosts || isAccessRevokedRef.current) return;
@@ -35157,7 +35033,7 @@ function App() {
 			deletedCostIds: addUniqueId(prev.deletedCostIds || [], id)
 		}));
 		pushMutationNow();
-		showToast("Cost entry deleted.");
+		showToast(`Cost entry deleted${getPendingSyncSuffix()}`);
 	};
 	const handleSaveCreditSale = (record, initialRepayment) => {
 		if (!canCredit && !canSales) return;
@@ -35590,22 +35466,34 @@ function App() {
 										children: isSavingDesktop ? "Saving..." : "Save to Desktop"
 									})]
 								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									onClick: () => {
-										if (isCloudConnected) performFullCloudSync(syncSettings, {
-											silent: false,
-											forcePushAll: true
-										});
-										else setIsCloudModalOpen(true);
-									},
-									className: `inline-flex h-9 sm:h-10 items-center justify-center gap-1.5 rounded-lg border px-2.5 sm:px-3 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${isCloudConnected ? "border-indigo-200 bg-indigo-50 text-indigo-950 hover:bg-indigo-100" : "border-amber-300 bg-amber-50 text-amber-950 hover:bg-amber-100"}`,
-									"aria-label": isCloudConnected ? "Sync Cloud Now" : "Connect Cloud Sync",
-									children: [isSyncing ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: "w-4 h-4 animate-spin text-indigo-700 shrink-0" }) : isCloudConnected ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Cloud, { className: "w-4 h-4 text-indigo-700 shrink-0" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CloudOff, { className: "w-4 h-4 text-amber-700 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "hidden sm:inline",
-										children: isSyncing ? "Syncing..." : isCloudConnected ? queuedOfflineCount > 0 ? `Queued (${queuedOfflineCount})` : "Synced" : "Connect Cloud"
-									})]
-								}),
+								(() => {
+									const hasSyncError = isCloudConnected && !isSyncing && /failed|error|warning|offline/i.test(syncSettings.lastSyncMessage || "");
+									const hasPending = isCloudConnected && !isSyncing && queuedOfflineCount > 0;
+									return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: () => {
+											if (isCloudConnected) performFullCloudSync(syncSettings, {
+												silent: false,
+												forcePushAll: true
+											});
+											else setIsCloudModalOpen(true);
+										},
+										className: `inline-flex h-9 sm:h-10 items-center justify-center gap-1.5 rounded-lg border px-2.5 sm:px-3 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${hasSyncError ? "border-rose-300 bg-rose-50 text-rose-800 hover:bg-rose-100" : hasPending ? "border-amber-400 bg-amber-50 text-amber-950 hover:bg-amber-100" : isCloudConnected ? "border-indigo-200 bg-indigo-50 text-indigo-950 hover:bg-indigo-100" : "border-amber-300 bg-amber-50 text-amber-950 hover:bg-amber-100"}`,
+										title: syncSettings.lastSyncMessage || (isCloudConnected ? "Sync Cloud Now" : "Connect Cloud Sync"),
+										"aria-label": isCloudConnected ? "Sync Cloud Now" : "Connect Cloud Sync",
+										children: [
+											isSyncing ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: "w-4 h-4 animate-spin text-indigo-700 shrink-0" }) : hasSyncError ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TriangleAlert, { className: "w-4 h-4 text-rose-600 shrink-0" }) : isCloudConnected ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Cloud, { className: `w-4 h-4 shrink-0 ${hasPending ? "text-amber-700" : "text-indigo-700"}` }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CloudOff, { className: "w-4 h-4 text-amber-700 shrink-0" }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "hidden sm:inline",
+												children: isSyncing ? "Syncing..." : hasSyncError ? queuedOfflineCount > 0 ? `Error · Pending (${queuedOfflineCount})` : "Sync Error" : hasPending ? `Pending (${queuedOfflineCount})` : isCloudConnected ? "Synced" : "Connect Cloud"
+											}),
+											!isSyncing && (hasSyncError || hasPending) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: `sm:hidden inline-flex items-center justify-center rounded-full px-1.5 h-4 text-[10px] font-extrabold text-white ${hasSyncError ? "bg-rose-600" : "bg-amber-600"}`,
+												children: hasSyncError && queuedOfflineCount === 0 ? "!" : queuedOfflineCount
+											})
+										]
+									});
+								})(),
 								canManageLoans && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 									type: "button",
 									onClick: openNewRegistration,
